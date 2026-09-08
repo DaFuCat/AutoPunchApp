@@ -1,0 +1,40 @@
+package com.puch.autopunchapp.common.config;
+
+/**
+ * 应用配置集中管理
+ * 所有 URL、常量、默认值统一维护于此
+ */
+public final class AppConfig {
+
+    private AppConfig() {
+    }
+
+    // ==================== 打卡系统配置 ====================
+    public static final String CHECKIN_BASE_URL = "https://bpms.crhms.cn/prod-api";
+    public static final String CHECKIN_ENDPOINT = CHECKIN_BASE_URL + "/hrms/hxzkHrEmployeeCheck/checkOnNew";
+    public static final String CHECKIN_RECORDS_URL = CHECKIN_BASE_URL + "/hrms/hxzkHrEmployeeCheck/myList";
+    public static final String LOGIN_CAPTCHA_URL = CHECKIN_BASE_URL + "/captchaImage";
+    public static final String LOGIN_URL = CHECKIN_BASE_URL + "/login";
+
+    public static final double CHECKIN_BASE_LNG = 112.933733;
+    public static final double CHECKIN_BASE_LAT = 28.221462;
+    public static final String CHECKIN_ADDRESS = "湖南省长沙市岳麓区金星中路469号湖南省药品监督管理局";
+    public static final String CHECKIN_DEVICE_ID = "e1b4182d1f1590c5";
+
+    // ==================== 贴吧签到配置 ====================
+    public static final String TIEBA_LIKE_URL = "https://tieba.baidu.com/c/f/pc/myForumList";
+    public static final String TIEBA_SIGN_URL = "https://tieba.baidu.com/c/c/forum/sign_pc";
+    public static final String TIEBA_TBS_URL = "https://tieba.baidu.com/dc/common/tbs";
+    public static final String TIEBA_SIGN_KEY = "36770b1f34c9bbf2e7d1a99d2b82fa9e";
+
+    // ==================== HTTP 通用配置 ====================
+    public static final String USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
+    public static final int HTTP_CONNECT_TIMEOUT_SECONDS = 15;
+    public static final int HTTP_READ_TIMEOUT_SECONDS = 15;
+
+    // ==================== 打卡重试配置 ====================
+    public static final int CHECKIN_MAX_RETRIES = 10;
+    public static final int CHECKIN_RETRY_DELAY_MS = 3000;
+    public static final int LOGIN_MAX_CAPTCHA_RETRIES = 10;
+    public static final int LOGIN_CAPTCHA_RETRY_DELAY_MS = 2000;
+}

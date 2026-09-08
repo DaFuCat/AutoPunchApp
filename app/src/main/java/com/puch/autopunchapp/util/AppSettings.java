@@ -1,0 +1,124 @@
+package com.puch.autopunchapp.util;
+
+import com.puch.autopunchapp.R;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+public class AppSettings {
+    private static final String PREFS_NAME = "AutoPunchPrefs";
+    private static final String KEY_USERNAME = "username";
+    private static final String KEY_PASSWORD = "password";
+    private static final String KEY_BAIDU_API_KEY = "baidu_api_key";
+    private static final String KEY_BAIDU_SECRET_KEY = "baidu_secret_key";
+    private static final String KEY_AUTHORIZATION = "authorization";
+    private static final String KEY_ENABLE_MORNING = "enable_morning";
+    private static final String KEY_ENABLE_EVENING = "enable_evening";
+    private static final String KEY_ENABLE_TEST = "enable_test";
+    private static final String KEY_ENABLE_SIMULATE = "enable_simulate";
+    private static final String KEY_TIEBA_COOKIE = "tieba_cookie";
+    private static final String KEY_TIEBA_USER_ID = "tieba_user_id";
+    private static final String KEY_ENABLE_TIEBA_AUTO = "enable_tieba_auto";
+
+    private final SharedPreferences prefs;
+
+    public AppSettings(Context context) {
+        this.prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    public String getUsername() {
+        return prefs.getString(KEY_USERNAME, "");
+    }
+
+    public void setUsername(String username) {
+        prefs.edit().putString(KEY_USERNAME, username).apply();
+    }
+
+    public String getPassword() {
+        return prefs.getString(KEY_PASSWORD, "");
+    }
+
+    public void setPassword(String password) {
+        prefs.edit().putString(KEY_PASSWORD, password).apply();
+    }
+
+    public String getBaiduApiKey() {
+        return prefs.getString(KEY_BAIDU_API_KEY, "");
+    }
+
+    public void setBaiduApiKey(String key) {
+        prefs.edit().putString(KEY_BAIDU_API_KEY, key).apply();
+    }
+
+    public String getBaiduSecretKey() {
+        return prefs.getString(KEY_BAIDU_SECRET_KEY, "");
+    }
+
+    public void setBaiduSecretKey(String key) {
+        prefs.edit().putString(KEY_BAIDU_SECRET_KEY, key).apply();
+    }
+
+    public String getAuthorization() {
+        return prefs.getString(KEY_AUTHORIZATION, "");
+    }
+
+    public void setAuthorization(String authorization) {
+        prefs.edit().putString(KEY_AUTHORIZATION, authorization).apply();
+    }
+
+    public boolean isEnableMorning() {
+        return prefs.getBoolean(KEY_ENABLE_MORNING, true);
+    }
+
+    public void setEnableMorning(boolean enable) {
+        prefs.edit().putBoolean(KEY_ENABLE_MORNING, enable).apply();
+    }
+
+    public boolean isEnableEvening() {
+        return prefs.getBoolean(KEY_ENABLE_EVENING, true);
+    }
+
+    public void setEnableEvening(boolean enable) {
+        prefs.edit().putBoolean(KEY_ENABLE_EVENING, enable).apply();
+    }
+
+    public boolean isEnableTest() {
+        return prefs.getBoolean(KEY_ENABLE_TEST, false);
+    }
+
+    public void setEnableTest(boolean enable) {
+        prefs.edit().putBoolean(KEY_ENABLE_TEST, enable).apply();
+    }
+
+    public boolean isEnableSimulate() {
+        return prefs.getBoolean(KEY_ENABLE_SIMULATE, false);
+    }
+
+    public void setEnableSimulate(boolean enable) {
+        prefs.edit().putBoolean(KEY_ENABLE_SIMULATE, enable).apply();
+    }
+
+    public String getTiebaCookie() {
+        return prefs.getString(KEY_TIEBA_COOKIE, "");
+    }
+
+    public void setTiebaCookie(String cookie) {
+        prefs.edit().putString(KEY_TIEBA_COOKIE, cookie).apply();
+    }
+
+    public String getTiebaUserId() {
+        return prefs.getString(KEY_TIEBA_USER_ID, "");
+    }
+
+    public void setTiebaUserId(String userId) {
+        prefs.edit().putString(KEY_TIEBA_USER_ID, userId).apply();
+    }
+
+    public boolean isEnableTiebaAuto() {
+        return prefs.getBoolean(KEY_ENABLE_TIEBA_AUTO, false);
+    }
+
+    public void setEnableTiebaAuto(boolean enable) {
+        prefs.edit().putBoolean(KEY_ENABLE_TIEBA_AUTO, enable).apply();
+    }
+}
