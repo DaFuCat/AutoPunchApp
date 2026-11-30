@@ -21,7 +21,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class CheckInSettingsActivity extends AppCompatActivity {
 
-    private EditText etUsername, etPassword, etBaiduApiKey, etBaiduSecretKey;
+    private EditText etUsername, etPassword, etBaiduApiKey, etBaiduSecretKey, etDeviceId;
     private CheckBox cbMorning, cbEvening, cbTest, cbSimulate;
     private Button btnSave, btnStart, btnStop;
     private AppSettings settings;
@@ -52,6 +52,7 @@ public class CheckInSettingsActivity extends AppCompatActivity {
         etPassword = findViewById(R.id.et_password);
         etBaiduApiKey = findViewById(R.id.et_baidu_api_key);
         etBaiduSecretKey = findViewById(R.id.et_baidu_secret_key);
+        etDeviceId = findViewById(R.id.et_device_id);
         cbMorning = findViewById(R.id.cb_morning);
         cbEvening = findViewById(R.id.cb_evening);
         cbTest = findViewById(R.id.cb_test);
@@ -96,6 +97,7 @@ public class CheckInSettingsActivity extends AppCompatActivity {
         etPassword.setText(settings.getPassword());
         etBaiduApiKey.setText(settings.getBaiduApiKey());
         etBaiduSecretKey.setText(settings.getBaiduSecretKey());
+        etDeviceId.setText(settings.getDeviceId());
         cbMorning.setChecked(settings.isEnableMorning());
         cbEvening.setChecked(settings.isEnableEvening());
         cbTest.setChecked(settings.isEnableTest());
@@ -108,6 +110,7 @@ public class CheckInSettingsActivity extends AppCompatActivity {
         settings.setPassword(etPassword.getText().toString().trim());
         settings.setBaiduApiKey(etBaiduApiKey.getText().toString().trim());
         settings.setBaiduSecretKey(etBaiduSecretKey.getText().toString().trim());
+        settings.setDeviceId(etDeviceId.getText().toString().trim());
         settings.setEnableMorning(cbMorning.isChecked());
         settings.setEnableEvening(cbEvening.isChecked());
         settings.setEnableTest(cbTest.isChecked());

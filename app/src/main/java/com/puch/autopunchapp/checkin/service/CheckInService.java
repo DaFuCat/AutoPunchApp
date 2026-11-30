@@ -188,7 +188,7 @@ public class CheckInService {
         double lat = AppConfig.CHECKIN_BASE_LAT + latOffset;
         return String.format(java.util.Locale.US,
                 "%s?lng=%.15f&lat=%.15f&addr=%s&deviceId=%s",
-                AppConfig.CHECKIN_ENDPOINT, lng, lat, AppConfig.CHECKIN_ADDRESS, AppConfig.CHECKIN_DEVICE_ID);
+                AppConfig.CHECKIN_ENDPOINT, lng, lat, AppConfig.CHECKIN_ADDRESS, settings.getDeviceId());
     }
 
     private boolean isWeekend() {
