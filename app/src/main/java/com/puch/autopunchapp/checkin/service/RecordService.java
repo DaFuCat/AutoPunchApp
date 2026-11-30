@@ -144,17 +144,7 @@ public class RecordService {
                 return null;
             }
 
-            // 尝试多个可能的字段名
-            String deviceId = latestRecord.optString("deviceId", "");
-            if (deviceId.isEmpty()) {
-                deviceId = latestRecord.optString("device_id", "");
-            }
-            if (deviceId.isEmpty()) {
-                deviceId = latestRecord.optString("equipmentId", "");
-            }
-            if (deviceId.isEmpty()) {
-                deviceId = latestRecord.optString("punchDeviceId", "");
-            }
+            String deviceId = latestRecord.optString("punchIemiCode", "");
 
             if (!deviceId.isEmpty()) {
                 AppLogger.log("从历史记录获取到设备ID: " + deviceId);
