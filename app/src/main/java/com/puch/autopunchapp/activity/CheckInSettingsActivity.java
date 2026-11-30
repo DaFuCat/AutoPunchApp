@@ -3,6 +3,9 @@ package com.puch.autopunchapp.activity;
 import com.puch.autopunchapp.R;
 import com.puch.autopunchapp.app.receiver.CheckInAlarmReceiver;
 import com.puch.autopunchapp.app.service.TestReminderService;
+import com.puch.autopunchapp.checkin.service.AuthService;
+import com.puch.autopunchapp.checkin.service.RecordService;
+import com.puch.autopunchapp.common.network.ApiClient;
 import com.puch.autopunchapp.util.AppLogger;
 import com.puch.autopunchapp.util.AppSettings;
 
@@ -23,7 +26,7 @@ public class CheckInSettingsActivity extends AppCompatActivity {
 
     private EditText etUsername, etPassword, etBaiduApiKey, etBaiduSecretKey, etDeviceId;
     private CheckBox cbMorning, cbEvening, cbTest, cbSimulate;
-    private Button btnSave, btnStart, btnStop;
+    private Button btnSave, btnStart, btnStop, btnFetchDeviceId;
     private AppSettings settings;
 
     @Override
@@ -60,8 +63,10 @@ public class CheckInSettingsActivity extends AppCompatActivity {
         btnSave = findViewById(R.id.btn_save);
         btnStart = findViewById(R.id.btn_start);
         btnStop = findViewById(R.id.btn_stop);
+        btnFetchDeviceId = findViewById(R.id.btn_fetch_device_id);
 
         btnSave.setOnClickListener(v -> saveSettings());
+        btnFetchDeviceId.setOnClickListener(v -> fetchDeviceIdFromRecord());
 
         btnStart.setOnClickListener(v -> {
             MainActivity.scheduleCheckInAlarms(this);
@@ -162,5 +167,26 @@ public class CheckInSettingsActivity extends AppCompatActivity {
             }
         }
         AppLogger.log("已取消模拟打卡闹钟");
+    }
+
+    private void fetchDeviceIdFromRecord() {
+        Toast.makeText(this, "正在获取设备ID...", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            ApiClient apiClient = new ApiClient();
+            AuthService authService = new AuthService(this, apiClient, settings);
+            RecordService recordService = new RecordService(this, apiClient, settings, authService);
+            String deviceId = recordService.fetchLatestDeviceId();
+
+            runOnUiThread(() -> {
+                if (deviceId != null && !deviceId.isEmpty()) {
+                    etDeviceId.setText(deviceId);
+                    AppLogger.log("已从打卡记录获取设备ID: " + deviceId);
+                    Toast.makeText(this, "获取成功", Toast.LENGTH_SHORT).show();
+                } else {
+                    AppLogger.log("获取设备ID失败：打卡记录中未找到设备ID");
+                    Toast.makeText(this, "获取失败：未找到设备ID，请检查登录状态或手动输入", Toast.LENGTH_LONG).show();
+                }
+            });
+        }).start();
     }
 }

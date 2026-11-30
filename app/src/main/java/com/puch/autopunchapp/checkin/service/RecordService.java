@@ -110,6 +110,63 @@ public class RecordService {
     }
 
     /**
+     * 从最新打卡记录中提取设备ID
+     * @return 设备ID，未找到则返回null
+     */
+    public String fetchLatestDeviceId() {
+        if (!authService.ensureLoggedIn()) {
+            return null;
+        }
+        try {
+            JSONArray data = fetchRecordsRaw();
+            if (data.length() == 0) {
+                return null;
+            }
+
+            // 找到时间最新的一条记录
+            JSONObject latestRecord = null;
+            java.time.LocalDateTime latestTime = null;
+            for (int i = 0; i < data.length(); i++) {
+                JSONObject record = data.getJSONObject(i);
+                String punchStr = record.optString("punch", "");
+                if (punchStr.isEmpty()) continue;
+
+                java.time.LocalDateTime punchTime = parsePunchTime(punchStr);
+                if (punchTime == null) continue;
+
+                if (latestTime == null || punchTime.isAfter(latestTime)) {
+                    latestTime = punchTime;
+                    latestRecord = record;
+                }
+            }
+
+            if (latestRecord == null) {
+                return null;
+            }
+
+            // 尝试多个可能的字段名
+            String deviceId = latestRecord.optString("deviceId", "");
+            if (deviceId.isEmpty()) {
+                deviceId = latestRecord.optString("device_id", "");
+            }
+            if (deviceId.isEmpty()) {
+                deviceId = latestRecord.optString("equipmentId", "");
+            }
+            if (deviceId.isEmpty()) {
+                deviceId = latestRecord.optString("punchDeviceId", "");
+            }
+
+            if (!deviceId.isEmpty()) {
+                AppLogger.log("从历史记录获取到设备ID: " + deviceId);
+            }
+            return deviceId.isEmpty() ? null : deviceId;
+        } catch (Exception e) {
+            AppLogger.log("获取设备ID异常: " + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
      * 查询今日原始记录数据（JSONArray）
      */
     public JSONArray queryTodayRecords() {
