@@ -13,13 +13,15 @@ public final class AppConfig {
     public static final String CHECKIN_BASE_URL = "https://bpms.crhms.cn/prod-api";
     public static final String CHECKIN_ENDPOINT = CHECKIN_BASE_URL + "/hrms/hxzkHrEmployeeCheck/checkOnNew";
     public static final String CHECKIN_RECORDS_URL = CHECKIN_BASE_URL + "/hrms/hxzkHrEmployeeCheck/myList";
+    public static final String DEVICE_BIND_GET_URL = CHECKIN_BASE_URL + "/hrms/sUserKaoqin/";
+    public static final String DEVICE_BIND_POST_URL = CHECKIN_BASE_URL + "/hrms/sUserKaoqin";
     public static final String LOGIN_CAPTCHA_URL = CHECKIN_BASE_URL + "/captchaImage";
     public static final String LOGIN_URL = CHECKIN_BASE_URL + "/login";
 
     public static final double CHECKIN_BASE_LNG = 112.933733;
     public static final double CHECKIN_BASE_LAT = 28.221462;
     public static final String CHECKIN_ADDRESS = "湖南省长沙市岳麓区金星中路469号湖南省药品监督管理局";
-    public static final String CHECKIN_DEVICE_ID = "e1b4182d1f1590c5";
+    public static final String CHECKIN_DEVICE_ID = "";
 
     // ==================== 贴吧签到配置 ====================
     public static final String TIEBA_LIKE_URL = "https://tieba.baidu.com/c/f/pc/myForumList";

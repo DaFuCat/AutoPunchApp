@@ -2,6 +2,7 @@ package com.puch.autopunchapp.checkin;
 
 import com.puch.autopunchapp.checkin.service.AuthService;
 import com.puch.autopunchapp.checkin.service.CheckInService;
+import com.puch.autopunchapp.checkin.service.DeviceBindService;
 import com.puch.autopunchapp.checkin.service.KeepAliveService;
 import com.puch.autopunchapp.checkin.service.RecordService;
 import com.puch.autopunchapp.common.config.AppConfig;
@@ -20,6 +21,7 @@ import java.util.List;
 public class CheckInManager {
 
     private final AuthService authService;
+    private final DeviceBindService deviceBindService;
     private final CheckInService checkInService;
     private final KeepAliveService keepAliveService;
     private final RecordService recordService;
@@ -28,7 +30,8 @@ public class CheckInManager {
         AppSettings settings = new AppSettings(context);
         ApiClient apiClient = new ApiClient();
         this.authService = new AuthService(context, apiClient, settings);
-        this.checkInService = new CheckInService(context, apiClient, settings, authService);
+        this.deviceBindService = new DeviceBindService(apiClient, settings, authService);
+        this.checkInService = new CheckInService(context, apiClient, settings, authService, deviceBindService);
         this.keepAliveService = new KeepAliveService(context, apiClient, settings, authService);
         this.recordService = new RecordService(context, apiClient, settings, authService);
     }

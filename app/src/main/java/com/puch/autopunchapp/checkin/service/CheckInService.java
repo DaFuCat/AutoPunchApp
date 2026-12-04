@@ -22,13 +22,16 @@ public class CheckInService {
     private final ApiClient apiClient;
     private final AppSettings settings;
     private final AuthService authService;
+    private final DeviceBindService deviceBindService;
     private final Random random;
 
-    public CheckInService(Context context, ApiClient apiClient, AppSettings settings, AuthService authService) {
+    public CheckInService(Context context, ApiClient apiClient, AppSettings settings,
+                          AuthService authService, DeviceBindService deviceBindService) {
         this.context = context.getApplicationContext();
         this.apiClient = apiClient;
         this.settings = settings;
         this.authService = authService;
+        this.deviceBindService = deviceBindService;
         this.random = new Random();
     }
 
@@ -45,6 +48,10 @@ public class CheckInService {
         int attempt = 0;
         String authorization = settings.getAuthorization();
         boolean easyConnectLaunched = false;
+
+        if (!authorization.isEmpty()) {
+            deviceBindService.ensureDeviceBound();
+        }
 
         while (attempt < AppConfig.CHECKIN_MAX_RETRIES) {
             attempt++;
