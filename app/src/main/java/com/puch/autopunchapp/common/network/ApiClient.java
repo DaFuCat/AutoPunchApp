@@ -1,6 +1,7 @@
 package com.puch.autopunchapp.common.network;
 
 import com.puch.autopunchapp.common.config.AppConfig;
+import com.puch.autopunchapp.util.RequestSignUtil;
 
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
@@ -39,6 +40,19 @@ public class ApiClient {
         try (Response response = httpClient.newCall(request).execute()) {
             return response.body() != null ? response.body().string() : "";
         }
+    }
+
+    /**
+     * 同步执行请求并自动添加 X-Request-Sign 签名头
+     * 用于模拟官方APP的请求签名机制
+     */
+    public String signAndExecute(Request request) throws Exception {
+        String url = request.url().toString();
+        String sign = RequestSignUtil.buildRequestSign(url);
+        Request signedRequest = request.newBuilder()
+                .header(RequestSignUtil.getHeaderName(), sign)
+                .build();
+        return execute(signedRequest);
     }
 
     /**

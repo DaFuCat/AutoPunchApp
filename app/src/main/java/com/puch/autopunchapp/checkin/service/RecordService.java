@@ -183,7 +183,7 @@ public class RecordService {
 
         String body;
         try {
-            body = apiClient.execute(request);
+            body = apiClient.signAndExecute(request);
         } catch (Exception e) {
             if (VpnHelper.isNetworkConnectionError(e)) {
                 VpnHelper.launchEasyConnect(context);
@@ -202,7 +202,7 @@ public class RecordService {
                         .header("User-Agent", AppConfig.USER_AGENT)
                         .get()
                         .build();
-                body = apiClient.execute(retryRequest);
+                body = apiClient.signAndExecute(retryRequest);
                 code = ApiClient.parseBusinessCode(body);
             } else {
                 AppLogger.log("自动登录失败，无法查询打卡记录");

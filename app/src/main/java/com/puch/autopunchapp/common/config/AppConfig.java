@@ -30,7 +30,13 @@ public final class AppConfig {
     public static final String TIEBA_SIGN_KEY = "36770b1f34c9bbf2e7d1a99d2b82fa9e";
 
     // ==================== HTTP 通用配置 ====================
-    public static final String USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
+    /**
+     * 模拟官方APP（蓝信内 uni-app WebView）的 User-Agent
+     * 使用移动端 WebView 特征，避免被服务器识别为桌面浏览器
+     */
+    public static final String USER_AGENT = "Mozilla/5.0 (Linux; Android 13; SM-G9810 Build/TP1A.220624.014; wv) "
+            + "AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 "
+            + "uni-app Html5Plus/1.0";
     public static final int HTTP_CONNECT_TIMEOUT_SECONDS = 15;
     public static final int HTTP_READ_TIMEOUT_SECONDS = 15;
 

@@ -81,7 +81,7 @@ public class DeviceBindService {
                 .get()
                 .build();
 
-        String body = apiClient.execute(request);
+        String body = apiClient.signAndExecute(request);
         int code = parseBusinessCode(body);
 
         if (code == 401) {
@@ -94,7 +94,7 @@ public class DeviceBindService {
                         .header("User-Agent", AppConfig.USER_AGENT)
                         .get()
                         .build();
-                body = apiClient.execute(retryRequest);
+                body = apiClient.signAndExecute(retryRequest);
                 code = parseBusinessCode(body);
             } else {
                 AppLogger.log("自动登录失败，无法查询设备信息");
@@ -146,7 +146,7 @@ public class DeviceBindService {
                 .post(requestBody)
                 .build();
 
-        String body = apiClient.execute(request);
+        String body = apiClient.signAndExecute(request);
         int code = parseBusinessCode(body);
 
         if (code == 401) {
@@ -162,7 +162,7 @@ public class DeviceBindService {
                         .header("User-Agent", AppConfig.USER_AGENT)
                         .post(retryBody)
                         .build();
-                body = apiClient.execute(retryRequest);
+                body = apiClient.signAndExecute(retryRequest);
                 code = parseBusinessCode(body);
             } else {
                 AppLogger.log("自动登录失败，无法绑定设备");

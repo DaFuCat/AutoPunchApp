@@ -68,7 +68,7 @@ public class CheckInService {
                         .get()
                         .build();
 
-                String body = apiClient.execute(request);
+                String body = apiClient.signAndExecute(request);
                 int code = ApiClient.parseBusinessCode(body);
 
                 if (code == 401) {

@@ -51,7 +51,7 @@ public class AuthService {
                         .header("User-Agent", AppConfig.USER_AGENT)
                         .get()
                         .build();
-                String captchaBody = apiClient.execute(captchaRequest);
+                String captchaBody = apiClient.signAndExecute(captchaRequest);
                 String uuid = ApiClient.extractJsonField(captchaBody, "uuid");
                 String imgBase64 = ApiClient.extractJsonField(captchaBody, "img");
                 AppLogger.log("uuid: " + uuid);
@@ -88,7 +88,7 @@ public class AuthService {
                         .header("User-Agent", AppConfig.USER_AGENT)
                         .post(requestBody)
                         .build();
-                String responseBody = apiClient.execute(loginRequest);
+                String responseBody = apiClient.signAndExecute(loginRequest);
                 String token = ApiClient.extractJsonField(responseBody, "token");
 
                 if (token != null && !token.isEmpty()) {
