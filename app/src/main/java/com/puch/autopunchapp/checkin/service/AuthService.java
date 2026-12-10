@@ -170,5 +170,6 @@ public class AuthService {
      */
     public void clearAuth() {
         settings.setAuthorization("");
+        settings.setUserId("");
     }
 }

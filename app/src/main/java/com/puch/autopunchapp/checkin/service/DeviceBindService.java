@@ -71,7 +71,7 @@ public class DeviceBindService {
     /**
      * 查询服务器上已绑定的设备信息
      *
-     * @param employeeId    员工ID（即登录用户名）
+     * @param employeeId    员工ID（userId，如 GX0233）
      * @param authorization 认证头
      * @return 服务器保存的设备ID，未找到返回 null
      */
