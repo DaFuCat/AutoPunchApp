@@ -38,9 +38,12 @@ public class DeviceBindService {
             return false;
         }
 
-        String employeeId = settings.getUsername();
+        String employeeId = settings.getUserId();
         if (employeeId.isEmpty()) {
-            AppLogger.log("用户名为空，无法检查设备绑定状态");
+            employeeId = settings.getUsername();
+        }
+        if (employeeId.isEmpty()) {
+            AppLogger.log("用户ID为空，无法检查设备绑定状态");
             return false;
         }
 

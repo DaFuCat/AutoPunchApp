@@ -94,6 +94,7 @@ public class AuthService {
                 if (token != null && !token.isEmpty()) {
                     settings.setAuthorization("Bearer " + token);
                     AppLogger.log("登录成功，Token 已更新");
+                    fetchAndSaveUserId();
                     return true;
                 } else {
                     String msg = ApiClient.extractJsonField(responseBody, "msg");
@@ -121,6 +122,37 @@ public class AuthService {
             }
         }
         return false;
+    }
+
+    /**
+     * 登录成功后获取用户ID并保存
+     * 用于设备绑定查询（sUserKaoqin 接口需要 userId 而非 username）
+     */
+    private void fetchAndSaveUserId() {
+        try {
+            String userInfoUrl = AppConfig.CHECKIN_BASE_URL + "/getInfo";
+            Request request = new Request.Builder()
+                    .url(userInfoUrl)
+                    .header("Authorization", settings.getAuthorization())
+                    .header("User-Agent", AppConfig.USER_AGENT)
+                    .get()
+                    .build();
+            String body = apiClient.signAndExecute(request);
+            String userId = ApiClient.extractJsonField(body, "userId");
+            if (userId != null && !userId.isEmpty()) {
+                settings.setUserId(userId);
+                AppLogger.log("用户ID已获取: " + userId);
+            } else {
+                // 兼容：有些响应中字段名可能是 id
+                userId = ApiClient.extractJsonField(body, "id");
+                if (userId != null && !userId.isEmpty()) {
+                    settings.setUserId(userId);
+                    AppLogger.log("用户ID已获取: " + userId);
+                }
+            }
+        } catch (Exception e) {
+            AppLogger.log("获取用户ID失败: " + e.getMessage());
+        }
     }
 
     /**

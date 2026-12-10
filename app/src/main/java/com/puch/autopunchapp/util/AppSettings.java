@@ -20,6 +20,7 @@ public class AppSettings {
     private static final String KEY_TIEBA_USER_ID = "tieba_user_id";
     private static final String KEY_ENABLE_TIEBA_AUTO = "enable_tieba_auto";
     private static final String KEY_DEVICE_ID = "device_id";
+    private static final String KEY_USER_ID = "user_id";
 
     private final SharedPreferences prefs;
 
@@ -130,5 +131,13 @@ public class AppSettings {
 
     public void setDeviceId(String deviceId) {
         prefs.edit().putString(KEY_DEVICE_ID, deviceId).apply();
+    }
+
+    public String getUserId() {
+        return prefs.getString(KEY_USER_ID, "");
+    }
+
+    public void setUserId(String userId) {
+        prefs.edit().putString(KEY_USER_ID, userId).apply();
     }
 }
