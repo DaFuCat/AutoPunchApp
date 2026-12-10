@@ -17,6 +17,7 @@ public final class AppConfig {
     public static final String DEVICE_BIND_POST_URL = CHECKIN_BASE_URL + "/hrms/sUserKaoqin";
     public static final String LOGIN_CAPTCHA_URL = CHECKIN_BASE_URL + "/captchaImage";
     public static final String LOGIN_URL = CHECKIN_BASE_URL + "/login";
+    public static final String USER_INFO_URL = CHECKIN_BASE_URL + "/getInfo";
 
     public static final double CHECKIN_BASE_LNG = 112.933733;
     public static final double CHECKIN_BASE_LAT = 28.221462;

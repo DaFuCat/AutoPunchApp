@@ -130,7 +130,7 @@ public class AuthService {
      */
     private void fetchAndSaveUserId() {
         try {
-            String userInfoUrl = AppConfig.CHECKIN_BASE_URL + "/getInfo";
+            String userInfoUrl = AppConfig.USER_INFO_URL;
             Request request = new Request.Builder()
                     .url(userInfoUrl)
                     .header("Authorization", settings.getAuthorization())
