@@ -48,7 +48,7 @@ public class CheckInSettingsActivity extends AppCompatActivity {
     private CheckBox cbMorning, cbEvening, cbTest, cbSimulate;
     private Button btnSave, btnStart, btnStop, btnFetchDeviceId;
     private RadioGroup rgAddressList;
-    private Button btnAddAddress;
+    private Button btnAddAddress, btnEditAddress, btnDeleteAddress;
     private AppSettings settings;
     private static final int LOCATION_PERMISSION_REQUEST_CODE = 100;
 
@@ -90,10 +90,14 @@ public class CheckInSettingsActivity extends AppCompatActivity {
 
         rgAddressList = findViewById(R.id.rg_address_list);
         btnAddAddress = findViewById(R.id.btn_add_address);
+        btnEditAddress = findViewById(R.id.btn_edit_address);
+        btnDeleteAddress = findViewById(R.id.btn_delete_address);
 
         btnSave.setOnClickListener(v -> saveSettings());
         btnFetchDeviceId.setOnClickListener(v -> fetchDeviceIdFromRecord());
         btnAddAddress.setOnClickListener(v -> showAddAddressDialog());
+        btnEditAddress.setOnClickListener(v -> onEditAddress());
+        btnDeleteAddress.setOnClickListener(v -> onDeleteAddress());
 
         btnStart.setOnClickListener(v -> {
             MainActivity.scheduleCheckInAlarms(this);
@@ -233,11 +237,6 @@ public class CheckInSettingsActivity extends AppCompatActivity {
             rb.setText(addr.name + "\n" + addr.address);
             rb.setChecked(addr.id.equals(selectedId));
 
-            rb.setOnLongClickListener(v -> {
-                showDeleteConfirmDialog(addr);
-                return true;
-            });
-
             rgAddressList.addView(rb);
         }
 
@@ -250,6 +249,35 @@ public class CheckInSettingsActivity extends AppCompatActivity {
                 }
             }
         });
+    }
+
+    private void onEditAddress() {
+        CheckInAddress selected = getSelectedAddress();
+        if (selected == null) {
+            Toast.makeText(this, "请先选择一个地址", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        showEditAddressDialog(selected);
+    }
+
+    private void onDeleteAddress() {
+        CheckInAddress selected = getSelectedAddress();
+        if (selected == null) {
+            Toast.makeText(this, "请先选择一个地址", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        showDeleteConfirmDialog(selected);
+    }
+
+    private CheckInAddress getSelectedAddress() {
+        String selectedId = settings.getSelectedAddressId();
+        if (selectedId.isEmpty()) return null;
+        for (CheckInAddress a : settings.getCheckInAddresses()) {
+            if (selectedId.equals(a.id)) {
+                return a;
+            }
+        }
+        return null;
     }
 
     private void showDeleteConfirmDialog(CheckInAddress addr) {
@@ -269,6 +297,81 @@ public class CheckInSettingsActivity extends AppCompatActivity {
                 })
                 .setNegativeButton("取消", null)
                 .show();
+    }
+
+    private void showEditAddressDialog(CheckInAddress addr) {
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_address, null);
+        EditText etName = dialogView.findViewById(R.id.et_address_name);
+        EditText etDetail = dialogView.findViewById(R.id.et_address_detail);
+        Button btnAutoLocation = dialogView.findViewById(R.id.btn_auto_location);
+        android.widget.TextView tvLongitude = dialogView.findViewById(R.id.tv_longitude);
+        android.widget.TextView tvLatitude = dialogView.findViewById(R.id.tv_latitude);
+
+        etName.setText(addr.name);
+        etDetail.setText(addr.address);
+        tvLongitude.setText(String.format(java.util.Locale.US, "%.6f", addr.longitude));
+        tvLatitude.setText(String.format(java.util.Locale.US, "%.6f", addr.latitude));
+
+        final double[] capturedLng = {addr.longitude};
+        final double[] capturedLat = {addr.latitude};
+
+        btnAutoLocation.setOnClickListener(v -> {
+            if (checkLocationPermission()) {
+                fetchCurrentLocation((loc, address) -> {
+                    etDetail.setText(address);
+                    capturedLng[0] = loc.getLongitude();
+                    capturedLat[0] = loc.getLatitude();
+                    tvLongitude.setText(String.format(java.util.Locale.US, "%.6f", capturedLng[0]));
+                    tvLatitude.setText(String.format(java.util.Locale.US, "%.6f", capturedLat[0]));
+                });
+            } else {
+                requestLocationPermission();
+            }
+        });
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("编辑打卡地址")
+                .setView(dialogView)
+                .setPositiveButton("保存", null)
+                .setNegativeButton("取消", null)
+                .create();
+
+        dialog.setOnShowListener(d -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                String name = etName.getText().toString().trim();
+                String detail = etDetail.getText().toString().trim();
+
+                if (name.isEmpty()) {
+                    Toast.makeText(this, "请输入地址名称", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                if (detail.isEmpty()) {
+                    Toast.makeText(this, "请输入详细地址", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                addr.name = name;
+                addr.address = detail;
+                addr.longitude = capturedLng[0];
+                addr.latitude = capturedLat[0];
+
+                List<CheckInAddress> addresses = settings.getCheckInAddresses();
+                for (int i = 0; i < addresses.size(); i++) {
+                    if (addresses.get(i).id.equals(addr.id)) {
+                        addresses.set(i, addr);
+                        break;
+                    }
+                }
+                settings.setCheckInAddresses(addresses);
+
+                refreshAddressList();
+                AppLogger.log("已编辑打卡地址: " + name);
+                Toast.makeText(this, "地址已更新", Toast.LENGTH_SHORT).show();
+                dialog.dismiss();
+            });
+        });
+
+        dialog.show();
     }
 
     private void showAddAddressDialog() {
