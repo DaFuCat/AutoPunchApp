@@ -1,9 +1,16 @@
 package com.puch.autopunchapp.core.util;
 
 import com.puch.autopunchapp.R;
+import com.puch.autopunchapp.feature.checkin.model.CheckInAddress;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class AppSettings {
     private static final String PREFS_NAME = "AutoPunchPrefs";
@@ -21,6 +28,8 @@ public class AppSettings {
     private static final String KEY_ENABLE_TIEBA_AUTO = "enable_tieba_auto";
     private static final String KEY_DEVICE_ID = "device_id";
     private static final String KEY_USER_ID = "user_id";
+    private static final String KEY_CHECKIN_ADDRESSES = "checkin_addresses";
+    private static final String KEY_SELECTED_ADDRESS_ID = "selected_address_id";
 
     private final SharedPreferences prefs;
 
@@ -139,5 +148,47 @@ public class AppSettings {
 
     public void setUserId(String userId) {
         prefs.edit().putString(KEY_USER_ID, userId).apply();
+    }
+
+    public List<CheckInAddress> getCheckInAddresses() {
+        List<CheckInAddress> list = new ArrayList<>();
+        String json = prefs.getString(KEY_CHECKIN_ADDRESSES, "");
+        if (json.isEmpty()) return list;
+        try {
+            JSONArray array = new JSONArray(json);
+            for (int i = 0; i < array.length(); i++) {
+                list.add(CheckInAddress.fromJson(array.getJSONObject(i)));
+            }
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    public void setCheckInAddresses(List<CheckInAddress> addresses) {
+        JSONArray array = new JSONArray();
+        for (CheckInAddress a : addresses) {
+            array.put(a.toJson());
+        }
+        prefs.edit().putString(KEY_CHECKIN_ADDRESSES, array.toString()).apply();
+    }
+
+    public String getSelectedAddressId() {
+        return prefs.getString(KEY_SELECTED_ADDRESS_ID, "");
+    }
+
+    public void setSelectedAddressId(String id) {
+        prefs.edit().putString(KEY_SELECTED_ADDRESS_ID, id).apply();
+    }
+
+    public CheckInAddress getSelectedAddress() {
+        String selectedId = getSelectedAddressId();
+        if (selectedId.isEmpty()) return null;
+        for (CheckInAddress a : getCheckInAddresses()) {
+            if (selectedId.equals(a.id)) {
+                return a;
+            }
+        }
+        return null;
     }
 }

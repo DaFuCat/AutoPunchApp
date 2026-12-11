@@ -4,6 +4,7 @@ import com.puch.autopunchapp.core.config.AppConfig;
 import com.puch.autopunchapp.core.network.ApiClient;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
+import com.puch.autopunchapp.feature.checkin.model.CheckInAddress;
 import com.puch.autopunchapp.feature.checkin.util.VpnHelper;
 
 import android.content.Context;
@@ -187,15 +188,30 @@ public class CheckInService {
     }
 
     private String buildCheckInUrl() {
+        CheckInAddress selected = settings.getSelectedAddress();
+
+        double baseLng, baseLat;
+        String addr;
+
+        if (selected != null) {
+            baseLng = selected.longitude;
+            baseLat = selected.latitude;
+            addr = selected.address;
+        } else {
+            baseLng = AppConfig.CHECKIN_BASE_LNG;
+            baseLat = AppConfig.CHECKIN_BASE_LAT;
+            addr = AppConfig.CHECKIN_ADDRESS;
+        }
+
         double angle = random.nextDouble() * 2 * Math.PI;
         double distanceMeters = random.nextDouble() * 10;
         double latOffset = distanceMeters * Math.cos(angle) / 111000.0;
-        double lngOffset = distanceMeters * Math.sin(angle) / (111000.0 * Math.cos(Math.toRadians(AppConfig.CHECKIN_BASE_LAT)));
-        double lng = AppConfig.CHECKIN_BASE_LNG + lngOffset;
-        double lat = AppConfig.CHECKIN_BASE_LAT + latOffset;
+        double lngOffset = distanceMeters * Math.sin(angle) / (111000.0 * Math.cos(Math.toRadians(baseLat)));
+        double lng = baseLng + lngOffset;
+        double lat = baseLat + latOffset;
         return String.format(java.util.Locale.US,
                 "%s?lng=%.15f&lat=%.15f&addr=%s&deviceId=%s",
-                AppConfig.CHECKIN_ENDPOINT, lng, lat, AppConfig.CHECKIN_ADDRESS, settings.getDeviceId());
+                AppConfig.CHECKIN_ENDPOINT, lng, lat, addr, settings.getDeviceId());
     }
 
     private boolean isWeekend() {
