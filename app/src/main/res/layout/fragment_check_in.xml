@@ -68,26 +68,41 @@
 
         <Button
             android:id="@+id/btn_refresh"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="40dp"
+            android:layout_weight="1"
             android:background="@drawable/bg_round_purple"
             android:text="刷新记录"
             android:textColor="#FFFFFF"
             android:textSize="14sp"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp" />
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp" />
 
         <Button
             android:id="@+id/btn_clear_auth"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="40dp"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
             android:background="@drawable/bg_round_purple"
             android:text="清除登录"
             android:textColor="#FFFFFF"
             android:textSize="14sp"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
-            android:layout_marginStart="12dp" />
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp" />
+
+        <Button
+            android:id="@+id/btn_export_log"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_round_purple"
+            android:text="导出日志"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp" />
     </LinearLayout>
 
     <LinearLayout

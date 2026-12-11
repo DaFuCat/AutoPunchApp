@@ -5,8 +5,11 @@ import com.puch.autopunchapp.common.base.BaseLogFragment;
 import com.puch.autopunchapp.checkin.CheckInManager;
 import com.puch.autopunchapp.util.AppLogger;
 import com.puch.autopunchapp.util.AppSettings;
+import com.puch.autopunchapp.util.LogExporter;
 
+import android.Manifest;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -24,6 +27,8 @@ import java.util.Calendar;
 import java.util.List;
 
 public class CheckInFragment extends BaseLogFragment {
+    private static final int REQUEST_CODE_EXPORT_LOG = 100;
+
     private Button btnRefresh, btnClearAuth;
     private TextView btnCheckIn;
     private LinearLayout llRecords;
@@ -52,11 +57,13 @@ public class CheckInFragment extends BaseLogFragment {
         btnCheckIn = view.findViewById(R.id.btn_check_in);
         btnRefresh = view.findViewById(R.id.btn_refresh);
         btnClearAuth = view.findViewById(R.id.btn_clear_auth);
+        Button btnExportLog = view.findViewById(R.id.btn_export_log);
         llRecords = view.findViewById(R.id.ll_records);
 
         btnCheckIn.setOnClickListener(v -> performManualCheckIn());
         btnRefresh.setOnClickListener(v -> refreshRecords());
         btnClearAuth.setOnClickListener(v -> clearAuthorization());
+        btnExportLog.setOnClickListener(v -> exportLogs());
 
         initLogViews(view, R.id.sv_logs, R.id.tv_logs);
         startTimeUpdater(btnCheckIn, "手动打卡");
@@ -82,6 +89,38 @@ public class CheckInFragment extends BaseLogFragment {
         settings.setAuthorization("");
         AppLogger.log("已清除登录状态");
         Toast.makeText(requireContext(), "登录状态已清除", Toast.LENGTH_SHORT).show();
+    }
+
+    private void exportLogs() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            if (requireContext().checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQUEST_CODE_EXPORT_LOG);
+                return;
+            }
+        }
+        doExport();
+    }
+
+    private void doExport() {
+        String result = LogExporter.export(requireContext());
+        if (result != null) {
+            Toast.makeText(requireContext(), "日志已导出到 Download: " + result, Toast.LENGTH_LONG).show();
+        } else {
+            Toast.makeText(requireContext(), "导出失败，日志为空", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_CODE_EXPORT_LOG) {
+            if (grantResults.length > 0 && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                doExport();
+            } else {
+                Toast.makeText(requireContext(), "需要存储权限才能导出日志到 Download", Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 
     private void refreshRecords() {
