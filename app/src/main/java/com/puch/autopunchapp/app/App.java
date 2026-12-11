@@ -2,7 +2,7 @@ package com.puch.autopunchapp.app;
 
 import android.app.Application;
 
-import com.puch.autopunchapp.util.AppLogger;
+import com.puch.autopunchapp.core.util.AppLogger;
 
 public class App extends Application {
     @Override
