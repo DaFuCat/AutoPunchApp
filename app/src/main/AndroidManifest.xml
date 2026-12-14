@@ -77,8 +77,28 @@
             android:label="打卡设置" />
 
         <activity
+            android:name=".feature.checkin.ui.activity.AccountInfoActivity"
+            android:label="账号信息" />
+
+        <activity
+            android:name=".feature.checkin.ui.activity.CheckInOptionsActivity"
+            android:label="打卡选项" />
+
+        <activity
+            android:name=".feature.checkin.ui.activity.AddressManageActivity"
+            android:label="打卡地址管理" />
+
+        <activity
             android:name=".feature.tieba.ui.activity.TiebaSettingsActivity"
             android:label="贴吧签到设置" />
+
+        <activity
+            android:name=".feature.tieba.ui.activity.TiebaAccountActivity"
+            android:label="账号信息" />
+
+        <activity
+            android:name=".feature.tieba.ui.activity.TiebaOptionsActivity"
+            android:label="签到选项" />
 
         <activity
             android:name=".feature.checkin.ui.activity.CaptchaInputActivity"

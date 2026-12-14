@@ -1,140 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
+    android:orientation="vertical"
     android:background="#F5F5F5"
+    android:padding="12dp"
     android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:background="@drawable/bg_card_white">
 
-        <!-- 账号配置分组 -->
         <LinearLayout
+            android:id="@+id/menu_tieba_account"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/bg_card_white"
+            android:orientation="horizontal"
             android:padding="16dp"
-            android:layout_marginBottom="12dp">
+            android:gravity="center_vertical"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground">
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="账号配置"
-                android:textSize="14sp"
-                android:textColor="#666666"
-                android:layout_marginBottom="12dp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="贴吧 Cookie"
-                android:textStyle="bold"
-                android:textSize="14sp"
+                android:layout_weight="1"
+                android:text="账号信息"
+                android:textSize="16sp"
                 android:textColor="#333333" />
 
-            <EditText
-                android:id="@+id/et_tieba_cookie"
-                android:layout_width="match_parent"
-                android:layout_height="80dp"
-                android:hint="粘贴完整的贴吧 Cookie"
-                android:inputType="textMultiLine"
-                android:gravity="top|start"
-                android:scrollbars="vertical"
-                android:fadeScrollbars="false"
-                android:textSize="14sp"
-                android:background="@null"
-                android:paddingVertical="8dp" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="#EEEEEE"
-                android:layout_marginVertical="8dp" />
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="贴吧 UserID (Portrait)"
-                android:textStyle="bold"
-                android:textSize="14sp"
+                android:text=">"
+                android:textSize="18sp"
+                android:textColor="#CCCCCC" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#EEEEEE"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp" />
+
+        <LinearLayout
+            android:id="@+id/menu_tieba_options"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="16dp"
+            android:gravity="center_vertical"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="签到选项"
+                android:textSize="16sp"
                 android:textColor="#333333" />
 
-            <EditText
-                android:id="@+id/et_tieba_user_id"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="输入贴吧 UserID（可选，留空则自动获取）"
-                android:inputType="text"
-                android:textSize="14sp"
-                android:background="@null"
-                android:paddingVertical="8dp" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="#EEEEEE"
-                android:layout_marginVertical="8dp" />
-
-            <CheckBox
-                android:id="@+id/cb_tieba_auto"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="启用贴吧自动签到"
-                android:paddingVertical="8dp" />
-        </LinearLayout>
-
-        <!-- 服务控制分组 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/bg_card_white"
-            android:padding="16dp"
-            android:layout_marginBottom="12dp">
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="服务控制"
-                android:textSize="14sp"
-                android:textColor="#666666"
-                android:layout_marginBottom="12dp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btn_start"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="启动签到" />
-
-                <Button
-                    android:id="@+id/btn_stop"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="停止签到"
-                    android:layout_marginStart="8dp" />
-            </LinearLayout>
+                android:text=">"
+                android:textSize="18sp"
+                android:textColor="#CCCCCC" />
         </LinearLayout>
-
-        <!-- 保存配置按钮 -->
-        <Button
-            android:id="@+id/btn_save"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="保存配置"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="16dp" />
 
     </LinearLayout>
-</ScrollView>
+
+</LinearLayout>

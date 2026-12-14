@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="#F5F5F5"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_card_white"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="贴吧 Cookie"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:textColor="#333333" />
+
+            <EditText
+                android:id="@+id/et_tieba_cookie"
+                android:layout_width="match_parent"
+                android:layout_height="80dp"
+                android:hint="粘贴完整的贴吧 Cookie"
+                android:inputType="textMultiLine"
+                android:gravity="top|start"
+                android:scrollbars="vertical"
+                android:fadeScrollbars="false"
+                android:textSize="14sp"
+                android:background="@null"
+                android:paddingVertical="8dp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#EEEEEE"
+                android:layout_marginVertical="8dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="贴吧 UserID (Portrait)"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:textColor="#333333" />
+
+            <EditText
+                android:id="@+id/et_tieba_user_id"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="输入贴吧 UserID（可选，留空则自动获取）"
+                android:inputType="text"
+                android:textSize="14sp"
+                android:background="@null"
+                android:paddingVertical="8dp" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>
