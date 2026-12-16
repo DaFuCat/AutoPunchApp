@@ -14,5 +14,7 @@
 .cxx
 local.properties
 /.idea/vcs.xml
+/.idea/deploymentTargetSelector.xml
+/.idea/deviceManager.xml
 *.jks
 /CHANGELOG.md
