@@ -30,6 +30,9 @@ public final class AppConfig {
     public static final String TIEBA_TBS_URL = "https://tieba.baidu.com/dc/common/tbs";
     public static final String TIEBA_SIGN_KEY = "36770b1f34c9bbf2e7d1a99d2b82fa9e";
 
+    // ==================== 自动更新配置 ====================
+    public static final String UPDATE_API_URL = "https://gitee.com/api/v5/repos/jayli22/autopunchapp/releases/latest";
+
     // ==================== HTTP 通用配置 ====================
     /**
      * 模拟官方APP（蓝信内 uni-app WebView）的 User-Agent

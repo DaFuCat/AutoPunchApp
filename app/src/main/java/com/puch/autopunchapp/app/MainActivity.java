@@ -5,16 +5,26 @@ import com.puch.autopunchapp.feature.checkin.ui.fragment.CheckInFragment;
 import com.puch.autopunchapp.feature.settings.ui.fragment.SettingsFragment;
 import com.puch.autopunchapp.feature.tieba.ui.fragment.TiebaSignFragment;
 import com.puch.autopunchapp.system.receiver.CheckInAlarmReceiver;
+import com.puch.autopunchapp.system.receiver.UpdateDownloadReceiver;
 import com.puch.autopunchapp.system.service.TestReminderService;
+import com.puch.autopunchapp.core.network.UpdateChecker;
+import com.puch.autopunchapp.core.network.UpdateDownloader;
+import com.puch.autopunchapp.core.network.UpdateInfo;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
 
 import android.app.AlarmManager;
+import android.app.AlertDialog;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.Button;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,6 +32,7 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+import java.io.File;
 import java.util.Calendar;
 import java.util.Random;
 
@@ -31,6 +42,9 @@ public class MainActivity extends AppCompatActivity {
     private TiebaSignFragment tiebaSignFragment;
     private SettingsFragment settingsFragment;
     private Fragment activeFragment;
+    private AlertDialog downloadProgressDialog;
+    private ProgressBar downloadProgressBar;
+    private TextView downloadProgressText;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,6 +53,7 @@ public class MainActivity extends AppCompatActivity {
 
         initFragments();
         initBottomNavigation();
+        checkForUpdate();
     }
 
     @Override
@@ -84,6 +99,109 @@ public class MainActivity extends AppCompatActivity {
                 .show(target)
                 .commitAllowingStateLoss();
         activeFragment = target;
+    }
+
+    private void checkForUpdate() {
+        new Thread(() -> {
+            try {
+                String currentVersion = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+                UpdateChecker checker = new UpdateChecker();
+                UpdateInfo info = checker.checkForUpdate(currentVersion);
+                if (info != null) {
+                    runOnUiThread(() -> showUpdateDialog(info));
+                }
+            } catch (Exception e) {
+                AppLogger.log(TAG + ": 检查更新异常: " + e.getMessage());
+            }
+        }).start();
+    }
+
+    private void showUpdateDialog(UpdateInfo info) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        View view = LayoutInflater.from(this).inflate(R.layout.dialog_update, null);
+        builder.setView(view);
+        builder.setCancelable(false);
+
+        TextView tvVersion = view.findViewById(R.id.tv_update_version);
+        TextView tvChangelog = view.findViewById(R.id.tv_update_changelog);
+        Button btnCancel = view.findViewById(R.id.btn_cancel);
+        Button btnConfirm = view.findViewById(R.id.btn_confirm);
+
+        tvVersion.setText("新版本: v" + info.getVersionName());
+        tvChangelog.setText(info.getChangelog());
+
+        AlertDialog dialog = builder.create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+        btnConfirm.setOnClickListener(v -> {
+            dialog.dismiss();
+            showDownloadProgress();
+            UpdateDownloader.downloadApk(this, info, new UpdateDownloader.ProgressListener() {
+                @Override
+                public void onProgress(long bytesRead, long totalBytes) {
+                    runOnUiThread(() -> {
+                        if (downloadProgressDialog == null || !downloadProgressDialog.isShowing()) return;
+                        if (totalBytes > 0) {
+                            int progress = (int) (bytesRead * 100 / totalBytes);
+                            downloadProgressBar.setProgress(progress);
+                            downloadProgressText.setText(progress + "%");
+                        } else {
+                            downloadProgressText.setText("下载中...");
+                        }
+                    });
+                }
+
+                @Override
+                public void onSuccess(File apkFile) {
+                    runOnUiThread(() -> {
+                        if (downloadProgressDialog != null && downloadProgressDialog.isShowing()) {
+                            downloadProgressDialog.dismiss();
+                        }
+                        Toast.makeText(MainActivity.this, "下载完成，正在安装", Toast.LENGTH_SHORT).show();
+                        UpdateDownloadReceiver.installApk(MainActivity.this, apkFile);
+                    });
+                }
+
+                @Override
+                public void onFailure(String error) {
+                    runOnUiThread(() -> {
+                        if (downloadProgressDialog != null && downloadProgressDialog.isShowing()) {
+                            downloadProgressDialog.dismiss();
+                        }
+                        Toast.makeText(MainActivity.this, "下载失败: " + error, Toast.LENGTH_LONG).show();
+                    });
+                }
+            });
+        });
+
+        dialog.show();
+    }
+
+    private void showDownloadProgress() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        View view = LayoutInflater.from(this).inflate(R.layout.dialog_download_progress, null);
+        builder.setView(view);
+        builder.setCancelable(false);
+
+        downloadProgressBar = view.findViewById(R.id.progress_bar);
+        downloadProgressText = view.findViewById(R.id.tv_progress_percent);
+
+        downloadProgressDialog = builder.create();
+        if (downloadProgressDialog.getWindow() != null) {
+            downloadProgressDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+        downloadProgressDialog.show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (downloadProgressDialog != null && downloadProgressDialog.isShowing()) {
+            downloadProgressDialog.dismiss();
+        }
     }
 
     private void syncTestService() {
@@ -202,10 +320,20 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private static void setExactAlarm(AlarmManager alarmManager, long triggerTime, PendingIntent pendingIntent) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent);
-        } else {
-            alarmManager.setExact(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (!alarmManager.canScheduleExactAlarms()) {
+                    AppLogger.log(TAG + ": 缺少 SCHEDULE_EXACT_ALARM 权限，跳过设置精确闹钟");
+                    return;
+                }
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent);
+            } else {
+                alarmManager.setExact(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent);
+            }
+        } catch (SecurityException e) {
+            AppLogger.log(TAG + ": 设置闹钟权限被拒绝: " + e.getMessage());
         }
     }
 

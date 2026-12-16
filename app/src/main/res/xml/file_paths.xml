@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 公共 Download 目录，兼容 DownloadManager 下载路径 -->
+    <external-path
+        name="downloads"
+        path="Download/" />
+    <!-- 应用私有外部存储目录，OkHttp 直接下载路径 -->
+    <external-files-path
+        name="app_downloads"
+        path="Download/" />
+</paths>
