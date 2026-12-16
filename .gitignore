@@ -17,4 +17,6 @@ local.properties
 /.idea/deploymentTargetSelector.xml
 /.idea/deviceManager.xml
 *.jks
+*.apk
+*.ps1
 /CHANGELOG.md
