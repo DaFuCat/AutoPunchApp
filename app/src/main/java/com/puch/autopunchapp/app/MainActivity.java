@@ -1,9 +1,9 @@
 package com.puch.autopunchapp.app;
 
 import com.puch.autopunchapp.R;
-import com.puch.autopunchapp.feature.checkin.ui.fragment.CheckInFragment;
 import com.puch.autopunchapp.settings.ui.fragment.SettingsFragment;
-import com.puch.autopunchapp.feature.tieba.ui.fragment.TiebaSignFragment;
+import com.puch.autopunchapp.core.base.AutoFeature;
+import com.puch.autopunchapp.core.base.FeatureRegistry;
 import com.puch.autopunchapp.core.util.AlarmScheduler;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
@@ -19,6 +19,7 @@ import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.Menu;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
@@ -31,13 +32,19 @@ import androidx.fragment.app.Fragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.io.File;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MainActivity";
-    private CheckInFragment checkInFragment;
-    private TiebaSignFragment tiebaSignFragment;
+    private static final int NAV_ID_SETTINGS = 9001;
+
     private SettingsFragment settingsFragment;
     private Fragment activeFragment;
+    private final Map<String, Fragment> featureFragments = new HashMap<>();
+    private final Map<String, AutoFeature> activeFeatures = new HashMap<>();
     private AlertDialog downloadProgressDialog;
     private ProgressBar downloadProgressBar;
     private TextView downloadProgressText;
@@ -60,26 +67,23 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void initFragments() {
-        AppSettings settings = new AppSettings(this);
-        boolean enableCheckIn = settings.isEnableCheckInModule();
-        boolean enableTieba = settings.isEnableTiebaModule();
-
         settingsFragment = new SettingsFragment();
         androidx.fragment.app.FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
         transaction.add(R.id.fragment_container, settingsFragment).hide(settingsFragment);
 
-        if (enableTieba) {
-            tiebaSignFragment = new TiebaSignFragment();
-            transaction.add(R.id.fragment_container, tiebaSignFragment).hide(tiebaSignFragment);
+        for (AutoFeature feature : FeatureRegistry.getFeatures()) {
+            if (feature.isEnabled(this)) {
+                Fragment fragment = feature.createFragment();
+                featureFragments.put(feature.getFeatureId(), fragment);
+                activeFeatures.put(feature.getFeatureId(), feature);
+                transaction.add(R.id.fragment_container, fragment).hide(fragment);
+            }
         }
 
-        if (enableCheckIn) {
-            checkInFragment = new CheckInFragment();
-            transaction.add(R.id.fragment_container, checkInFragment);
-            activeFragment = checkInFragment;
-        } else if (enableTieba) {
-            transaction.show(tiebaSignFragment);
-            activeFragment = tiebaSignFragment;
+        if (!featureFragments.isEmpty()) {
+            String firstId = featureFragments.keySet().iterator().next();
+            transaction.show(featureFragments.get(firstId));
+            activeFragment = featureFragments.get(firstId);
         } else {
             transaction.show(settingsFragment);
             activeFragment = settingsFragment;
@@ -90,21 +94,33 @@ public class MainActivity extends AppCompatActivity {
 
     private void initBottomNavigation() {
         BottomNavigationView bottomNav = findViewById(R.id.bottom_nav);
-        AppSettings settings = new AppSettings(this);
-        boolean enableCheckIn = settings.isEnableCheckInModule();
-        boolean enableTieba = settings.isEnableTiebaModule();
+        Menu menu = bottomNav.getMenu();
+        menu.clear();
 
-        bottomNav.getMenu().findItem(R.id.nav_check_in).setVisible(enableCheckIn);
-        bottomNav.getMenu().findItem(R.id.nav_tieba).setVisible(enableTieba);
+        for (AutoFeature feature : FeatureRegistry.getFeatures()) {
+            if (feature.isEnabled(this)) {
+                menu.add(Menu.NONE, feature.getNavItemId(), feature.getNavOrder(), feature.getFeatureTitle())
+                        .setIcon(feature.getNavIconResId());
+            }
+        }
+
+        menu.add(Menu.NONE, NAV_ID_SETTINGS, 999, "设置")
+                .setIcon(android.R.drawable.ic_menu_preferences);
 
         bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
-            if (id == R.id.nav_check_in && checkInFragment != null) {
-                switchFragment(checkInFragment);
-            } else if (id == R.id.nav_tieba && tiebaSignFragment != null) {
-                switchFragment(tiebaSignFragment);
-            } else if (id == R.id.nav_settings) {
+            if (id == NAV_ID_SETTINGS) {
                 switchFragment(settingsFragment);
+            } else {
+                for (AutoFeature feature : FeatureRegistry.getFeatures()) {
+                    if (feature.getNavItemId() == id) {
+                        Fragment fragment = featureFragments.get(feature.getFeatureId());
+                        if (fragment != null) {
+                            switchFragment(fragment);
+                        }
+                        break;
+                    }
+                }
             }
             return true;
         });
@@ -120,81 +136,81 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void refreshModuleUi() {
-        AppSettings settings = new AppSettings(this);
-        boolean enableCheckIn = settings.isEnableCheckInModule();
-        boolean enableTieba = settings.isEnableTiebaModule();
-
         BottomNavigationView bottomNav = findViewById(R.id.bottom_nav);
-        bottomNav.getMenu().findItem(R.id.nav_check_in).setVisible(enableCheckIn);
-        bottomNav.getMenu().findItem(R.id.nav_tieba).setVisible(enableTieba);
+        Menu menu = bottomNav.getMenu();
+        menu.clear();
 
         androidx.fragment.app.FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
 
-        if (enableCheckIn) {
-            if (checkInFragment == null) {
-                checkInFragment = new CheckInFragment();
-                transaction.add(R.id.fragment_container, checkInFragment).hide(checkInFragment);
+        Iterator<Map.Entry<String, Fragment>> it = featureFragments.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<String, Fragment> entry = it.next();
+            AutoFeature feature = FeatureRegistry.findById(entry.getKey());
+            if (feature != null && !feature.isEnabled(this)) {
+                transaction.remove(entry.getValue());
+                it.remove();
+                activeFeatures.remove(entry.getKey());
             }
-        } else if (checkInFragment != null) {
-            transaction.remove(checkInFragment);
-            checkInFragment = null;
         }
 
-        if (enableTieba) {
-            if (tiebaSignFragment == null) {
-                tiebaSignFragment = new TiebaSignFragment();
-                transaction.add(R.id.fragment_container, tiebaSignFragment).hide(tiebaSignFragment);
+        for (AutoFeature feature : FeatureRegistry.getFeatures()) {
+            if (feature.isEnabled(this) && !featureFragments.containsKey(feature.getFeatureId())) {
+                Fragment fragment = feature.createFragment();
+                featureFragments.put(feature.getFeatureId(), fragment);
+                activeFeatures.put(feature.getFeatureId(), feature);
+                transaction.add(R.id.fragment_container, fragment).hide(fragment);
             }
-        } else if (tiebaSignFragment != null) {
-            transaction.remove(tiebaSignFragment);
-            tiebaSignFragment = null;
+
+            if (feature.isEnabled(this)) {
+                menu.add(Menu.NONE, feature.getNavItemId(), feature.getNavOrder(), feature.getFeatureTitle())
+                        .setIcon(feature.getNavIconResId());
+            }
         }
 
-        if ((activeFragment == checkInFragment && !enableCheckIn) ||
-                (activeFragment == tiebaSignFragment && !enableTieba)) {
-            transaction.hide(activeFragment);
-            if (enableCheckIn) {
-                transaction.show(checkInFragment);
-                activeFragment = checkInFragment;
-                bottomNav.setSelectedItemId(R.id.nav_check_in);
-            } else if (enableTieba) {
-                transaction.show(tiebaSignFragment);
-                activeFragment = tiebaSignFragment;
-                bottomNav.setSelectedItemId(R.id.nav_tieba);
-            } else {
-                transaction.show(settingsFragment);
-                activeFragment = settingsFragment;
-                bottomNav.setSelectedItemId(R.id.nav_settings);
+        menu.add(Menu.NONE, NAV_ID_SETTINGS, 999, "设置")
+                .setIcon(android.R.drawable.ic_menu_preferences);
+
+        if (!featureFragments.isEmpty()) {
+            String firstId = featureFragments.keySet().iterator().next();
+            Fragment firstFragment = featureFragments.get(firstId);
+            if (activeFragment == null || !featureFragments.containsValue(activeFragment)) {
+                if (activeFragment != null) {
+                    transaction.hide(activeFragment);
+                }
+                transaction.show(firstFragment);
+                activeFragment = firstFragment;
+                bottomNav.setSelectedItemId(activeFeatures.get(firstId).getNavItemId());
             }
+        } else {
+            if (activeFragment != null) {
+                transaction.hide(activeFragment);
+            }
+            transaction.show(settingsFragment);
+            activeFragment = settingsFragment;
+            bottomNav.setSelectedItemId(NAV_ID_SETTINGS);
         }
 
         transaction.commitAllowingStateLoss();
     }
 
     public void refreshModuleVisibility() {
-        boolean wasCheckInEnabled = checkInFragment != null;
-        boolean wasTiebaEnabled = tiebaSignFragment != null;
+        Map<String, Boolean> before = new HashMap<>();
+        for (AutoFeature feature : FeatureRegistry.getFeatures()) {
+            before.put(feature.getFeatureId(), featureFragments.containsKey(feature.getFeatureId()));
+        }
 
         refreshModuleUi();
 
-        AppSettings settings = new AppSettings(this);
-        boolean enableCheckIn = settings.isEnableCheckInModule();
-        boolean enableTieba = settings.isEnableTiebaModule();
-
-        if (enableCheckIn && !wasCheckInEnabled) {
-            AlarmScheduler.scheduleCheckInAlarms(this);
-            AppLogger.log(TAG + ": 上班打卡模块已开启，恢复后台闹钟");
-        } else if (!enableCheckIn && wasCheckInEnabled) {
-            AlarmScheduler.cancelCheckInAlarms(this);
-            AppLogger.log(TAG + ": 上班打卡模块已关闭，取消后台闹钟");
-        }
-
-        if (enableTieba && !wasTiebaEnabled) {
-            AlarmScheduler.scheduleTiebaAlarm(this);
-            AppLogger.log(TAG + ": 贴吧签到模块已开启，恢复后台闹钟");
-        } else if (!enableTieba && wasTiebaEnabled) {
-            AlarmScheduler.cancelTiebaAlarm(this);
-            AppLogger.log(TAG + ": 贴吧签到模块已关闭，取消后台闹钟");
+        for (AutoFeature feature : FeatureRegistry.getFeatures()) {
+            boolean wasEnabled = Boolean.TRUE.equals(before.get(feature.getFeatureId()));
+            boolean isEnabled = feature.isEnabled(this);
+            if (isEnabled && !wasEnabled) {
+                feature.onModuleEnabled(this);
+                AppLogger.log(TAG + ": " + feature.getFeatureTitle() + "模块已开启，恢复后台闹钟");
+            } else if (!isEnabled && wasEnabled) {
+                feature.onModuleDisabled(this);
+                AppLogger.log(TAG + ": " + feature.getFeatureTitle() + "模块已关闭，取消后台闹钟");
+            }
         }
     }
 

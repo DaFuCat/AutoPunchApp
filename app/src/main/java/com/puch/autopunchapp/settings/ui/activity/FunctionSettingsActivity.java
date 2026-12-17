@@ -1,19 +1,24 @@
 package com.puch.autopunchapp.settings.ui.activity;
 
 import com.puch.autopunchapp.R;
-import com.puch.autopunchapp.core.util.AlarmScheduler;
-import com.puch.autopunchapp.core.util.AppSettings;
+import com.puch.autopunchapp.core.base.AutoFeature;
+import com.puch.autopunchapp.core.base.FeatureRegistry;
 
 import android.os.Bundle;
+import android.view.View;
+import android.widget.LinearLayout;
 import android.widget.Switch;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class FunctionSettingsActivity extends AppCompatActivity {
 
-    private Switch switchCheckInModule;
-    private Switch switchTiebaModule;
-    private AppSettings appSettings;
+    private LinearLayout container;
+    private final List<Switch> switchList = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,31 +30,53 @@ public class FunctionSettingsActivity extends AppCompatActivity {
             getSupportActionBar().setTitle("功能设置");
         }
 
-        appSettings = new AppSettings(this);
+        container = findViewById(R.id.container_feature_switches);
+        buildFeatureSwitches();
+    }
 
-        switchCheckInModule = findViewById(R.id.switch_check_in_module);
-        switchTiebaModule = findViewById(R.id.switch_tieba_module);
+    private void buildFeatureSwitches() {
+        List<AutoFeature> features = FeatureRegistry.getFeatures();
+        for (int i = 0; i < features.size(); i++) {
+            AutoFeature feature = features.get(i);
 
-        switchCheckInModule.setChecked(appSettings.isEnableCheckInModule());
-        switchTiebaModule.setChecked(appSettings.isEnableTiebaModule());
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setPadding(16, 16, 16, 16);
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
 
-        switchCheckInModule.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            appSettings.setEnableCheckInModule(isChecked);
-            if (isChecked) {
-                AlarmScheduler.scheduleCheckInAlarms(this);
-            } else {
-                AlarmScheduler.cancelCheckInAlarms(this);
+            TextView label = new TextView(this);
+            label.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+            label.setText(feature.getFeatureTitle());
+            label.setTextSize(16);
+            label.setTextColor(0xFF333333);
+
+            Switch sw = new Switch(this);
+            sw.setChecked(feature.isEnabled(this));
+            sw.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                feature.setEnabled(this, isChecked);
+                if (isChecked) {
+                    feature.onModuleEnabled(this);
+                } else {
+                    feature.onModuleDisabled(this);
+                }
+            });
+
+            row.addView(label);
+            row.addView(sw);
+            container.addView(row);
+            switchList.add(sw);
+
+            if (i < features.size() - 1) {
+                View divider = new View(this);
+                divider.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1));
+                divider.setBackgroundColor(0xFFEEEEEE);
+                int margin = (int) (16 * getResources().getDisplayMetrics().density);
+                LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) divider.getLayoutParams();
+                params.setMargins(margin, 0, margin, 0);
+                divider.setLayoutParams(params);
+                container.addView(divider);
             }
-        });
-
-        switchTiebaModule.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            appSettings.setEnableTiebaModule(isChecked);
-            if (isChecked) {
-                AlarmScheduler.scheduleTiebaAlarm(this);
-            } else {
-                AlarmScheduler.cancelTiebaAlarm(this);
-            }
-        });
+        }
     }
 
     @Override

@@ -1,8 +1,11 @@
 package com.puch.autopunchapp.app;
 
-import android.app.Application;
-
+import com.puch.autopunchapp.core.base.FeatureRegistry;
 import com.puch.autopunchapp.core.util.AppLogger;
+import com.puch.autopunchapp.feature.checkin.CheckInFeature;
+import com.puch.autopunchapp.feature.tieba.TiebaFeature;
+
+import android.app.Application;
 
 public class App extends Application {
     @Override
@@ -10,5 +13,8 @@ public class App extends Application {
         super.onCreate();
         AppLogger.init(this);
         AppLogger.log("应用启动，日志模块初始化完成");
+
+        FeatureRegistry.register(new CheckInFeature());
+        FeatureRegistry.register(new TiebaFeature());
     }
 }
