@@ -24,6 +24,7 @@ public class AppSettings {
     private static final String KEY_ENABLE_TIEBA_SERVICE = "enable_tieba_service";
     private static final String KEY_ENABLE_CHECK_IN_MODULE = "enable_check_in_module";
     private static final String KEY_ENABLE_TIEBA_MODULE = "enable_tieba_module";
+    private static final String KEY_ENABLE_BILIBILI_MODULE = "enable_bilibili_module";
 
     private final SharedPreferences prefs;
 
@@ -182,5 +183,13 @@ public class AppSettings {
 
     public void setEnableTiebaModule(boolean enable) {
         prefs.edit().putBoolean(KEY_ENABLE_TIEBA_MODULE, enable).apply();
+    }
+
+    public boolean isEnableBilibiliModule() {
+        return prefs.getBoolean(KEY_ENABLE_BILIBILI_MODULE, true);
+    }
+
+    public void setEnableBilibiliModule(boolean enable) {
+        prefs.edit().putBoolean(KEY_ENABLE_BILIBILI_MODULE, enable).apply();
     }
 }

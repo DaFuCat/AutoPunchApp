@@ -53,6 +53,7 @@ dependencies {
     implementation(project(":core"))
     implementation(project(":feature:checkin"))
     implementation(project(":feature:tieba"))
+    implementation(project(":feature:bilibili"))
 
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
