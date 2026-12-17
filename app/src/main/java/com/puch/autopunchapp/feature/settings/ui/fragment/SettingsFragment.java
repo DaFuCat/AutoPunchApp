@@ -2,6 +2,7 @@ package com.puch.autopunchapp.feature.settings.ui.fragment;
 
 import com.puch.autopunchapp.R;
 import com.puch.autopunchapp.feature.checkin.ui.activity.CheckInSettingsActivity;
+import com.puch.autopunchapp.feature.settings.ui.activity.FunctionSettingsActivity;
 import com.puch.autopunchapp.feature.tieba.ui.activity.TiebaSettingsActivity;
 
 import android.content.Intent;
@@ -17,6 +18,7 @@ import androidx.fragment.app.Fragment;
 
 public class SettingsFragment extends Fragment {
 
+    private LinearLayout cardFunctionSettings;
     private LinearLayout cardCheckInSettings;
     private LinearLayout cardTiebaSettings;
 
@@ -30,8 +32,14 @@ public class SettingsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        cardFunctionSettings = view.findViewById(R.id.card_function_settings);
         cardCheckInSettings = view.findViewById(R.id.card_check_in_settings);
         cardTiebaSettings = view.findViewById(R.id.card_tieba_settings);
+
+        cardFunctionSettings.setOnClickListener(v -> {
+            Intent intent = new Intent(requireContext(), FunctionSettingsActivity.class);
+            startActivity(intent);
+        });
 
         cardCheckInSettings.setOnClickListener(v -> {
             Intent intent = new Intent(requireContext(), CheckInSettingsActivity.class);

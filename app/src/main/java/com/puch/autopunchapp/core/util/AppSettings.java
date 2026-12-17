@@ -32,6 +32,8 @@ public class AppSettings {
     private static final String KEY_SELECTED_ADDRESS_ID = "selected_address_id";
     private static final String KEY_ENABLE_SERVICE = "enable_service";
     private static final String KEY_ENABLE_TIEBA_SERVICE = "enable_tieba_service";
+    private static final String KEY_ENABLE_CHECK_IN_MODULE = "enable_check_in_module";
+    private static final String KEY_ENABLE_TIEBA_MODULE = "enable_tieba_module";
 
     private final SharedPreferences prefs;
 
@@ -208,5 +210,21 @@ public class AppSettings {
 
     public void setEnableTiebaService(boolean enable) {
         prefs.edit().putBoolean(KEY_ENABLE_TIEBA_SERVICE, enable).apply();
+    }
+
+    public boolean isEnableCheckInModule() {
+        return prefs.getBoolean(KEY_ENABLE_CHECK_IN_MODULE, true);
+    }
+
+    public void setEnableCheckInModule(boolean enable) {
+        prefs.edit().putBoolean(KEY_ENABLE_CHECK_IN_MODULE, enable).apply();
+    }
+
+    public boolean isEnableTiebaModule() {
+        return prefs.getBoolean(KEY_ENABLE_TIEBA_MODULE, true);
+    }
+
+    public void setEnableTiebaModule(boolean enable) {
+        prefs.edit().putBoolean(KEY_ENABLE_TIEBA_MODULE, enable).apply();
     }
 }

@@ -93,6 +93,10 @@
         </provider>
 
         <activity
+            android:name=".feature.settings.ui.activity.FunctionSettingsActivity"
+            android:label="功能设置" />
+
+        <activity
             android:name=".feature.checkin.ui.activity.CheckInSettingsActivity"
             android:label="打卡设置" />
 

@@ -60,30 +60,52 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         syncTestService();
+        refreshModuleUi();
     }
 
     private void initFragments() {
-        checkInFragment = new CheckInFragment();
-        tiebaSignFragment = new TiebaSignFragment();
-        settingsFragment = new SettingsFragment();
+        AppSettings settings = new AppSettings(this);
+        boolean enableCheckIn = settings.isEnableCheckInModule();
+        boolean enableTieba = settings.isEnableTiebaModule();
 
-        getSupportFragmentManager().beginTransaction()
-                .add(R.id.fragment_container, settingsFragment)
-                .hide(settingsFragment)
-                .add(R.id.fragment_container, tiebaSignFragment)
-                .hide(tiebaSignFragment)
-                .add(R.id.fragment_container, checkInFragment)
-                .commitAllowingStateLoss();
-        activeFragment = checkInFragment;
+        settingsFragment = new SettingsFragment();
+        androidx.fragment.app.FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
+        transaction.add(R.id.fragment_container, settingsFragment).hide(settingsFragment);
+
+        if (enableTieba) {
+            tiebaSignFragment = new TiebaSignFragment();
+            transaction.add(R.id.fragment_container, tiebaSignFragment).hide(tiebaSignFragment);
+        }
+
+        if (enableCheckIn) {
+            checkInFragment = new CheckInFragment();
+            transaction.add(R.id.fragment_container, checkInFragment);
+            activeFragment = checkInFragment;
+        } else if (enableTieba) {
+            transaction.show(tiebaSignFragment);
+            activeFragment = tiebaSignFragment;
+        } else {
+            transaction.show(settingsFragment);
+            activeFragment = settingsFragment;
+        }
+
+        transaction.commitAllowingStateLoss();
     }
 
     private void initBottomNavigation() {
         BottomNavigationView bottomNav = findViewById(R.id.bottom_nav);
+        AppSettings settings = new AppSettings(this);
+        boolean enableCheckIn = settings.isEnableCheckInModule();
+        boolean enableTieba = settings.isEnableTiebaModule();
+
+        bottomNav.getMenu().findItem(R.id.nav_check_in).setVisible(enableCheckIn);
+        bottomNav.getMenu().findItem(R.id.nav_tieba).setVisible(enableTieba);
+
         bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
-            if (id == R.id.nav_check_in) {
+            if (id == R.id.nav_check_in && checkInFragment != null) {
                 switchFragment(checkInFragment);
-            } else if (id == R.id.nav_tieba) {
+            } else if (id == R.id.nav_tieba && tiebaSignFragment != null) {
                 switchFragment(tiebaSignFragment);
             } else if (id == R.id.nav_settings) {
                 switchFragment(settingsFragment);
@@ -99,6 +121,85 @@ public class MainActivity extends AppCompatActivity {
                 .show(target)
                 .commitAllowingStateLoss();
         activeFragment = target;
+    }
+
+    public void refreshModuleUi() {
+        AppSettings settings = new AppSettings(this);
+        boolean enableCheckIn = settings.isEnableCheckInModule();
+        boolean enableTieba = settings.isEnableTiebaModule();
+
+        BottomNavigationView bottomNav = findViewById(R.id.bottom_nav);
+        bottomNav.getMenu().findItem(R.id.nav_check_in).setVisible(enableCheckIn);
+        bottomNav.getMenu().findItem(R.id.nav_tieba).setVisible(enableTieba);
+
+        androidx.fragment.app.FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
+
+        if (enableCheckIn) {
+            if (checkInFragment == null) {
+                checkInFragment = new CheckInFragment();
+                transaction.add(R.id.fragment_container, checkInFragment).hide(checkInFragment);
+            }
+        } else if (checkInFragment != null) {
+            transaction.remove(checkInFragment);
+            checkInFragment = null;
+        }
+
+        if (enableTieba) {
+            if (tiebaSignFragment == null) {
+                tiebaSignFragment = new TiebaSignFragment();
+                transaction.add(R.id.fragment_container, tiebaSignFragment).hide(tiebaSignFragment);
+            }
+        } else if (tiebaSignFragment != null) {
+            transaction.remove(tiebaSignFragment);
+            tiebaSignFragment = null;
+        }
+
+        if ((activeFragment == checkInFragment && !enableCheckIn) ||
+                (activeFragment == tiebaSignFragment && !enableTieba)) {
+            transaction.hide(activeFragment);
+            if (enableCheckIn) {
+                transaction.show(checkInFragment);
+                activeFragment = checkInFragment;
+                bottomNav.setSelectedItemId(R.id.nav_check_in);
+            } else if (enableTieba) {
+                transaction.show(tiebaSignFragment);
+                activeFragment = tiebaSignFragment;
+                bottomNav.setSelectedItemId(R.id.nav_tieba);
+            } else {
+                transaction.show(settingsFragment);
+                activeFragment = settingsFragment;
+                bottomNav.setSelectedItemId(R.id.nav_settings);
+            }
+        }
+
+        transaction.commitAllowingStateLoss();
+    }
+
+    public void refreshModuleVisibility() {
+        boolean wasCheckInEnabled = checkInFragment != null;
+        boolean wasTiebaEnabled = tiebaSignFragment != null;
+
+        refreshModuleUi();
+
+        AppSettings settings = new AppSettings(this);
+        boolean enableCheckIn = settings.isEnableCheckInModule();
+        boolean enableTieba = settings.isEnableTiebaModule();
+
+        if (enableCheckIn && !wasCheckInEnabled) {
+            scheduleCheckInAlarms(this);
+            AppLogger.log(TAG + ": 上班打卡模块已开启，恢复后台闹钟");
+        } else if (!enableCheckIn && wasCheckInEnabled) {
+            cancelCheckInAlarms(this);
+            AppLogger.log(TAG + ": 上班打卡模块已关闭，取消后台闹钟");
+        }
+
+        if (enableTieba && !wasTiebaEnabled) {
+            scheduleTiebaAlarm(this);
+            AppLogger.log(TAG + ": 贴吧签到模块已开启，恢复后台闹钟");
+        } else if (!enableTieba && wasTiebaEnabled) {
+            cancelTiebaAlarm(this);
+            AppLogger.log(TAG + ": 贴吧签到模块已关闭，取消后台闹钟");
+        }
     }
 
     private void checkForUpdate() {
