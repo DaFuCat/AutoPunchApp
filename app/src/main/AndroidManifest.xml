@@ -49,21 +49,10 @@
         </activity>
 
         <service
-            android:name=".system.service.CheckInForegroundService"
-            android:enabled="true"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
-
-        <service
             android:name=".system.service.TestReminderService"
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
-
-        <receiver
-            android:name=".system.receiver.CheckInAlarmReceiver"
-            android:enabled="true"
-            android:exported="false" />
 
         <receiver
             android:name=".system.receiver.BootReceiver"

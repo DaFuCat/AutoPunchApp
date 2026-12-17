@@ -1,11 +1,8 @@
-package com.puch.autopunchapp.system.service;
+package com.puch.autopunchapp.feature.checkin.service;
 
-import com.puch.autopunchapp.R;
-import com.puch.autopunchapp.app.MainActivity;
+import com.puch.autopunchapp.feature.checkin.R;
 import com.puch.autopunchapp.feature.checkin.task.CheckInTask;
-import com.puch.autopunchapp.feature.tieba.task.TiebaSignTask;
 import com.puch.autopunchapp.core.util.AppLogger;
-import com.puch.autopunchapp.core.util.AppSettings;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -15,20 +12,18 @@ import android.app.Service;
 import android.content.Intent;
 import android.os.Build;
 import android.os.IBinder;
-import android.util.Log;
 
 import androidx.core.app.NotificationCompat;
 
 public class CheckInForegroundService extends Service {
     private static final String TAG = "CheckInForegroundService";
-    private static final String CHANNEL_ID = "autopunch_channel";
+    private static final String CHANNEL_ID = "autopunch_checkin_channel";
     private static final int NOTIFICATION_ID = 1;
 
     public static final String ACTION_MORNING = "com.puch.autopunchapp.ACTION_MORNING";
     public static final String ACTION_EVENING = "com.puch.autopunchapp.ACTION_EVENING";
     public static final String ACTION_KEEP_ALIVE = "com.puch.autopunchapp.ACTION_KEEP_ALIVE";
     public static final String ACTION_MAKEUP = "com.puch.autopunchapp.ACTION_MAKEUP";
-    public static final String ACTION_TIEBA_SIGN = "com.puch.autopunchapp.ACTION_TIEBA_SIGN";
     public static final String EXTRA_HOUR = "extra_hour";
 
     @Override
@@ -65,10 +60,6 @@ public class CheckInForegroundService extends Service {
                     case ACTION_MAKEUP:
                         int hour = intent.getIntExtra(EXTRA_HOUR, 19);
                         new CheckInTask(this, CheckInTask.CheckInType.MAKEUP, hour).execute();
-                        break;
-                    case ACTION_TIEBA_SIGN:
-                        AppSettings tiebaSettings = new AppSettings(this);
-                        new TiebaSignTask(tiebaSettings).execute();
                         break;
                     default:
                         AppLogger.log("未知 action: " + action);
@@ -107,7 +98,8 @@ public class CheckInForegroundService extends Service {
         String title = "自动打卡运行中";
         String content = "正在执行: " + action;
 
-        Intent intent = new Intent(this, MainActivity.class);
+        Intent intent = new Intent();
+        intent.setClassName(getPackageName(), "com.puch.autopunchapp.app.MainActivity");
         PendingIntent pendingIntent = PendingIntent.getActivity(
                 this, 0, intent, PendingIntent.FLAG_IMMUTABLE);
 

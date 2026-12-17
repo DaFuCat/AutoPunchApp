@@ -12,7 +12,8 @@ import java.util.Random;
 public class AlarmScheduler {
 
     private static final String TAG = "AlarmScheduler";
-    private static final String RECEIVER_CLASS_NAME = "com.puch.autopunchapp.system.receiver.CheckInAlarmReceiver";
+    private static final String CHECKIN_RECEIVER = "com.puch.autopunchapp.feature.checkin.receiver.CheckInAlarmReceiver";
+    private static final String TIEBA_RECEIVER = "com.puch.autopunchapp.feature.tieba.receiver.TiebaAlarmReceiver";
 
     public static final String ACTION_MORNING = "com.puch.autopunchapp.ALARM_MORNING";
     public static final String ACTION_EVENING = "com.puch.autopunchapp.ALARM_EVENING";
@@ -46,7 +47,7 @@ public class AlarmScheduler {
             if (morningCal.getTimeInMillis() < System.currentTimeMillis()) {
                 morningCal.add(Calendar.DAY_OF_YEAR, 1);
             }
-            scheduleAlarm(context, alarmManager, ACTION_MORNING,
+            scheduleAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MORNING,
                     morningCal.getTimeInMillis(), 0);
             AppLogger.log("今日上班打卡将在 " + formatDelay(morningCal.getTimeInMillis() - System.currentTimeMillis()) + "后执行，打卡时间：" + morningCal.get(Calendar.HOUR_OF_DAY) + "点" + morningCal.get(Calendar.MINUTE) + "分" + morningCal.get(Calendar.SECOND) + "秒");
         }
@@ -60,7 +61,7 @@ public class AlarmScheduler {
             if (eveningCal.getTimeInMillis() < System.currentTimeMillis()) {
                 eveningCal.add(Calendar.DAY_OF_YEAR, 1);
             }
-            scheduleAlarm(context, alarmManager, ACTION_EVENING,
+            scheduleAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_EVENING,
                     eveningCal.getTimeInMillis(), 1);
             AppLogger.log("今日下班打卡将在 " + formatDelay(eveningCal.getTimeInMillis() - System.currentTimeMillis()) + "后执行，打卡时间：" + eveningCal.get(Calendar.HOUR_OF_DAY) + "点" + eveningCal.get(Calendar.MINUTE) + "分" + eveningCal.get(Calendar.SECOND) + "秒");
         }
@@ -74,7 +75,7 @@ public class AlarmScheduler {
             if (makeupCal.getTimeInMillis() < System.currentTimeMillis()) {
                 makeupCal.add(Calendar.DAY_OF_YEAR, 1);
             }
-            Intent intent = createReceiverIntent(context, ACTION_MAKEUP);
+            Intent intent = createReceiverIntent(context, CHECKIN_RECEIVER, ACTION_MAKEUP);
             intent.putExtra(EXTRA_HOUR, makeupHours[i]);
             PendingIntent pi = PendingIntent.getBroadcast(context, 100 + i, intent,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -83,7 +84,7 @@ public class AlarmScheduler {
 
         Calendar keepAliveCal = Calendar.getInstance();
         keepAliveCal.add(Calendar.MINUTE, 20);
-        scheduleAlarm(context, alarmManager, ACTION_KEEP_ALIVE,
+        scheduleAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_KEEP_ALIVE,
                 keepAliveCal.getTimeInMillis(), 2);
     }
 
@@ -102,23 +103,23 @@ public class AlarmScheduler {
         if (tiebaCal.getTimeInMillis() < System.currentTimeMillis()) {
             tiebaCal.add(Calendar.DAY_OF_YEAR, 1);
         }
-        scheduleAlarm(context, alarmManager, ACTION_TIEBA_SIGN,
+        scheduleAlarm(context, alarmManager, TIEBA_RECEIVER, ACTION_TIEBA_SIGN,
                 tiebaCal.getTimeInMillis(), 3);
         AppLogger.log("今日贴吧自动签到将在 " + formatDelay(tiebaCal.getTimeInMillis() - System.currentTimeMillis()) + "后执行，签到时间：" + tiebaCal.get(Calendar.HOUR_OF_DAY) + "点" + tiebaCal.get(Calendar.MINUTE) + "分" + tiebaCal.get(Calendar.SECOND) + "秒");
     }
 
     private static void scheduleAlarm(Context context, AlarmManager alarmManager,
-                                       String action, long triggerTime, int requestCode) {
-        Intent intent = createReceiverIntent(context, action);
+                                       String receiverClass, String action, long triggerTime, int requestCode) {
+        Intent intent = createReceiverIntent(context, receiverClass, action);
         PendingIntent pendingIntent = PendingIntent.getBroadcast(context, requestCode, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         setExactAlarm(alarmManager, triggerTime, pendingIntent);
     }
 
-    private static Intent createReceiverIntent(Context context, String action) {
+    private static Intent createReceiverIntent(Context context, String receiverClass, String action) {
         Intent intent = new Intent();
         intent.setAction(action);
-        intent.setClassName(context.getPackageName(), RECEIVER_CLASS_NAME);
+        intent.setClassName(context.getPackageName(), receiverClass);
         return intent;
     }
 
@@ -167,7 +168,7 @@ public class AlarmScheduler {
                 ACTION_KEEP_ALIVE
         };
         for (int i = 0; i < actions.length; i++) {
-            Intent intent = createReceiverIntent(context, actions[i]);
+            Intent intent = createReceiverIntent(context, CHECKIN_RECEIVER, actions[i]);
             PendingIntent pi = PendingIntent.getBroadcast(context, i, intent,
                     PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
             if (pi != null) {
@@ -177,7 +178,7 @@ public class AlarmScheduler {
         }
 
         for (int i = 0; i < 5; i++) {
-            Intent intent = createReceiverIntent(context, ACTION_MAKEUP);
+            Intent intent = createReceiverIntent(context, CHECKIN_RECEIVER, ACTION_MAKEUP);
             PendingIntent pi = PendingIntent.getBroadcast(context, 100 + i, intent,
                     PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
             if (pi != null) {
@@ -191,7 +192,7 @@ public class AlarmScheduler {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) return;
 
-        Intent intent = createReceiverIntent(context, ACTION_TIEBA_SIGN);
+        Intent intent = createReceiverIntent(context, TIEBA_RECEIVER, ACTION_TIEBA_SIGN);
         PendingIntent pi = PendingIntent.getBroadcast(context, 3, intent,
                 PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
         if (pi != null) {

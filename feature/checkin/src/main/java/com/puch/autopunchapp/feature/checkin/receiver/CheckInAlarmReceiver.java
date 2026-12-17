@@ -1,14 +1,12 @@
-package com.puch.autopunchapp.system.receiver;
+package com.puch.autopunchapp.feature.checkin.receiver;
 
-import com.puch.autopunchapp.R;
 import com.puch.autopunchapp.core.util.AlarmScheduler;
 import com.puch.autopunchapp.core.util.AppLogger;
-import com.puch.autopunchapp.system.service.CheckInForegroundService;
+import com.puch.autopunchapp.feature.checkin.service.CheckInForegroundService;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.util.Log;
 
 public class CheckInAlarmReceiver extends BroadcastReceiver {
     private static final String TAG = "CheckInAlarmReceiver";
@@ -34,9 +32,6 @@ public class CheckInAlarmReceiver extends BroadcastReceiver {
             case AlarmScheduler.ACTION_MAKEUP:
                 serviceIntent.setAction(CheckInForegroundService.ACTION_MAKEUP);
                 serviceIntent.putExtra(CheckInForegroundService.EXTRA_HOUR, hour);
-                break;
-            case AlarmScheduler.ACTION_TIEBA_SIGN:
-                serviceIntent.setAction(CheckInForegroundService.ACTION_TIEBA_SIGN);
                 break;
             case AlarmScheduler.ACTION_SIMULATE:
                 AppLogger.log("打卡");
