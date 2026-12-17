@@ -37,7 +37,7 @@
             android:id="@+id/btn_sign"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/bilibili_sign" />
+            android:text="@string/bilibili_action" />
     </LinearLayout>
 
     <LinearLayout

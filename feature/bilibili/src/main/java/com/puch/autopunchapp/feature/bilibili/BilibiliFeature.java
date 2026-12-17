@@ -17,7 +17,7 @@ public class BilibiliFeature implements AutoFeature {
 
     @Override
     public String getFeatureTitle() {
-        return "B站签到";
+        return "B站助手";
     }
 
     @Override
