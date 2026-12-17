@@ -23,14 +23,6 @@ public class AlarmScheduler {
     public static final String ACTION_TIEBA_SIGN = "com.puch.autopunchapp.ALARM_TIEBA_SIGN";
     public static final String EXTRA_HOUR = "extra_hour";
 
-    public static void scheduleAllAlarms(Context context) {
-        scheduleCheckInAlarms(context);
-        AppSettings s = new AppSettings(context);
-        if (s.isEnableTiebaAuto()) {
-            scheduleTiebaAlarm(context);
-        }
-    }
-
     public static void scheduleCheckInAlarms(Context context) {
         AppSettings s = new AppSettings(context);
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);

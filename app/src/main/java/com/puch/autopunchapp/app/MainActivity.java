@@ -337,7 +337,4 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    public static void scheduleAllAlarms(Context context) {
-        AlarmScheduler.scheduleAllAlarms(context);
-    }
 }

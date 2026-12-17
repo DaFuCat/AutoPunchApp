@@ -53,7 +53,10 @@ public class CheckInFeature implements AutoFeature {
 
     @Override
     public void onModuleEnabled(Context context) {
-        AlarmScheduler.scheduleCheckInAlarms(context);
+        AppSettings settings = new AppSettings(context);
+        if (settings.isEnableService()) {
+            AlarmScheduler.scheduleCheckInAlarms(context);
+        }
     }
 
     @Override
