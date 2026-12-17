@@ -1,7 +1,7 @@
 package com.puch.autopunchapp.system.receiver;
 
 import com.puch.autopunchapp.R;
-import com.puch.autopunchapp.feature.checkin.foreground.CheckInForegroundService;
+import com.puch.autopunchapp.system.service.CheckInForegroundService;
 import com.puch.autopunchapp.core.util.AppLogger;
 
 import android.content.BroadcastReceiver;

@@ -1,0 +1,60 @@
+package com.puch.autopunchapp.feature.checkin.util;
+
+import com.puch.autopunchapp.core.util.AppSettings;
+import com.puch.autopunchapp.feature.checkin.model.CheckInAddress;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class CheckInSettings {
+    private static final String PREFS_NAME = "AutoPunchPrefs";
+    private static final String KEY_CHECKIN_ADDRESSES = "checkin_addresses";
+
+    private final SharedPreferences prefs;
+    private final AppSettings appSettings;
+
+    public CheckInSettings(Context context) {
+        this.prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        this.appSettings = new AppSettings(context);
+    }
+
+    public List<CheckInAddress> getCheckInAddresses() {
+        List<CheckInAddress> list = new ArrayList<>();
+        String json = prefs.getString(KEY_CHECKIN_ADDRESSES, "");
+        if (json.isEmpty()) return list;
+        try {
+            JSONArray array = new JSONArray(json);
+            for (int i = 0; i < array.length(); i++) {
+                list.add(CheckInAddress.fromJson(array.getJSONObject(i)));
+            }
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    public void setCheckInAddresses(List<CheckInAddress> addresses) {
+        JSONArray array = new JSONArray();
+        for (CheckInAddress a : addresses) {
+            array.put(a.toJson());
+        }
+        prefs.edit().putString(KEY_CHECKIN_ADDRESSES, array.toString()).apply();
+    }
+
+    public CheckInAddress getSelectedAddress() {
+        String selectedId = appSettings.getSelectedAddressId();
+        if (selectedId.isEmpty()) return null;
+        for (CheckInAddress a : getCheckInAddresses()) {
+            if (selectedId.equals(a.id)) {
+                return a;
+            }
+        }
+        return null;
+    }
+}

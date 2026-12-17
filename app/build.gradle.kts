@@ -50,6 +50,10 @@ android {
 }
 
 dependencies {
+    implementation(project(":core"))
+    implementation(project(":feature:checkin"))
+    implementation(project(":feature:tieba"))
+
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
@@ -57,13 +61,4 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
-
-    // OkHttp for network requests
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
-
-    // Hutool for date/time utilities
-    implementation("cn.hutool:hutool-all:5.8.41")
-
-    // BouncyCastle for SM2 encryption
-    implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
 }

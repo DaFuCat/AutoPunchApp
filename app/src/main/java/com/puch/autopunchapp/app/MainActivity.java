@@ -2,7 +2,7 @@ package com.puch.autopunchapp.app;
 
 import com.puch.autopunchapp.R;
 import com.puch.autopunchapp.feature.checkin.ui.fragment.CheckInFragment;
-import com.puch.autopunchapp.feature.settings.ui.fragment.SettingsFragment;
+import com.puch.autopunchapp.settings.ui.fragment.SettingsFragment;
 import com.puch.autopunchapp.feature.tieba.ui.fragment.TiebaSignFragment;
 import com.puch.autopunchapp.system.receiver.CheckInAlarmReceiver;
 import com.puch.autopunchapp.system.receiver.UpdateDownloadReceiver;

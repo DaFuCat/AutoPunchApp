@@ -24,3 +24,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "AutoPunchApp"
 include(":app")
+include(":core")
+include(":feature:checkin")
+include(":feature:tieba")
