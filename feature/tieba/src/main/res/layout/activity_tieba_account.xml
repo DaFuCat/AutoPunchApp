@@ -1,9 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="#F5F5F5"
+    android:background="@color/bg_page"
     android:fitsSystemWindows="true">
 
     <LinearLayout
@@ -25,7 +25,7 @@
                 android:text="贴吧 Cookie"
                 android:textStyle="bold"
                 android:textSize="14sp"
-                android:textColor="#333333" />
+                android:textColor="@color/text_primary" />
 
             <EditText
                 android:id="@+id/et_tieba_cookie"
@@ -43,7 +43,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="#EEEEEE"
+                android:background="@color/divider"
                 android:layout_marginVertical="8dp" />
 
             <TextView
@@ -52,7 +52,7 @@
                 android:text="贴吧 UserID (Portrait)"
                 android:textStyle="bold"
                 android:textSize="14sp"
-                android:textColor="#333333" />
+                android:textColor="@color/text_primary" />
 
             <EditText
                 android:id="@+id/et_tieba_user_id"

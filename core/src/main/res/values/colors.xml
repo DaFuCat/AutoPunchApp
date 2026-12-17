@@ -2,4 +2,18 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- 文本颜色 -->
+    <color name="text_primary">#FF333333</color>
+    <color name="text_secondary">#FF666666</color>
+    <color name="text_secondary_dark">#FF555555</color>
+    <color name="text_hint">#FF999999</color>
+    <color name="text_disabled">#FFCCCCCC</color>
+
+    <!-- 背景颜色 -->
+    <color name="bg_page">#FFF5F5F5</color>
+    <color name="bg_page_blue">#FFF0F2F5</color>
+
+    <!-- 分割线 -->
+    <color name="divider">#FFEEEEEE</color>
 </resources>

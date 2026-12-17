@@ -32,6 +32,11 @@ public final class AppConfig {
 
     // ==================== 自动更新配置 ====================
     public static final String UPDATE_API_URL = "https://gitee.com/api/v5/repos/jayli22/autopunchapp/releases/latest";
+    public static final String GITEE_RELEASE_DOWNLOAD_BASE = "https://gitee.com/jayli22/autopunchapp/releases/download/";
+
+    // ==================== 百度 OCR 配置 ====================
+    public static final String BAIDU_OCR_TOKEN_URL = "https://aip.baidubce.com/oauth/2.0/token";
+    public static final String BAIDU_OCR_RECOGNIZE_URL = "https://aip.baidubce.com/rest/2.0/ocr/v1/general_basic";
 
     // ==================== HTTP 通用配置 ====================
     /**

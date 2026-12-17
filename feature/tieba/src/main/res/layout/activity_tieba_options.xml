@@ -1,9 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F5F5F5"
+    android:background="@color/bg_page"
     android:padding="12dp"
     android:fitsSystemWindows="true">
 
@@ -42,14 +42,14 @@
                 android:layout_height="wrap_content"
                 android:text="自动签到服务"
                 android:textSize="16sp"
-                android:textColor="#333333" />
+                android:textColor="@color/text_primary" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="开启后将按计划执行签到任务"
                 android:textSize="12sp"
-                android:textColor="#999999"
+                android:textColor="@color/text_hint"
                 android:layout_marginTop="2dp" />
         </LinearLayout>
 

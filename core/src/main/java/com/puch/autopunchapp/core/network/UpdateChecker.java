@@ -105,7 +105,7 @@ public class UpdateChecker {
 
                 // 构造直接下载链接，避免 browser_download_url 的页面跳转
                 String downloadUrl = fileName != null
-                        ? "https://gitee.com/jayli22/autopunchapp/releases/download/" + tagName + "/" + fileName
+                        ? AppConfig.GITEE_RELEASE_DOWNLOAD_BASE + tagName + "/" + fileName
                         : null;
 
                 if (downloadUrl == null || downloadUrl.isEmpty()) {

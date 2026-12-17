@@ -1,6 +1,6 @@
 package com.puch.autopunchapp.feature.checkin.util;
 
-import com.puch.autopunchapp.feature.checkin.R;
+import com.puch.autopunchapp.core.config.AppConfig;
 import com.puch.autopunchapp.core.util.AppSettings;
 
 import org.json.JSONArray;
@@ -89,7 +89,7 @@ public class CaptchaOcr {
                 + "&client_secret=" + URLEncoder.encode(secretKey, "UTF-8");
 
         Request request = new Request.Builder()
-                .url("https://aip.baidubce.com/oauth/2.0/token")
+                .url(AppConfig.BAIDU_OCR_TOKEN_URL)
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .post(RequestBody.create(body, okhttp3.MediaType.parse("application/x-www-form-urlencoded")))
                 .build();
@@ -112,7 +112,7 @@ public class CaptchaOcr {
         String data = base64Img.contains(",") ? base64Img.substring(base64Img.indexOf(",") + 1) : base64Img;
         String body = "image=" + URLEncoder.encode(data, "UTF-8");
 
-        String url = "https://aip.baidubce.com/rest/2.0/ocr/v1/general_basic?access_token=" + baiduAccessToken;
+        String url = AppConfig.BAIDU_OCR_RECOGNIZE_URL + "?access_token=" + baiduAccessToken;
 
         Request request = new Request.Builder()
                 .url(url)

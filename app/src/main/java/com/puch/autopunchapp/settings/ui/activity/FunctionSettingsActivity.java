@@ -3,7 +3,6 @@ package com.puch.autopunchapp.settings.ui.activity;
 import com.puch.autopunchapp.R;
 import com.puch.autopunchapp.core.base.AutoFeature;
 import com.puch.autopunchapp.core.base.FeatureRegistry;
-
 import android.os.Bundle;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -48,7 +47,7 @@ public class FunctionSettingsActivity extends AppCompatActivity {
             label.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
             label.setText(feature.getFeatureTitle());
             label.setTextSize(16);
-            label.setTextColor(0xFF333333);
+            label.setTextColor(getColor(com.puch.autopunchapp.core.R.color.text_primary));
 
             Switch sw = new Switch(this);
             sw.setChecked(feature.isEnabled(this));
@@ -69,7 +68,7 @@ public class FunctionSettingsActivity extends AppCompatActivity {
             if (i < features.size() - 1) {
                 View divider = new View(this);
                 divider.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1));
-                divider.setBackgroundColor(0xFFEEEEEE);
+                divider.setBackgroundColor(getColor(com.puch.autopunchapp.core.R.color.divider));
                 int margin = (int) (16 * getResources().getDisplayMetrics().density);
                 LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) divider.getLayoutParams();
                 params.setMargins(margin, 0, margin, 0);
