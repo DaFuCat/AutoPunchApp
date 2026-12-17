@@ -1,0 +1,10 @@
+<resources>
+    <!-- TiebaSignFragment -->
+    <string name="one_click_sign">一键签到</string>
+    <string name="signing_in">签到中...</string>
+    <string name="tieba_cookie_required">请先前往设置页面填写贴吧Cookie</string>
+    <string name="no_sign_records">暂无签到记录</string>
+    <string name="forum_name_header">贴吧名称</string>
+    <string name="status_header">状态</string>
+    <string name="bonus_header">经验</string>
+</resources>

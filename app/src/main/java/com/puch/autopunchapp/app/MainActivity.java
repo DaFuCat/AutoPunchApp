@@ -240,7 +240,7 @@ public class MainActivity extends AppCompatActivity {
         Button btnCancel = view.findViewById(R.id.btn_cancel);
         Button btnConfirm = view.findViewById(R.id.btn_confirm);
 
-        tvVersion.setText("新版本: v" + info.getVersionName());
+        tvVersion.setText(getString(R.string.new_version_format, info.getVersionName()));
         tvChangelog.setText(info.getChangelog());
 
         AlertDialog dialog = builder.create();
@@ -262,7 +262,7 @@ public class MainActivity extends AppCompatActivity {
                             downloadProgressBar.setProgress(progress);
                             downloadProgressText.setText(progress + "%");
                         } else {
-                            downloadProgressText.setText("下载中...");
+                            downloadProgressText.setText(R.string.downloading);
                         }
                     });
                 }
@@ -273,7 +273,7 @@ public class MainActivity extends AppCompatActivity {
                         if (downloadProgressDialog != null && downloadProgressDialog.isShowing()) {
                             downloadProgressDialog.dismiss();
                         }
-                        Toast.makeText(MainActivity.this, "下载完成，正在安装", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(MainActivity.this, getString(R.string.download_complete_installing), Toast.LENGTH_SHORT).show();
                         UpdateDownloadReceiver.installApk(MainActivity.this, apkFile);
                     });
                 }
@@ -284,7 +284,7 @@ public class MainActivity extends AppCompatActivity {
                         if (downloadProgressDialog != null && downloadProgressDialog.isShowing()) {
                             downloadProgressDialog.dismiss();
                         }
-                        Toast.makeText(MainActivity.this, "下载失败: " + error, Toast.LENGTH_LONG).show();
+                        Toast.makeText(MainActivity.this, getString(R.string.download_failed, error), Toast.LENGTH_LONG).show();
                     });
                 }
             });
@@ -330,7 +330,7 @@ public class MainActivity extends AppCompatActivity {
             } catch (Exception e) {
                 AppLogger.log("测试服务启动失败: " + e.getMessage());
                 settings.setEnableTest(false);
-                Toast.makeText(this, "测试模式启动失败，已自动关闭", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, getString(R.string.test_mode_start_failed), Toast.LENGTH_LONG).show();
             }
         } else {
             stopService(intent);

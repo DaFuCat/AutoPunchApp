@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">自动打卡</string>
+
+    <!-- MainActivity -->
+    <string name="download_complete_installing">下载完成，正在安装</string>
+    <string name="download_failed">下载失败: %s</string>
+    <string name="test_mode_start_failed">测试模式启动失败，已自动关闭</string>
+    <string name="new_version_format">新版本: v%s</string>
+    <string name="downloading">下载中...</string>
 </resources>

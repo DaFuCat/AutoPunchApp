@@ -57,11 +57,11 @@ public class CheckInOptionsActivity extends AppCompatActivity {
             if (isChecked) {
                 AlarmScheduler.scheduleCheckInAlarms(this);
                 AppLogger.log("自动打卡服务启动");
-                Toast.makeText(this, "打卡服务已启动", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.checkin_service_started), Toast.LENGTH_SHORT).show();
             } else {
                 AlarmScheduler.cancelCheckInAlarms(this);
                 AppLogger.log("自动打卡服务停止");
-                Toast.makeText(this, "打卡服务已停止", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.checkin_service_stopped), Toast.LENGTH_SHORT).show();
             }
         });
     }

@@ -111,7 +111,7 @@ public class AddressManageActivity extends AppCompatActivity {
                 settings.setSelectedAddressId(a.id);
                 AppLogger.log("已设置默认打卡地址: " + a.name);
                 refreshAddressList();
-                Toast.makeText(this, "已设为默认地址", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.set_default_address_success), Toast.LENGTH_SHORT).show();
             });
 
             llAddressContainer.addView(cardView);
@@ -120,9 +120,9 @@ public class AddressManageActivity extends AppCompatActivity {
 
     private void showDeleteConfirmDialog(CheckInAddress addr) {
         new AlertDialog.Builder(this)
-                .setTitle("删除地址")
-                .setMessage("确定要删除 \"" + addr.name + "\" 吗？")
-                .setPositiveButton("删除", (dialog, which) -> {
+                .setTitle(getString(R.string.dialog_title_delete_address))
+                .setMessage(getString(R.string.dialog_message_delete_address, addr.name))
+                .setPositiveButton(getString(R.string.dialog_button_delete), (dialog, which) -> {
                     List<CheckInAddress> addresses = checkInSettings.getCheckInAddresses();
                     addresses.removeIf(a -> a.id.equals(addr.id));
                     checkInSettings.setCheckInAddresses(addresses);
@@ -131,9 +131,9 @@ public class AddressManageActivity extends AppCompatActivity {
                     }
                     refreshAddressList();
                     AppLogger.log("已删除打卡地址: " + addr.name);
-                    Toast.makeText(this, "地址已删除", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.address_deleted), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(getString(R.string.dialog_button_cancel), null)
                 .show();
     }
 
@@ -168,10 +168,10 @@ public class AddressManageActivity extends AppCompatActivity {
         });
 
         AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle("编辑打卡地址")
+                .setTitle(getString(R.string.dialog_title_edit_address))
                 .setView(dialogView)
-                .setPositiveButton("保存", null)
-                .setNegativeButton("取消", null)
+                .setPositiveButton(getString(R.string.dialog_button_save), null)
+                .setNegativeButton(getString(R.string.dialog_button_cancel), null)
                 .create();
 
         dialog.setOnShowListener(d -> {
@@ -180,11 +180,11 @@ public class AddressManageActivity extends AppCompatActivity {
                 String detail = etDetail.getText().toString().trim();
 
                 if (name.isEmpty()) {
-                    Toast.makeText(this, "请输入地址名称", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.please_input_address_name), Toast.LENGTH_SHORT).show();
                     return;
                 }
                 if (detail.isEmpty()) {
-                    Toast.makeText(this, "请输入详细地址", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.please_input_address_detail), Toast.LENGTH_SHORT).show();
                     return;
                 }
 
@@ -204,7 +204,7 @@ public class AddressManageActivity extends AppCompatActivity {
 
                 refreshAddressList();
                 AppLogger.log("已编辑打卡地址: " + name);
-                Toast.makeText(this, "地址已更新", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.address_updated), Toast.LENGTH_SHORT).show();
                 dialog.dismiss();
             });
         });
@@ -238,10 +238,10 @@ public class AddressManageActivity extends AppCompatActivity {
         });
 
         AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle("添加打卡地址")
+                .setTitle(getString(R.string.dialog_title_add_address))
                 .setView(dialogView)
-                .setPositiveButton("保存", null)
-                .setNegativeButton("取消", null)
+                .setPositiveButton(getString(R.string.dialog_button_save), null)
+                .setNegativeButton(getString(R.string.dialog_button_cancel), null)
                 .create();
 
         dialog.setOnShowListener(d -> {
@@ -250,15 +250,15 @@ public class AddressManageActivity extends AppCompatActivity {
                 String detail = etDetail.getText().toString().trim();
 
                 if (name.isEmpty()) {
-                    Toast.makeText(this, "请输入地址名称", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.please_input_address_name), Toast.LENGTH_SHORT).show();
                     return;
                 }
                 if (detail.isEmpty()) {
-                    Toast.makeText(this, "请输入详细地址", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.please_input_address_detail), Toast.LENGTH_SHORT).show();
                     return;
                 }
                 if (capturedLng[0] == 0 && capturedLat[0] == 0) {
-                    Toast.makeText(this, "请获取位置坐标", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.please_get_location), Toast.LENGTH_SHORT).show();
                     return;
                 }
 
@@ -276,7 +276,7 @@ public class AddressManageActivity extends AppCompatActivity {
 
                 refreshAddressList();
                 AppLogger.log("已添加打卡地址: " + name);
-                Toast.makeText(this, "地址已添加", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.address_added), Toast.LENGTH_SHORT).show();
                 dialog.dismiss();
             });
         });
@@ -300,9 +300,9 @@ public class AddressManageActivity extends AppCompatActivity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == LOCATION_PERMISSION_REQUEST_CODE) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                Toast.makeText(this, "权限已授予，请重新点击获取位置", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.permission_granted_retry_location), Toast.LENGTH_SHORT).show();
             } else {
-                Toast.makeText(this, "需要定位权限才能获取当前位置", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.location_permission_required), Toast.LENGTH_SHORT).show();
             }
         }
     }
@@ -310,11 +310,11 @@ public class AddressManageActivity extends AppCompatActivity {
     private void fetchCurrentLocation(LocationCallback callback) {
         LocationManager locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
         if (locationManager == null) {
-            Toast.makeText(this, "定位服务不可用", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.location_service_unavailable), Toast.LENGTH_SHORT).show();
             return;
         }
 
-        Toast.makeText(this, "正在获取位置...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, getString(R.string.getting_location), Toast.LENGTH_SHORT).show();
 
         try {
             LocationListener listener = new LocationListener() {
@@ -369,12 +369,12 @@ public class AddressManageActivity extends AppCompatActivity {
                     runOnUiThread(() -> callback.onLocationReceived(finalLocation, finalAddress));
                 } else {
                     runOnUiThread(() -> Toast.makeText(AddressManageActivity.this,
-                            "获取位置失败，请检查GPS或网络", Toast.LENGTH_SHORT).show());
+                            getString(R.string.get_location_failed), Toast.LENGTH_SHORT).show());
                 }
             }, 10000);
 
         } catch (SecurityException e) {
-            Toast.makeText(this, "定位权限不足", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.location_permission_denied), Toast.LENGTH_SHORT).show();
         }
     }
 

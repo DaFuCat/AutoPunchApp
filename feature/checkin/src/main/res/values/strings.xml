@@ -1,0 +1,53 @@
+<resources>
+    <!-- AccountInfoActivity -->
+    <string name="fetching_device_id">正在获取设备ID...</string>
+    <string name="fetch_success">获取成功</string>
+    <string name="fetch_device_id_failed">获取失败：未找到设备ID，请检查登录状态或手动输入</string>
+
+    <!-- AddressManageActivity -->
+    <string name="dialog_title_delete_address">删除地址</string>
+    <string name="dialog_message_delete_address">确定要删除 "%s" 吗？</string>
+    <string name="dialog_button_delete">删除</string>
+    <string name="dialog_button_cancel">取消</string>
+    <string name="dialog_title_edit_address">编辑打卡地址</string>
+    <string name="dialog_button_save">保存</string>
+    <string name="dialog_title_add_address">添加打卡地址</string>
+    <string name="set_default_address_success">已设为默认地址</string>
+    <string name="address_deleted">地址已删除</string>
+    <string name="please_input_address_name">请输入地址名称</string>
+    <string name="please_input_address_detail">请输入详细地址</string>
+    <string name="address_updated">地址已更新</string>
+    <string name="please_get_location">请获取位置坐标</string>
+    <string name="address_added">地址已添加</string>
+    <string name="permission_granted_retry_location">权限已授予，请重新点击获取位置</string>
+    <string name="location_permission_required">需要定位权限才能获取当前位置</string>
+    <string name="location_service_unavailable">定位服务不可用</string>
+    <string name="getting_location">正在获取位置...</string>
+    <string name="location_permission_denied">定位权限不足</string>
+    <string name="get_location_failed">获取位置失败，请检查GPS或网络</string>
+
+    <!-- CaptchaInputActivity -->
+    <string name="please_input_captcha">请输入验证码</string>
+    <string name="captcha_submitted">验证码已提交</string>
+
+    <!-- CheckInOptionsActivity -->
+    <string name="checkin_service_started">打卡服务已启动</string>
+    <string name="checkin_service_stopped">打卡服务已停止</string>
+
+    <!-- CheckInFragment -->
+    <string name="manual_checkin">手动打卡</string>
+    <string name="checkin_success">%s打卡成功</string>
+    <string name="checkin_failed">%s打卡失败</string>
+    <string name="login_state_cleared">登录状态已清除</string>
+    <string name="log_export_success">日志已导出到 Download: %s</string>
+    <string name="log_export_failed_empty">导出失败，日志为空</string>
+    <string name="storage_permission_required">需要存储权限才能导出日志到 Download</string>
+    <string name="no_checkin_records_today">今日暂无打卡记录</string>
+    <string name="checkin_time_header">打卡时间</string>
+    <string name="checkin_location_header">打卡位置</string>
+    <string name="checkin_device_header">打卡设备</string>
+    <string name="in_range">范围内</string>
+    <string name="out_of_range">范围外</string>
+    <string name="common_device">常用</string>
+    <string name="uncommon_device">非常用</string>
+</resources>

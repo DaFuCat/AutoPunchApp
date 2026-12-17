@@ -67,7 +67,7 @@ public class CheckInFragment extends BaseLogFragment {
         btnExportLog.setOnClickListener(v -> exportLogs());
 
         initLogViews(view, R.id.sv_logs, R.id.tv_logs);
-        startTimeUpdater(btnCheckIn, "手动打卡");
+        startTimeUpdater(btnCheckIn, getString(R.string.manual_checkin));
     }
 
     private void performManualCheckIn() {
@@ -79,7 +79,7 @@ public class CheckInFragment extends BaseLogFragment {
             CheckInManager manager = new CheckInManager(requireContext());
             boolean success = manager.performManualCheckIn(isMorning);
             requireActivity().runOnUiThread(() -> {
-                Toast.makeText(requireContext(), label + (success ? "打卡成功" : "打卡失败"), Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), getString(success ? R.string.checkin_success : R.string.checkin_failed, label), Toast.LENGTH_SHORT).show();
                 refreshRecords();
             });
         }).start();
@@ -89,7 +89,7 @@ public class CheckInFragment extends BaseLogFragment {
         AppSettings settings = new AppSettings(requireContext());
         settings.setAuthorization("");
         AppLogger.log("已清除登录状态");
-        Toast.makeText(requireContext(), "登录状态已清除", Toast.LENGTH_SHORT).show();
+        Toast.makeText(requireContext(), getString(R.string.login_state_cleared), Toast.LENGTH_SHORT).show();
     }
 
     private void exportLogs() {
@@ -106,9 +106,9 @@ public class CheckInFragment extends BaseLogFragment {
     private void doExport() {
         String result = LogExporter.export(requireContext());
         if (result != null) {
-            Toast.makeText(requireContext(), "日志已导出到 Download: " + result, Toast.LENGTH_LONG).show();
+            Toast.makeText(requireContext(), getString(R.string.log_export_success, result), Toast.LENGTH_LONG).show();
         } else {
-            Toast.makeText(requireContext(), "导出失败，日志为空", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), getString(R.string.log_export_failed_empty), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -119,7 +119,7 @@ public class CheckInFragment extends BaseLogFragment {
             if (grantResults.length > 0 && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 doExport();
             } else {
-                Toast.makeText(requireContext(), "需要存储权限才能导出日志到 Download", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), getString(R.string.storage_permission_required), Toast.LENGTH_SHORT).show();
             }
         }
     }
@@ -134,7 +134,7 @@ public class CheckInFragment extends BaseLogFragment {
                 if (records.isEmpty()) {
                     AppLogger.log("今日暂无打卡记录");
                     TextView tv = new TextView(requireContext());
-                    tv.setText("今日暂无打卡记录");
+                    tv.setText(R.string.no_checkin_records_today);
                     tv.setTextSize(14);
                     tv.setPadding(0, 8, 0, 8);
                     llRecords.addView(tv);
@@ -156,7 +156,7 @@ public class CheckInFragment extends BaseLogFragment {
         row.setBackgroundColor(Color.parseColor("#E8F0FE"));
 
         TextView tvTime = new TextView(requireContext());
-        tvTime.setText("打卡时间");
+        tvTime.setText(R.string.checkin_time_header);
         tvTime.setTextSize(13);
         tvTime.setTypeface(null, android.graphics.Typeface.BOLD);
         tvTime.setTextColor(Color.parseColor("#2E5AAC"));
@@ -164,7 +164,7 @@ public class CheckInFragment extends BaseLogFragment {
         tvTime.setPadding(8, 0, 0, 0);
 
         TextView tvLocation = new TextView(requireContext());
-        tvLocation.setText("打卡位置");
+        tvLocation.setText(R.string.checkin_location_header);
         tvLocation.setTextSize(13);
         tvLocation.setTypeface(null, android.graphics.Typeface.BOLD);
         tvLocation.setTextColor(Color.parseColor("#2E5AAC"));
@@ -172,7 +172,7 @@ public class CheckInFragment extends BaseLogFragment {
         tvLocation.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
 
         TextView tvDevice = new TextView(requireContext());
-        tvDevice.setText("打卡设备");
+        tvDevice.setText(R.string.checkin_device_header);
         tvDevice.setTextSize(13);
         tvDevice.setTypeface(null, android.graphics.Typeface.BOLD);
         tvDevice.setTextColor(Color.parseColor("#2E5AAC"));
@@ -199,7 +199,7 @@ public class CheckInFragment extends BaseLogFragment {
         tvTime.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 2));
         tvTime.setPadding(8, 0, 0, 0);
 
-        String rangeText = record.inRange ? "范围内" : "范围外";
+        String rangeText = record.inRange ? getString(R.string.in_range) : getString(R.string.out_of_range);
         int rangeColor = record.inRange ? Color.parseColor("#4A90E2") : Color.parseColor("#E53935");
         TextView tvLocation = new TextView(requireContext());
         tvLocation.setText(rangeText);
@@ -208,7 +208,7 @@ public class CheckInFragment extends BaseLogFragment {
         tvLocation.setGravity(Gravity.CENTER);
         tvLocation.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
 
-        String deviceText = record.commonDevice ? "常用" : "非常用";
+        String deviceText = record.commonDevice ? getString(R.string.common_device) : getString(R.string.uncommon_device);
         int deviceColor = record.commonDevice ? Color.parseColor("#4A90E2") : Color.parseColor("#E53935");
         TextView tvDevice = new TextView(requireContext());
         tvDevice.setText(deviceText);

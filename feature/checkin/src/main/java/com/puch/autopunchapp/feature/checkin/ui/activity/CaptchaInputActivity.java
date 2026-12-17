@@ -52,11 +52,11 @@ public class CaptchaInputActivity extends AppCompatActivity {
         btnConfirm.setOnClickListener(v -> {
             String input = etCaptcha.getText().toString().trim();
             if (input.isEmpty()) {
-                Toast.makeText(this, "请输入验证码", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.please_input_captcha), Toast.LENGTH_SHORT).show();
                 return;
             }
             CaptchaInputHelper.getInstance().submit(input);
-            Toast.makeText(this, "验证码已提交", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.captcha_submitted), Toast.LENGTH_SHORT).show();
             finish();
         });
 

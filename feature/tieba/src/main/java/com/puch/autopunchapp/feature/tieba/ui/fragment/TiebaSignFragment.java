@@ -46,7 +46,7 @@ public class TiebaSignFragment extends BaseLogFragment {
         btnSignAll.setOnClickListener(v -> performSignAll());
 
         initLogViews(view, R.id.sv_logs, R.id.tv_logs);
-        startTimeUpdater(btnSignAll, "一键签到");
+        startTimeUpdater(btnSignAll, getString(R.string.one_click_sign));
     }
 
     private void performSignAll() {
@@ -54,14 +54,14 @@ public class TiebaSignFragment extends BaseLogFragment {
         String cookie = settings.getTiebaCookie();
 
         if (cookie.isEmpty()) {
-            Toast.makeText(requireContext(), "请先前往设置页面填写贴吧Cookie", Toast.LENGTH_LONG).show();
+            Toast.makeText(requireContext(), getString(R.string.tieba_cookie_required), Toast.LENGTH_LONG).show();
             AppLogger.log("贴吧签到失败: Cookie未配置");
             return;
         }
 
         AppLogger.log("开始执行贴吧一键签到...");
         btnSignAll.setEnabled(false);
-        btnSignAll.setText("签到中...");
+        btnSignAll.setText(R.string.signing_in);
 
         new Thread(() -> {
             TiebaSignTask task = new TiebaSignTask(settings);
@@ -73,7 +73,7 @@ public class TiebaSignFragment extends BaseLogFragment {
                     displayResults(records);
                 }
                 btnSignAll.setEnabled(true);
-                startTimeUpdater(btnSignAll, "一键签到");
+                startTimeUpdater(btnSignAll, getString(R.string.one_click_sign));
             });
         }).start();
     }
@@ -82,7 +82,7 @@ public class TiebaSignFragment extends BaseLogFragment {
         llSignResults.removeAllViews();
         if (records.isEmpty()) {
             TextView tv = new TextView(requireContext());
-            tv.setText("暂无签到记录");
+            tv.setText(R.string.no_sign_records);
             tv.setTextSize(14);
             tv.setPadding(0, 8, 0, 8);
             llSignResults.addView(tv);
@@ -102,7 +102,7 @@ public class TiebaSignFragment extends BaseLogFragment {
         row.setBackgroundColor(Color.parseColor("#E8F0FE"));
 
         TextView tvName = new TextView(requireContext());
-        tvName.setText("贴吧名称");
+        tvName.setText(R.string.forum_name_header);
         tvName.setTextSize(13);
         tvName.setTypeface(null, android.graphics.Typeface.BOLD);
         tvName.setTextColor(Color.parseColor("#2E5AAC"));
@@ -110,7 +110,7 @@ public class TiebaSignFragment extends BaseLogFragment {
         tvName.setPadding(8, 0, 0, 0);
 
         TextView tvStatus = new TextView(requireContext());
-        tvStatus.setText("状态");
+        tvStatus.setText(R.string.status_header);
         tvStatus.setTextSize(13);
         tvStatus.setTypeface(null, android.graphics.Typeface.BOLD);
         tvStatus.setTextColor(Color.parseColor("#2E5AAC"));
@@ -118,7 +118,7 @@ public class TiebaSignFragment extends BaseLogFragment {
         tvStatus.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
 
         TextView tvBonus = new TextView(requireContext());
-        tvBonus.setText("经验");
+        tvBonus.setText(R.string.bonus_header);
         tvBonus.setTextSize(13);
         tvBonus.setTypeface(null, android.graphics.Typeface.BOLD);
         tvBonus.setTextColor(Color.parseColor("#2E5AAC"));

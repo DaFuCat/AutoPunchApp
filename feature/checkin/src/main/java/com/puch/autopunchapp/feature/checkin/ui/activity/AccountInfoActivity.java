@@ -75,7 +75,7 @@ public class AccountInfoActivity extends AppCompatActivity {
     }
 
     private void fetchDeviceIdFromRecord() {
-        Toast.makeText(this, "正在获取设备ID...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, getString(R.string.fetching_device_id), Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             ApiClient apiClient = new ApiClient();
             AuthService authService = new AuthService(this, apiClient, settings);
@@ -87,10 +87,10 @@ public class AccountInfoActivity extends AppCompatActivity {
                     etDeviceId.setText(deviceId);
                     settings.setDeviceId(deviceId);
                     AppLogger.log("已从打卡记录获取设备ID: " + deviceId);
-                    Toast.makeText(this, "获取成功", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.fetch_success), Toast.LENGTH_SHORT).show();
                 } else {
                     AppLogger.log("获取设备ID失败：打卡记录中未找到设备ID");
-                    Toast.makeText(this, "获取失败：未找到设备ID，请检查登录状态或手动输入", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, getString(R.string.fetch_device_id_failed), Toast.LENGTH_LONG).show();
                 }
             });
         }).start();
