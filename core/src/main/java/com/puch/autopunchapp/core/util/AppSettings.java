@@ -1,7 +1,5 @@
 package com.puch.autopunchapp.core.util;
 
-import com.puch.autopunchapp.core.R;
-
 import android.content.Context;
 import android.content.SharedPreferences;
 
