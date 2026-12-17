@@ -1,6 +1,6 @@
 package com.puch.autopunchapp.system.receiver;
 
-import com.puch.autopunchapp.app.MainActivity;
+import com.puch.autopunchapp.core.util.AlarmScheduler;
 import com.puch.autopunchapp.core.util.AppSettings;
 
 import android.content.BroadcastReceiver;
@@ -17,10 +17,10 @@ public class BootReceiver extends BroadcastReceiver {
             Log.i(TAG, "开机完成，根据模块配置重新注册闹钟");
             AppSettings settings = new AppSettings(context);
             if (settings.isEnableCheckInModule()) {
-                MainActivity.scheduleCheckInAlarms(context);
+                AlarmScheduler.scheduleCheckInAlarms(context);
             }
             if (settings.isEnableTiebaModule() && settings.isEnableTiebaAuto()) {
-                MainActivity.scheduleTiebaAlarm(context);
+                AlarmScheduler.scheduleTiebaAlarm(context);
             }
         }
     }

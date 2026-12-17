@@ -1,9 +1,9 @@
 package com.puch.autopunchapp.settings.ui.fragment;
 
 import com.puch.autopunchapp.R;
-import com.puch.autopunchapp.checkin.ui.activity.CheckInSettingsActivity;
+import com.puch.autopunchapp.feature.checkin.ui.activity.CheckInSettingsActivity;
 import com.puch.autopunchapp.settings.ui.activity.FunctionSettingsActivity;
-import com.puch.autopunchapp.tieba.ui.activity.TiebaSettingsActivity;
+import com.puch.autopunchapp.feature.tieba.ui.activity.TiebaSettingsActivity;
 
 import android.content.Intent;
 import android.os.Bundle;

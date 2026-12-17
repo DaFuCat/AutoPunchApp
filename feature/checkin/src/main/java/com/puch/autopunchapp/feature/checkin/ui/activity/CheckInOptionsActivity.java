@@ -1,9 +1,9 @@
-package com.puch.autopunchapp.checkin.ui.activity;
+package com.puch.autopunchapp.feature.checkin.ui.activity;
 
 import com.puch.autopunchapp.feature.checkin.R;
+import com.puch.autopunchapp.core.util.AlarmScheduler;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
-import com.puch.autopunchapp.app.MainActivity;
 
 import android.os.Bundle;
 import android.widget.CheckBox;
@@ -55,11 +55,11 @@ public class CheckInOptionsActivity extends AppCompatActivity {
         swService.setOnCheckedChangeListener((buttonView, isChecked) -> {
             settings.setEnableService(isChecked);
             if (isChecked) {
-                MainActivity.scheduleCheckInAlarms(this);
+                AlarmScheduler.scheduleCheckInAlarms(this);
                 AppLogger.log("自动打卡服务启动");
                 Toast.makeText(this, "打卡服务已启动", Toast.LENGTH_SHORT).show();
             } else {
-                MainActivity.cancelCheckInAlarms(this);
+                AlarmScheduler.cancelCheckInAlarms(this);
                 AppLogger.log("自动打卡服务停止");
                 Toast.makeText(this, "打卡服务已停止", Toast.LENGTH_SHORT).show();
             }

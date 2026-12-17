@@ -1,4 +1,4 @@
-package com.puch.autopunchapp.tieba.ui.activity;
+package com.puch.autopunchapp.feature.tieba.ui.activity;
 
 import com.puch.autopunchapp.feature.tieba.R;
 import com.puch.autopunchapp.feature.tieba.ui.activity.TiebaAccountActivity;

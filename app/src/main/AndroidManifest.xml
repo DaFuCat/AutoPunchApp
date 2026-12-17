@@ -97,7 +97,7 @@
             android:label="功能设置" />
 
         <activity
-            android:name=".checkin.ui.activity.CheckInSettingsActivity"
+            android:name=".feature.checkin.ui.activity.CheckInSettingsActivity"
             android:label="打卡设置" />
 
         <activity
@@ -105,7 +105,7 @@
             android:label="账号信息" />
 
         <activity
-            android:name=".checkin.ui.activity.CheckInOptionsActivity"
+            android:name=".feature.checkin.ui.activity.CheckInOptionsActivity"
             android:label="打卡选项" />
 
         <activity
@@ -113,7 +113,7 @@
             android:label="打卡地址管理" />
 
         <activity
-            android:name=".tieba.ui.activity.TiebaSettingsActivity"
+            android:name=".feature.tieba.ui.activity.TiebaSettingsActivity"
             android:label="贴吧签到设置" />
 
         <activity
@@ -121,7 +121,7 @@
             android:label="账号信息" />
 
         <activity
-            android:name=".tieba.ui.activity.TiebaOptionsActivity"
+            android:name=".feature.tieba.ui.activity.TiebaOptionsActivity"
             android:label="签到选项" />
 
         <activity

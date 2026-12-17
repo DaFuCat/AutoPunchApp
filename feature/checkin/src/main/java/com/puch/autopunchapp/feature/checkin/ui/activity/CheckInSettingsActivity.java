@@ -1,4 +1,4 @@
-package com.puch.autopunchapp.checkin.ui.activity;
+package com.puch.autopunchapp.feature.checkin.ui.activity;
 
 import com.puch.autopunchapp.feature.checkin.R;
 import com.puch.autopunchapp.feature.checkin.ui.activity.AccountInfoActivity;

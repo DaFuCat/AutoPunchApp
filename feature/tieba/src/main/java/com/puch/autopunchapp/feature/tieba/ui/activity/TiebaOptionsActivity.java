@@ -1,9 +1,9 @@
-package com.puch.autopunchapp.tieba.ui.activity;
+package com.puch.autopunchapp.feature.tieba.ui.activity;
 
 import com.puch.autopunchapp.feature.tieba.R;
+import com.puch.autopunchapp.core.util.AlarmScheduler;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
-import com.puch.autopunchapp.app.MainActivity;
 
 import android.os.Bundle;
 import android.widget.CheckBox;
@@ -42,11 +42,11 @@ public class TiebaOptionsActivity extends AppCompatActivity {
         swTiebaService.setOnCheckedChangeListener((buttonView, isChecked) -> {
             settings.setEnableTiebaService(isChecked);
             if (isChecked) {
-                MainActivity.scheduleTiebaAlarm(this);
+                AlarmScheduler.scheduleTiebaAlarm(this);
                 AppLogger.log("贴吧自动签到服务启动");
                 Toast.makeText(this, "贴吧签到服务已启动", Toast.LENGTH_SHORT).show();
             } else {
-                MainActivity.cancelTiebaAlarm(this);
+                AlarmScheduler.cancelTiebaAlarm(this);
                 AppLogger.log("贴吧自动签到服务停止");
                 Toast.makeText(this, "贴吧签到服务已停止", Toast.LENGTH_SHORT).show();
             }

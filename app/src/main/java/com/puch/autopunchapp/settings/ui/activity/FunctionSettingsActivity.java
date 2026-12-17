@@ -1,7 +1,7 @@
 package com.puch.autopunchapp.settings.ui.activity;
 
 import com.puch.autopunchapp.R;
-import com.puch.autopunchapp.app.MainActivity;
+import com.puch.autopunchapp.core.util.AlarmScheduler;
 import com.puch.autopunchapp.core.util.AppSettings;
 
 import android.os.Bundle;
@@ -36,18 +36,18 @@ public class FunctionSettingsActivity extends AppCompatActivity {
         switchCheckInModule.setOnCheckedChangeListener((buttonView, isChecked) -> {
             appSettings.setEnableCheckInModule(isChecked);
             if (isChecked) {
-                MainActivity.scheduleCheckInAlarms(this);
+                AlarmScheduler.scheduleCheckInAlarms(this);
             } else {
-                MainActivity.cancelCheckInAlarms(this);
+                AlarmScheduler.cancelCheckInAlarms(this);
             }
         });
 
         switchTiebaModule.setOnCheckedChangeListener((buttonView, isChecked) -> {
             appSettings.setEnableTiebaModule(isChecked);
             if (isChecked) {
-                MainActivity.scheduleTiebaAlarm(this);
+                AlarmScheduler.scheduleTiebaAlarm(this);
             } else {
-                MainActivity.cancelTiebaAlarm(this);
+                AlarmScheduler.cancelTiebaAlarm(this);
             }
         });
     }
