@@ -25,6 +25,15 @@ public class AppSettings {
     private static final String KEY_ENABLE_CHECK_IN_MODULE = "enable_check_in_module";
     private static final String KEY_ENABLE_TIEBA_MODULE = "enable_tieba_module";
     private static final String KEY_ENABLE_BILIBILI_MODULE = "enable_bilibili_module";
+    private static final String KEY_BILIBILI_COOKIE = "bilibili_cookie";
+    private static final String KEY_BILIBILI_USER_ID = "bilibili_user_id";
+    private static final String KEY_ENABLE_BILIBILI_AUTO = "enable_bilibili_auto";
+    private static final String KEY_ENABLE_BILIBILI_CHARGE = "enable_bilibili_charge";
+    private static final String KEY_BILIBILI_CHARGE_UP_ID = "bilibili_charge_up_id";
+    private static final String KEY_ENABLE_BILIBILI_DAILY_TASK = "enable_bilibili_daily_task";
+    private static final String KEY_ENABLE_BILIBILI_LIVE_TASK = "enable_bilibili_live_task";
+    private static final String KEY_ENABLE_BILIBILI_MANGA_TASK = "enable_bilibili_manga_task";
+    private static final String KEY_ENABLE_BILIBILI_VIP_TASK = "enable_bilibili_vip_task";
 
     private final SharedPreferences prefs;
 
@@ -191,5 +200,77 @@ public class AppSettings {
 
     public void setEnableBilibiliModule(boolean enable) {
         prefs.edit().putBoolean(KEY_ENABLE_BILIBILI_MODULE, enable).apply();
+    }
+
+    public String getBilibiliCookie() {
+        return prefs.getString(KEY_BILIBILI_COOKIE, "");
+    }
+
+    public void setBilibiliCookie(String cookie) {
+        prefs.edit().putString(KEY_BILIBILI_COOKIE, cookie).apply();
+    }
+
+    public String getBilibiliUserId() {
+        return prefs.getString(KEY_BILIBILI_USER_ID, "");
+    }
+
+    public void setBilibiliUserId(String userId) {
+        prefs.edit().putString(KEY_BILIBILI_USER_ID, userId).apply();
+    }
+
+    public boolean isEnableBilibiliAuto() {
+        return prefs.getBoolean(KEY_ENABLE_BILIBILI_AUTO, false);
+    }
+
+    public void setEnableBilibiliAuto(boolean enable) {
+        prefs.edit().putBoolean(KEY_ENABLE_BILIBILI_AUTO, enable).apply();
+    }
+
+    public boolean isEnableBilibiliCharge() {
+        return prefs.getBoolean(KEY_ENABLE_BILIBILI_CHARGE, true);
+    }
+
+    public void setEnableBilibiliCharge(boolean enable) {
+        prefs.edit().putBoolean(KEY_ENABLE_BILIBILI_CHARGE, enable).apply();
+    }
+
+    public String getBilibiliChargeUpId() {
+        return prefs.getString(KEY_BILIBILI_CHARGE_UP_ID, "");
+    }
+
+    public void setBilibiliChargeUpId(String upId) {
+        prefs.edit().putString(KEY_BILIBILI_CHARGE_UP_ID, upId).apply();
+    }
+
+    public boolean isEnableBilibiliDailyTask() {
+        return prefs.getBoolean(KEY_ENABLE_BILIBILI_DAILY_TASK, true);
+    }
+
+    public void setEnableBilibiliDailyTask(boolean enable) {
+        prefs.edit().putBoolean(KEY_ENABLE_BILIBILI_DAILY_TASK, enable).apply();
+    }
+
+    public boolean isEnableBilibiliLiveTask() {
+        return prefs.getBoolean(KEY_ENABLE_BILIBILI_LIVE_TASK, true);
+    }
+
+    public void setEnableBilibiliLiveTask(boolean enable) {
+        prefs.edit().putBoolean(KEY_ENABLE_BILIBILI_LIVE_TASK, enable).apply();
+    }
+
+    public boolean isEnableBilibiliMangaTask() {
+        return prefs.getBoolean(KEY_ENABLE_BILIBILI_MANGA_TASK, true);
+    }
+
+    public void setEnableBilibiliMangaTask(boolean enable) {
+        prefs.edit().putBoolean(KEY_ENABLE_BILIBILI_MANGA_TASK, enable).apply();
+    }
+
+    public boolean isEnableBilibiliVipTask() {
+        return prefs.getBoolean(KEY_ENABLE_BILIBILI_VIP_TASK, true);
+    }
+
+    public void setEnableBilibiliVipTask(boolean enable) {
+        prefs.edit().putBoolean(KEY_ENABLE_BILIBILI_VIP_TASK, enable).apply();
     }
 }

@@ -1,6 +1,7 @@
 package com.puch.autopunchapp.feature.bilibili;
 
 import com.puch.autopunchapp.core.base.AutoFeature;
+import com.puch.autopunchapp.core.util.AlarmScheduler;
 import com.puch.autopunchapp.core.util.AppSettings;
 import com.puch.autopunchapp.feature.bilibili.ui.fragment.BilibiliSignFragment;
 
@@ -52,11 +53,14 @@ public class BilibiliFeature implements AutoFeature {
 
     @Override
     public void onModuleEnabled(Context context) {
-        // TODO: 调度B站签到闹钟
+        AppSettings settings = new AppSettings(context);
+        if (settings.isEnableBilibiliAuto()) {
+            AlarmScheduler.scheduleBilibiliAlarm(context);
+        }
     }
 
     @Override
     public void onModuleDisabled(Context context) {
-        // TODO: 取消B站签到闹钟
+        AlarmScheduler.cancelBilibiliAlarm(context);
     }
 }

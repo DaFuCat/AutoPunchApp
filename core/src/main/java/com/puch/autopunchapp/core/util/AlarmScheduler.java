@@ -14,6 +14,7 @@ public class AlarmScheduler {
     private static final String TAG = "AlarmScheduler";
     private static final String CHECKIN_RECEIVER = "com.puch.autopunchapp.feature.checkin.receiver.CheckInAlarmReceiver";
     private static final String TIEBA_RECEIVER = "com.puch.autopunchapp.feature.tieba.receiver.TiebaAlarmReceiver";
+    private static final String BILIBILI_RECEIVER = "com.puch.autopunchapp.feature.bilibili.receiver.BilibiliAlarmReceiver";
 
     public static final String ACTION_MORNING = "com.puch.autopunchapp.ALARM_MORNING";
     public static final String ACTION_EVENING = "com.puch.autopunchapp.ALARM_EVENING";
@@ -21,6 +22,7 @@ public class AlarmScheduler {
     public static final String ACTION_MAKEUP = "com.puch.autopunchapp.ALARM_MAKEUP";
     public static final String ACTION_SIMULATE = "com.puch.autopunchapp.ALARM_SIMULATE";
     public static final String ACTION_TIEBA_SIGN = "com.puch.autopunchapp.ALARM_TIEBA_SIGN";
+    public static final String ACTION_BILIBILI_SIGN = "com.puch.autopunchapp.ALARM_BILIBILI_SIGN";
     public static final String EXTRA_HOUR = "extra_hour";
 
     public static void scheduleCheckInAlarms(Context context) {
@@ -145,9 +147,43 @@ public class AlarmScheduler {
         return sb.toString();
     }
 
+    public static void scheduleBilibiliAlarm(Context context) {
+        AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (alarmManager == null) return;
+
+        Random random = new Random();
+
+        int bilibiliMinute = random.nextInt(60);
+        int bilibiliSecond = random.nextInt(60);
+        Calendar bilibiliCal = Calendar.getInstance();
+        bilibiliCal.set(Calendar.HOUR_OF_DAY, 8);
+        bilibiliCal.set(Calendar.MINUTE, bilibiliMinute);
+        bilibiliCal.set(Calendar.SECOND, bilibiliSecond);
+        if (bilibiliCal.getTimeInMillis() < System.currentTimeMillis()) {
+            bilibiliCal.add(Calendar.DAY_OF_YEAR, 1);
+        }
+        scheduleAlarm(context, alarmManager, BILIBILI_RECEIVER, ACTION_BILIBILI_SIGN,
+                bilibiliCal.getTimeInMillis(), 4);
+        AppLogger.log("今日B站助手将在 " + formatDelay(bilibiliCal.getTimeInMillis() - System.currentTimeMillis()) + "后执行，执行时间：" + bilibiliCal.get(Calendar.HOUR_OF_DAY) + "点" + bilibiliCal.get(Calendar.MINUTE) + "分" + bilibiliCal.get(Calendar.SECOND) + "秒");
+    }
+
+    public static void cancelBilibiliAlarm(Context context) {
+        AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (alarmManager == null) return;
+
+        Intent intent = createReceiverIntent(context, BILIBILI_RECEIVER, ACTION_BILIBILI_SIGN);
+        PendingIntent pi = PendingIntent.getBroadcast(context, 4, intent,
+                PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+        if (pi != null) {
+            alarmManager.cancel(pi);
+            pi.cancel();
+        }
+    }
+
     public static void cancelAllAlarms(Context context) {
         cancelCheckInAlarms(context);
         cancelTiebaAlarm(context);
+        cancelBilibiliAlarm(context);
     }
 
     public static void cancelCheckInAlarms(Context context) {

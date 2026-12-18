@@ -30,6 +30,29 @@ public final class AppConfig {
     public static final String TIEBA_TBS_URL = "https://tieba.baidu.com/dc/common/tbs";
     public static final String TIEBA_SIGN_KEY = "36770b1f34c9bbf2e7d1a99d2b82fa9e";
 
+    // ==================== B站助手配置 ====================
+    public static final String BILIBILI_API_BASE = "https://api.bilibili.com";
+    public static final String BILIBILI_LIVE_API_BASE = "https://api.live.bilibili.com";
+    public static final String BILIBILI_MANGA_API_BASE = "https://manga.bilibili.com";
+
+    public static final String BILIBILI_DAILY_REWARD_URL = BILIBILI_API_BASE + "/x/member/web/exp/reward";
+    public static final String BILIBILI_RANKING_URL = BILIBILI_API_BASE + "/x/web-interface/ranking/v2?rid=0&type=all";
+    public static final String BILIBILI_COIN_ADD_URL = BILIBILI_API_BASE + "/x/web-interface/coin/add";
+    public static final String BILIBILI_SHARE_ADD_URL = BILIBILI_API_BASE + "/x/web-interface/share/add";
+    public static final String BILIBILI_HEARTBEAT_URL = BILIBILI_API_BASE + "/x/click-interface/web/heartbeat";
+    public static final String BILIBILI_VIDEO_COINS_URL = BILIBILI_API_BASE + "/x/web-interface/archive/coins";
+    public static final String BILIBILI_NAV_URL = BILIBILI_API_BASE + "/x/web-interface/nav";
+
+    public static final String BILIBILI_LIVE_SIGN_URL = BILIBILI_LIVE_API_BASE + "/xlive/web-ucenter/v1/sign/DoSign";
+    public static final String BILIBILI_LIVE_WALLET_URL = BILIBILI_LIVE_API_BASE + "/xlive/revenue/v1/wallet/getStatus";
+    public static final String BILIBILI_LIVE_SILVER2COIN_URL = BILIBILI_LIVE_API_BASE + "/xlive/revenue/v1/wallet/silver2coin";
+
+    public static final String BILIBILI_MANGA_SIGN_URL = BILIBILI_MANGA_API_BASE + "/twirp/activity.v1.Activity/ClockIn?platform=android";
+
+    public static final String BILIBILI_VIP_PRIVILEGE_URL = BILIBILI_API_BASE + "/x/vip/privilege/receive";
+    public static final String BILIBILI_CHARGE_URL = BILIBILI_API_BASE + "/x/ugcpay/web/v2/trade/elec/pay/quick";
+    public static final String BILIBILI_VIP_PRIVILEGE_MY_URL = BILIBILI_API_BASE + "/x/vip/privilege/my";
+
     // ==================== 自动更新配置 ====================
     public static final String UPDATE_API_URL = "https://gitee.com/api/v5/repos/jayli22/autopunchapp/releases/latest";
     public static final String GITEE_RELEASE_DOWNLOAD_BASE = "https://gitee.com/jayli22/autopunchapp/releases/download/";

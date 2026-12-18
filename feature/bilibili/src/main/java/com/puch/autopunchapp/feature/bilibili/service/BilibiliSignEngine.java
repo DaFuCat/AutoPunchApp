@@ -1,0 +1,96 @@
+package com.puch.autopunchapp.feature.bilibili.service;
+
+import com.puch.autopunchapp.core.util.AppLogger;
+import com.puch.autopunchapp.core.util.AppSettings;
+import com.puch.autopunchapp.feature.bilibili.model.TaskRecord;
+import com.puch.autopunchapp.feature.bilibili.task.BilibiliDailyTask;
+import com.puch.autopunchapp.feature.bilibili.task.BilibiliLiveTask;
+import com.puch.autopunchapp.feature.bilibili.task.BilibiliMangaTask;
+import com.puch.autopunchapp.feature.bilibili.task.BilibiliVipTask;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * B站助手业务引擎
+ * 根据设置选择性执行每日经验、直播、漫画、大会员等子任务
+ */
+public class BilibiliSignEngine {
+
+    private final String cookie;
+    private final String chargeUpId;
+    private final boolean enableCharge;
+    private final AppSettings settings;
+
+    public BilibiliSignEngine(String cookie, String chargeUpId, boolean enableCharge, AppSettings settings) {
+        this.cookie = cookie;
+        this.chargeUpId = chargeUpId;
+        this.enableCharge = enableCharge;
+        this.settings = settings;
+    }
+
+    public List<TaskRecord> executeAll() {
+        List<TaskRecord> records = new ArrayList<>();
+
+        AppLogger.log("================ B站助手开始执行 ================");
+
+        // 1. 每日经验任务（登录+观看+分享+投币）
+        if (settings == null || settings.isEnableBilibiliDailyTask()) {
+            try {
+                BilibiliDailyTask dailyTask = new BilibiliDailyTask(cookie);
+                dailyTask.execute();
+                records.add(new TaskRecord("每日经验", dailyTask.getResult() != null && dailyTask.getResult().isSuccess(), "完成"));
+            } catch (Exception e) {
+                AppLogger.log("每日经验任务执行异常: " + e.getMessage());
+                records.add(new TaskRecord("每日经验", false, "异常: " + e.getMessage()));
+            }
+        } else {
+            AppLogger.log("每日经验任务: 已跳过（未启用）");
+        }
+
+        // 2. 直播任务（签到+银瓜子兑硬币）
+        if (settings == null || settings.isEnableBilibiliLiveTask()) {
+            try {
+                BilibiliLiveTask liveTask = new BilibiliLiveTask(cookie);
+                liveTask.execute();
+                records.add(new TaskRecord("直播签到", liveTask.getResult() != null && liveTask.getResult().isSuccess(), "完成"));
+            } catch (Exception e) {
+                AppLogger.log("直播任务执行异常: " + e.getMessage());
+                records.add(new TaskRecord("直播签到", false, "异常: " + e.getMessage()));
+            }
+        } else {
+            AppLogger.log("直播任务: 已跳过（未启用）");
+        }
+
+        // 3. 漫画签到
+        if (settings == null || settings.isEnableBilibiliMangaTask()) {
+            try {
+                BilibiliMangaTask mangaTask = new BilibiliMangaTask(cookie);
+                mangaTask.execute();
+                records.add(new TaskRecord("漫画签到", mangaTask.getResult() != null && mangaTask.getResult().isSuccess(), "完成"));
+            } catch (Exception e) {
+                AppLogger.log("漫画任务执行异常: " + e.getMessage());
+                records.add(new TaskRecord("漫画签到", false, "异常: " + e.getMessage()));
+            }
+        } else {
+            AppLogger.log("漫画任务: 已跳过（未启用）");
+        }
+
+        // 4. 大会员权益
+        if (settings == null || settings.isEnableBilibiliVipTask()) {
+            try {
+                BilibiliVipTask vipTask = new BilibiliVipTask(cookie, chargeUpId, enableCharge);
+                vipTask.execute();
+                records.add(new TaskRecord("大会员权益", vipTask.getResult() != null && vipTask.getResult().isSuccess(), "完成"));
+            } catch (Exception e) {
+                AppLogger.log("大会员任务执行异常: " + e.getMessage());
+                records.add(new TaskRecord("大会员权益", false, "异常: " + e.getMessage()));
+            }
+        } else {
+            AppLogger.log("大会员任务: 已跳过（未启用）");
+        }
+
+        AppLogger.log("================ B站助手执行结束 ================");
+        return records;
+    }
+}

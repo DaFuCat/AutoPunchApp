@@ -1,0 +1,132 @@
+package com.puch.autopunchapp.feature.bilibili.task;
+
+import com.puch.autopunchapp.core.base.AutoTask;
+import com.puch.autopunchapp.core.base.TaskResult;
+import com.puch.autopunchapp.core.util.AppLogger;
+import com.puch.autopunchapp.feature.bilibili.api.BilibiliApiClient;
+
+import java.util.Calendar;
+
+/**
+ * B站大会员任务
+ * 月初领B币券/漫画券，月底过期前自动充电
+ */
+public class BilibiliVipTask extends AutoTask<Boolean> {
+
+    private final String cookie;
+    private final String chargeUpId;
+    private final boolean enableCharge;
+    private final BilibiliApiClient apiClient;
+
+    public BilibiliVipTask(String cookie, String chargeUpId, boolean enableCharge) {
+        this.cookie = cookie;
+        this.chargeUpId = chargeUpId;
+        this.enableCharge = enableCharge;
+        this.apiClient = new BilibiliApiClient();
+    }
+
+    @Override
+    protected boolean prepare() {
+        if (cookie == null || cookie.isEmpty()) {
+            AppLogger.log("B站大会员任务: Cookie未配置");
+            return false;
+        }
+        return true;
+    }
+
+    @Override
+    protected TaskResult<Boolean> doExecute() {
+        try {
+            AppLogger.log("========== B站大会员任务 ==========");
+
+            // 查询大会员权益状态
+            BilibiliApiClient.VipPrivilegeInfo vipInfo = apiClient.getVipPrivilegeMy(cookie);
+            if (vipInfo.vipType == 0) {
+                AppLogger.log("大会员检测: 非大会员，跳过权益任务");
+                return TaskResult.success("非大会员，跳过", true);
+            }
+
+            AppLogger.log("大会员类型: " + (vipInfo.vipType == 2 ? "年度大会员" : "大会员"));
+
+            int day = Calendar.getInstance().get(Calendar.DAY_OF_MONTH);
+            int lastDay = Calendar.getInstance().getActualMaximum(Calendar.DAY_OF_MONTH);
+
+            // 1. 月初领取权益（1-5号尝试领取）
+            if (day <= 5) {
+                AppLogger.log("月初权益领取: 尝试领取B币券和大会员福利");
+
+                boolean bCoinOk = apiClient.receiveVipPrivilege(cookie, 1);
+                if (bCoinOk) {
+                    AppLogger.log("领取B币券: 成功");
+                } else {
+                    AppLogger.log("领取B币券: 失败或已领取");
+                }
+
+                boolean benefitOk = apiClient.receiveVipPrivilege(cookie, 2);
+                if (benefitOk) {
+                    AppLogger.log("领取大会员福利: 成功");
+                } else {
+                    AppLogger.log("领取大会员福利: 失败或已领取");
+                }
+            } else {
+                AppLogger.log("月初权益领取: 当前非月初，跳过领取");
+            }
+
+            // 2. 月底自动充电（25号到最后一天，且B币券已领取时尝试）
+            if (enableCharge && day >= 25) {
+                AppLogger.log("月底充电: 检测是否需要充电");
+
+                // 重新查询权益状态
+                BilibiliApiClient.VipPrivilegeInfo currentInfo = apiClient.getVipPrivilegeMy(cookie);
+                if (currentInfo.bCoinCouponState == 1) {
+                    String targetUpId = (chargeUpId != null && !chargeUpId.isEmpty()) ? chargeUpId : extractUserId(cookie);
+                    if (targetUpId != null && !targetUpId.isEmpty()) {
+                        boolean chargeOk = apiClient.charge(cookie, targetUpId, 50, 5);
+                        if (chargeOk) {
+                            AppLogger.log("月底充电: 成功使用B币券充电");
+                        } else {
+                            AppLogger.log("月底充电: 失败");
+                        }
+                    } else {
+                        AppLogger.log("月底充电: 未配置充电对象UP主ID");
+                    }
+                } else {
+                    AppLogger.log("月底充电: B币券未领取或已使用，跳过");
+                }
+            } else {
+                if (!enableCharge) {
+                    AppLogger.log("月底充电: 已关闭");
+                } else {
+                    AppLogger.log("月底充电: 当前非月底，跳过");
+                }
+            }
+
+            return TaskResult.success("B站大会员任务完成", true);
+        } catch (Exception e) {
+            AppLogger.log("B站大会员任务异常: " + e.getMessage());
+            return TaskResult.failure("B站大会员任务异常: " + e.getMessage());
+        }
+    }
+
+    private String extractUserId(String cookie) {
+        if (cookie == null || cookie.isEmpty()) return "";
+        String[] parts = cookie.split(";");
+        for (String part : parts) {
+            String trimmed = part.trim();
+            if (trimmed.startsWith("DedeUserID=")) {
+                return trimmed.substring("DedeUserID=".length());
+            }
+        }
+        return "";
+    }
+
+    @Override
+    protected void handleResult(TaskResult<Boolean> result) {
+        AppLogger.log(result.getMessage());
+    }
+
+    @Override
+    protected String getTaskName() {
+        return "B站大会员任务";
+    }
+}

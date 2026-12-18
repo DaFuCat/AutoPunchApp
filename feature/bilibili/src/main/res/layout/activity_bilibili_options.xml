@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg_page"
+    android:padding="12dp"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/bg_card_white"
+        android:padding="16dp"
+        android:layout_marginBottom="12dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="每日任务"
+            android:textStyle="bold"
+            android:textSize="14sp"
+            android:textColor="@color/text_primary"
+            android:layout_marginBottom="8dp" />
+
+        <CheckBox
+            android:id="@+id/cb_bilibili_daily_task"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="每日经验任务（登录+观看+分享+投币）"
+            android:paddingVertical="6dp" />
+
+        <CheckBox
+            android:id="@+id/cb_bilibili_live_task"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="直播签到 + 银瓜子兑换硬币"
+            android:paddingVertical="6dp" />
+
+        <CheckBox
+            android:id="@+id/cb_bilibili_manga_task"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="漫画每日签到"
+            android:paddingVertical="6dp" />
+
+        <CheckBox
+            android:id="@+id/cb_bilibili_vip_task"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="大会员权益（领B币券/漫画券+月底充电）"
+            android:paddingVertical="6dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/bg_card_white"
+        android:padding="16dp"
+        android:layout_marginBottom="12dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="高级选项"
+            android:textStyle="bold"
+            android:textSize="14sp"
+            android:textColor="@color/text_primary"
+            android:layout_marginBottom="8dp" />
+
+        <CheckBox
+            android:id="@+id/cb_bilibili_auto_run"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="每日自动执行"
+            android:paddingVertical="6dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingVertical="6dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="月底自动充电"
+                    android:textSize="16sp"
+                    android:textColor="@color/text_primary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="使用B币券在月底给UP主充电"
+                    android:textSize="12sp"
+                    android:textColor="@color/text_hint"
+                    android:layout_marginTop="2dp" />
+            </LinearLayout>
+
+            <Switch
+                android:id="@+id/sw_bilibili_charge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

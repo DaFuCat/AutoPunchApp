@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
+    <application>
+        <activity
+            android:name=".ui.activity.BilibiliSettingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.activity.BilibiliAccountActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.activity.BilibiliOptionsActivity"
+            android:exported="false" />
+
+        <service
+            android:name=".service.BilibiliForegroundService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <receiver
+            android:name=".receiver.BilibiliAlarmReceiver"
+            android:enabled="true"
+            android:exported="false" />
+    </application>
+
+</manifest>

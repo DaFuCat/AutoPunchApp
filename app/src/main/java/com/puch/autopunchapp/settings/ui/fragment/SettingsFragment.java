@@ -1,6 +1,7 @@
 package com.puch.autopunchapp.settings.ui.fragment;
 
 import com.puch.autopunchapp.R;
+import com.puch.autopunchapp.feature.bilibili.ui.activity.BilibiliSettingsActivity;
 import com.puch.autopunchapp.feature.checkin.ui.activity.CheckInSettingsActivity;
 import com.puch.autopunchapp.settings.ui.activity.FunctionSettingsActivity;
 import com.puch.autopunchapp.feature.tieba.ui.activity.TiebaSettingsActivity;
@@ -21,6 +22,7 @@ public class SettingsFragment extends Fragment {
     private LinearLayout cardFunctionSettings;
     private LinearLayout cardCheckInSettings;
     private LinearLayout cardTiebaSettings;
+    private LinearLayout cardBilibiliSettings;
 
     @Nullable
     @Override
@@ -35,6 +37,7 @@ public class SettingsFragment extends Fragment {
         cardFunctionSettings = view.findViewById(R.id.card_function_settings);
         cardCheckInSettings = view.findViewById(R.id.card_check_in_settings);
         cardTiebaSettings = view.findViewById(R.id.card_tieba_settings);
+        cardBilibiliSettings = view.findViewById(R.id.card_bilibili_settings);
 
         cardFunctionSettings.setOnClickListener(v -> {
             Intent intent = new Intent(requireContext(), FunctionSettingsActivity.class);
@@ -48,6 +51,11 @@ public class SettingsFragment extends Fragment {
 
         cardTiebaSettings.setOnClickListener(v -> {
             Intent intent = new Intent(requireContext(), TiebaSettingsActivity.class);
+            startActivity(intent);
+        });
+
+        cardBilibiliSettings.setOnClickListener(v -> {
+            Intent intent = new Intent(requireContext(), BilibiliSettingsActivity.class);
             startActivity(intent);
         });
     }
