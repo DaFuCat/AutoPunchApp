@@ -53,6 +53,16 @@ public final class AppConfig {
     public static final String BILIBILI_CHARGE_URL = BILIBILI_API_BASE + "/x/ugcpay/web/v2/trade/elec/pay/quick";
     public static final String BILIBILI_VIP_PRIVILEGE_MY_URL = BILIBILI_API_BASE + "/x/vip/privilege/my";
 
+    // 大会员大积分
+    public static final String BILIBILI_VIP_BIGPOINT_COMBINE_URL = BILIBILI_API_BASE + "/x/vip_point/task/combine";
+    public static final String BILIBILI_VIP_BIGPOINT_SIGN2_URL = BILIBILI_API_BASE + "/pgc/activity/score/task/sign2";
+    public static final String BILIBILI_VIP_BIGPOINT_RECEIVE_V2_URL = BILIBILI_API_BASE + "/pgc/activity/score/task/receive/v2";
+    public static final String BILIBILI_VIP_BIGPOINT_COMPLETE_URL = BILIBILI_API_BASE + "/pgc/activity/score/task/complete";
+    public static final String BILIBILI_VIP_BIGPOINT_COMPLETE_V2_URL = BILIBILI_API_BASE + "/pgc/activity/score/task/complete/v2";
+    public static final String BILIBILI_VIP_BIGPOINT_VIEW_COMPLETE_URL = BILIBILI_API_BASE + "/pgc/activity/deliver/task/complete";
+    public static final String BILIBILI_VIP_BIGPOINT_THREE_DAY_SIGN_URL = BILIBILI_API_BASE + "/x/vip/vip_center/sign_in/three_days_sign";
+    public static final String BILIBILI_VIP_EXPERIENCE_ADD_URL = BILIBILI_API_BASE + "/x/vip/experience/add";
+
     // ==================== 自动更新配置 ====================
     public static final String UPDATE_API_URL = "https://gitee.com/api/v5/repos/jayli22/autopunchapp/releases/latest";
     public static final String GITEE_RELEASE_DOWNLOAD_BASE = "https://gitee.com/jayli22/autopunchapp/releases/download/";

@@ -51,6 +51,13 @@
             android:layout_height="wrap_content"
             android:text="大会员权益（领B币券/漫画券+月底充电）"
             android:paddingVertical="6dp" />
+
+        <CheckBox
+            android:id="@+id/cb_bilibili_bigpoint_task"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="大会员大积分（签到+浏览+观看任务）"
+            android:paddingVertical="6dp" />
     </LinearLayout>
 
     <LinearLayout

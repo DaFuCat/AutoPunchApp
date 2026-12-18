@@ -72,6 +72,23 @@ public class BilibiliApiClient {
         }
     }
 
+    private String postJson(String url, String cookie, String jsonBody, String referer) throws IOException {
+        okhttp3.RequestBody body = okhttp3.RequestBody.create(
+                jsonBody, okhttp3.MediaType.parse("application/json"));
+        Request.Builder builder = new Request.Builder()
+                .url(url)
+                .header("Cookie", cookie)
+                .header("User-Agent", AppConfig.USER_AGENT)
+                .header("Content-Type", "application/json")
+                .post(body);
+        if (referer != null && !referer.isEmpty()) {
+            builder.header("Referer", referer);
+        }
+        try (Response response = client.newCall(builder.build()).execute()) {
+            return response.body() != null ? response.body().string() : "";
+        }
+    }
+
     private String postLive(String url, String cookie, FormBody body) throws IOException {
         Request request = new Request.Builder()
                 .url(url)
@@ -310,6 +327,26 @@ public class BilibiliApiClient {
         return code == 0;
     }
 
+    /**
+     * 获取用户大会员类型
+     * @return 0=非会员, 1=月度大会员, 2=年度大会员
+     */
+    public int getVipType(String cookie) throws IOException {
+        String response = get(AppConfig.BILIBILI_NAV_URL, cookie);
+        try {
+            JSONObject json = new JSONObject(response);
+            if (json.optInt("code", -1) == 0) {
+                JSONObject data = json.optJSONObject("data");
+                if (data != null) {
+                    return data.optInt("vipType", 0);
+                }
+            }
+        } catch (JSONException e) {
+            AppLogger.log("解析大会员状态失败: " + e.getMessage());
+        }
+        return 0;
+    }
+
     // ==================== 直播接口 ====================
 
     /**
@@ -452,7 +489,6 @@ public class BilibiliApiClient {
             if (json.optInt("code", -1) == 0) {
                 JSONObject data = json.optJSONObject("data");
                 if (data != null) {
-                    info.vipType = data.optInt("type", 0);
                     JSONArray list = data.optJSONArray("list");
                     if (list != null) {
                         for (int i = 0; i < list.length(); i++) {
@@ -473,6 +509,247 @@ public class BilibiliApiClient {
         return info;
     }
 
+    // ==================== 大会员大积分接口 ====================
+
+    private static final String BIGPOINT_REFERER_TASK = "https://big.bilibili.com/mobile/bigPoint/task";
+    private static final String BIGPOINT_REFERER_INDEX = "https://big.bilibili.com/mobile/index";
+
+    /**
+     * 获取大会员大积分中心信息（任务列表、积分、签到状态）
+     */
+    public VipBigPointCombine getVipBigPointCombine(String cookie) throws IOException {
+        String csrf = extractCsrf(cookie);
+        String url = AppConfig.BILIBILI_VIP_BIGPOINT_COMBINE_URL + "?csrf=" + csrf;
+        String response = get(url, cookie, BIGPOINT_REFERER_TASK);
+        VipBigPointCombine combine = new VipBigPointCombine();
+        try {
+            JSONObject json = new JSONObject(response);
+            if (json.optInt("code", -1) == 0) {
+                JSONObject data = json.optJSONObject("data");
+                if (data != null) {
+                    // 解析积分信息
+                    JSONObject pointInfo = data.optJSONObject("point_info");
+                    if (pointInfo != null) {
+                        combine.currentPoints = pointInfo.optInt("point", 0);
+                    }
+                    // 解析任务列表（分模块结构）
+                    JSONObject taskInfo = data.optJSONObject("Task_info");
+                    if (taskInfo == null) {
+                        taskInfo = data.optJSONObject("task_info");
+                    }
+                    if (taskInfo != null) {
+                        JSONArray modules = taskInfo.optJSONArray("Modules");
+                        if (modules == null) {
+                            modules = taskInfo.optJSONArray("modules");
+                        }
+                        if (modules != null) {
+                            for (int m = 0; m < modules.length(); m++) {
+                                JSONObject module = modules.optJSONObject(m);
+                                if (module == null) continue;
+                                JSONArray taskItems = module.optJSONArray("common_task_item");
+                                if (taskItems == null) continue;
+                                for (int i = 0; i < taskItems.length(); i++) {
+                                    JSONObject item = taskItems.optJSONObject(i);
+                                    if (item == null) continue;
+                                    VipBigPointTask task = new VipBigPointTask();
+                                    task.taskCode = item.optString("task_code", "");
+                                    task.state = item.optInt("state", 0);
+                                    task.title = item.optString("title", "");
+                                    task.completeTimes = item.optInt("complete_times", 0);
+                                    task.maxTimes = item.optInt("max_times", 0);
+                                    combine.tasks.add(task);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (JSONException e) {
+            AppLogger.log("解析大会员大积分信息失败: " + e.getMessage());
+        }
+        return combine;
+    }
+
+    /**
+     * 获取大会员3日签到信息
+     */
+    public boolean getVipBigPointThreeDaySign(String cookie) throws IOException {
+        String csrf = extractCsrf(cookie);
+        String url = AppConfig.BILIBILI_VIP_BIGPOINT_THREE_DAY_SIGN_URL + "?csrf=" + csrf;
+        String response = get(url, cookie, BIGPOINT_REFERER_TASK);
+        try {
+            JSONObject json = new JSONObject(response);
+            if (json.optInt("code", -1) == 0) {
+                JSONObject data = json.optJSONObject("data");
+                if (data != null) {
+                    JSONObject sign = data.optJSONObject("three_day_sign");
+                    if (sign != null) {
+                        return sign.optBoolean("signed", false);
+                    }
+                }
+            }
+        } catch (JSONException e) {
+            AppLogger.log("解析大会员签到信息失败: " + e.getMessage());
+        }
+        return false;
+    }
+
+    /**
+     * 大会员大积分签到（新版 sign2）
+     */
+    public boolean vipBigPointSign(String cookie) throws IOException {
+        String csrf = extractCsrf(cookie);
+        String url = AppConfig.BILIBILI_VIP_BIGPOINT_SIGN2_URL + "?csrf=" + csrf;
+        String response = postJson(url, cookie, "{}", BIGPOINT_REFERER_INDEX);
+        int code = parseCode(response);
+        if (code == 0) {
+            return true;
+        }
+        String msg = parseMessage(response);
+        if (msg.contains("已签到") || msg.contains("重复")) {
+            return true;
+        }
+        AppLogger.log("大会员大积分签到失败: " + msg);
+        return false;
+    }
+
+    /**
+     * 领取大会员大积分任务（v2）
+     */
+    public boolean receiveVipBigPointTask(String cookie, String taskCode) throws IOException {
+        String csrf = extractCsrf(cookie);
+        FormBody body = new FormBody.Builder()
+                .add("task_code", taskCode)
+                .add("csrf", csrf)
+                .build();
+        String response = post(AppConfig.BILIBILI_VIP_BIGPOINT_RECEIVE_V2_URL, cookie, body, BIGPOINT_REFERER_TASK);
+        int code = parseCode(response);
+        if (code == 0) {
+            return true;
+        }
+        String msg = parseMessage(response);
+        if (msg.contains("已领取") || msg.contains("已存在")) {
+            return true;
+        }
+        AppLogger.log("领取大积分任务[" + taskCode + "]失败: " + msg);
+        return false;
+    }
+
+    /**
+     * 完成大会员大积分任务（普通版，bonus/privilege 使用）
+     */
+    public boolean completeVipBigPointTask(String cookie, String taskCode) throws IOException {
+        String response = postJson(
+                AppConfig.BILIBILI_VIP_BIGPOINT_COMPLETE_URL,
+                cookie,
+                "{\"taskCode\":\"" + taskCode + "\"}",
+                BIGPOINT_REFERER_TASK);
+        int code = parseCode(response);
+        if (code == 0) {
+            return true;
+        }
+        String msg = parseMessage(response);
+        if (msg.contains("已完成") || msg.contains("已领取")) {
+            return true;
+        }
+        AppLogger.log("完成大积分任务[" + taskCode + "]失败: " + msg);
+        return false;
+    }
+
+    /**
+     * 完成大会员大积分任务（V2版，dress-view/ogvwatchnew 使用）
+     */
+    public boolean completeVipBigPointTaskV2(String cookie, String taskCode) throws IOException {
+        FormBody body = new FormBody.Builder()
+                .add("TaskCode", taskCode)
+                .build();
+        String response = post(AppConfig.BILIBILI_VIP_BIGPOINT_COMPLETE_V2_URL, cookie, body, BIGPOINT_REFERER_TASK);
+        int code = parseCode(response);
+        if (code == 0) {
+            return true;
+        }
+        String msg = parseMessage(response);
+        if (msg.contains("已完成") || msg.contains("已领取")) {
+            return true;
+        }
+        AppLogger.log("完成大积分任务V2[" + taskCode + "]失败: " + msg);
+        return false;
+    }
+
+    /**
+     * 完成浏览页面任务（animatetab/filmtab 使用）
+     */
+    public boolean completeVipBigPointView(String cookie, String channel) throws IOException {
+        String csrf = extractCsrf(cookie);
+        FormBody body = new FormBody.Builder()
+                .add("channel", channel)
+                .add("csrf", csrf)
+                .build();
+        String response = post(AppConfig.BILIBILI_VIP_BIGPOINT_VIEW_COMPLETE_URL, cookie, body, BIGPOINT_REFERER_TASK);
+        int code = parseCode(response);
+        if (code == 0) {
+            return true;
+        }
+        String msg = parseMessage(response);
+        if (msg.contains("已完成") || msg.contains("已领取")) {
+            return true;
+        }
+        AppLogger.log("完成大积分浏览任务[" + channel + "]失败: " + msg);
+        return false;
+    }
+
+    /**
+     * 获取大会员凭证信息（用于判断经验任务状态）
+     */
+    public VouchersInfo getVouchersInfo(String cookie) throws IOException {
+        String response = get(AppConfig.BILIBILI_VIP_PRIVILEGE_MY_URL, cookie, BIGPOINT_REFERER_TASK);
+        VouchersInfo info = new VouchersInfo();
+        try {
+            JSONObject json = new JSONObject(response);
+            if (json.optInt("code", -1) == 0) {
+                JSONObject data = json.optJSONObject("data");
+                if (data != null) {
+                    JSONArray list = data.optJSONArray("list");
+                    if (list != null) {
+                        for (int i = 0; i < list.length(); i++) {
+                            JSONObject item = list.optJSONObject(i);
+                            if (item == null) continue;
+                            int type = item.optInt("type", 0);
+                            if (type == 9) { // 大会员经验
+                                info.state = item.optInt("state", -1);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (JSONException e) {
+            AppLogger.log("解析大会员凭证信息失败: " + e.getMessage());
+        }
+        return info;
+    }
+
+    /**
+     * 兑换大会员经验（专属等级加速包）
+     */
+    public boolean obtainVipExperience(String cookie) throws IOException {
+        String csrf = extractCsrf(cookie);
+        FormBody body = new FormBody.Builder()
+                .add("csrf", csrf)
+                .build();
+        String response = post(AppConfig.BILIBILI_VIP_EXPERIENCE_ADD_URL, cookie, body, BIGPOINT_REFERER_TASK);
+        int code = parseCode(response);
+        if (code == 0) {
+            return true;
+        }
+        String msg = parseMessage(response);
+        if (msg.contains("已完成") || msg.contains("已领取") || msg.contains("已兑换")) {
+            return true;
+        }
+        AppLogger.log("兑换大会员经验失败: " + msg);
+        return false;
+    }
+
     // ==================== 内部数据类 ====================
 
     public static class LiveWalletStatus {
@@ -484,5 +761,31 @@ public class BilibiliApiClient {
     public static class VipPrivilegeInfo {
         public int vipType;
         public int bCoinCouponState; // 0=未领取, 1=已领取
+    }
+
+    public static class VipBigPointTask {
+        public String taskCode;
+        public int state; // 0=未领取, 1=未完成, 3=已完成
+        public String title;
+        public int completeTimes;
+        public int maxTimes;
+    }
+
+    public static class VipBigPointCombine {
+        public int currentPoints;
+        public List<VipBigPointTask> tasks = new ArrayList<>();
+
+        public VipBigPointTask findTask(String taskCode) {
+            for (VipBigPointTask task : tasks) {
+                if (taskCode.equals(task.taskCode)) {
+                    return task;
+                }
+            }
+            return null;
+        }
+    }
+
+    public static class VouchersInfo {
+        public int state = -1; // 0=未兑换, 1=已兑换, 2=未完成
     }
 }

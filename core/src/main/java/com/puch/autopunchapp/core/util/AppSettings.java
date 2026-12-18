@@ -34,6 +34,7 @@ public class AppSettings {
     private static final String KEY_ENABLE_BILIBILI_LIVE_TASK = "enable_bilibili_live_task";
     private static final String KEY_ENABLE_BILIBILI_MANGA_TASK = "enable_bilibili_manga_task";
     private static final String KEY_ENABLE_BILIBILI_VIP_TASK = "enable_bilibili_vip_task";
+    private static final String KEY_ENABLE_BILIBILI_BIGPOINT_TASK = "enable_bilibili_bigpoint_task";
 
     private final SharedPreferences prefs;
 
@@ -272,5 +273,13 @@ public class AppSettings {
 
     public void setEnableBilibiliVipTask(boolean enable) {
         prefs.edit().putBoolean(KEY_ENABLE_BILIBILI_VIP_TASK, enable).apply();
+    }
+
+    public boolean isEnableBilibiliBigPointTask() {
+        return prefs.getBoolean(KEY_ENABLE_BILIBILI_BIGPOINT_TASK, true);
+    }
+
+    public void setEnableBilibiliBigPointTask(boolean enable) {
+        prefs.edit().putBoolean(KEY_ENABLE_BILIBILI_BIGPOINT_TASK, enable).apply();
     }
 }

@@ -18,6 +18,7 @@ public class BilibiliOptionsActivity extends AppCompatActivity {
     private CheckBox cbLiveTask;
     private CheckBox cbMangaTask;
     private CheckBox cbVipTask;
+    private CheckBox cbBigPointTask;
     private CheckBox cbAutoRun;
     private Switch swCharge;
     private AppSettings settings;
@@ -37,6 +38,7 @@ public class BilibiliOptionsActivity extends AppCompatActivity {
         cbLiveTask = findViewById(R.id.cb_bilibili_live_task);
         cbMangaTask = findViewById(R.id.cb_bilibili_manga_task);
         cbVipTask = findViewById(R.id.cb_bilibili_vip_task);
+        cbBigPointTask = findViewById(R.id.cb_bilibili_bigpoint_task);
         cbAutoRun = findViewById(R.id.cb_bilibili_auto_run);
         swCharge = findViewById(R.id.sw_bilibili_charge);
 
@@ -44,6 +46,7 @@ public class BilibiliOptionsActivity extends AppCompatActivity {
         cbLiveTask.setChecked(settings.isEnableBilibiliLiveTask());
         cbMangaTask.setChecked(settings.isEnableBilibiliMangaTask());
         cbVipTask.setChecked(settings.isEnableBilibiliVipTask());
+        cbBigPointTask.setChecked(settings.isEnableBilibiliBigPointTask());
         cbAutoRun.setChecked(settings.isEnableBilibiliAuto());
         swCharge.setChecked(settings.isEnableBilibiliCharge());
 
@@ -51,6 +54,7 @@ public class BilibiliOptionsActivity extends AppCompatActivity {
         cbLiveTask.setOnCheckedChangeListener((v, isChecked) -> settings.setEnableBilibiliLiveTask(isChecked));
         cbMangaTask.setOnCheckedChangeListener((v, isChecked) -> settings.setEnableBilibiliMangaTask(isChecked));
         cbVipTask.setOnCheckedChangeListener((v, isChecked) -> settings.setEnableBilibiliVipTask(isChecked));
+        cbBigPointTask.setOnCheckedChangeListener((v, isChecked) -> settings.setEnableBilibiliBigPointTask(isChecked));
         swCharge.setOnCheckedChangeListener((v, isChecked) -> settings.setEnableBilibiliCharge(isChecked));
 
         cbAutoRun.setOnCheckedChangeListener((v, isChecked) -> {

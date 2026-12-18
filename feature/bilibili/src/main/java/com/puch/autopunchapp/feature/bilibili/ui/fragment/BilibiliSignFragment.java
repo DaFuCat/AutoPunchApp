@@ -10,6 +10,7 @@ import com.puch.autopunchapp.feature.bilibili.service.BilibiliSignEngine;
 import com.puch.autopunchapp.feature.bilibili.task.BilibiliDailyTask;
 import com.puch.autopunchapp.feature.bilibili.task.BilibiliLiveTask;
 import com.puch.autopunchapp.feature.bilibili.task.BilibiliMangaTask;
+import com.puch.autopunchapp.feature.bilibili.task.BilibiliVipBigPointTask;
 import com.puch.autopunchapp.feature.bilibili.task.BilibiliVipTask;
 
 import android.graphics.Color;
@@ -35,6 +36,7 @@ public class BilibiliSignFragment extends BaseLogFragment {
     private Button btnLiveTask;
     private Button btnMangaTask;
     private Button btnVipTask;
+    private Button btnBigPointTask;
     private Button btnAllTasks;
     private LinearLayout llResults;
 
@@ -55,6 +57,7 @@ public class BilibiliSignFragment extends BaseLogFragment {
         btnLiveTask = view.findViewById(R.id.btn_live_task);
         btnMangaTask = view.findViewById(R.id.btn_manga_task);
         btnVipTask = view.findViewById(R.id.btn_vip_task);
+        btnBigPointTask = view.findViewById(R.id.btn_bigpoint_task);
         btnAllTasks = view.findViewById(R.id.btn_all_tasks);
         llResults = view.findViewById(R.id.ll_results);
 
@@ -62,6 +65,7 @@ public class BilibiliSignFragment extends BaseLogFragment {
         btnLiveTask.setOnClickListener(v -> runSingleTask("live"));
         btnMangaTask.setOnClickListener(v -> runSingleTask("manga"));
         btnVipTask.setOnClickListener(v -> runSingleTask("vip"));
+        btnBigPointTask.setOnClickListener(v -> runSingleTask("bigpoint"));
         btnAllTasks.setOnClickListener(v -> runAllTasks());
 
         initLogViews(view, R.id.sv_logs, R.id.tv_logs);
@@ -83,6 +87,7 @@ public class BilibiliSignFragment extends BaseLogFragment {
         btnLiveTask.setEnabled(enabled);
         btnMangaTask.setEnabled(enabled);
         btnVipTask.setEnabled(enabled);
+        btnBigPointTask.setEnabled(enabled);
         btnAllTasks.setEnabled(enabled);
     }
 
@@ -121,9 +126,15 @@ public class BilibiliSignFragment extends BaseLogFragment {
                         break;
                     case "vip":
                         AppLogger.log("========== 执行大会员任务 ==========");
-                        BilibiliVipTask vipTask = new BilibiliVipTask(cookie, chargeUpId, enableCharge);
+                        BilibiliVipTask vipTask = new BilibiliVipTask(cookie, chargeUpId, enableCharge, false);
                         vipTask.execute();
                         records.add(new TaskRecord("大会员权益", vipTask.getResult() != null && vipTask.getResult().isSuccess(), "完成"));
+                        break;
+                    case "bigpoint":
+                        AppLogger.log("========== 执行大会员大积分任务 ==========");
+                        BilibiliVipBigPointTask bigPointTask = new BilibiliVipBigPointTask(cookie);
+                        bigPointTask.execute();
+                        records.add(new TaskRecord("大会员大积分", bigPointTask.getResult() != null && bigPointTask.getResult().isSuccess(), "完成"));
                         break;
                 }
             } catch (Exception e) {
@@ -150,7 +161,7 @@ public class BilibiliSignFragment extends BaseLogFragment {
         llResults.removeAllViews();
 
         new Thread(() -> {
-            BilibiliSignEngine engine = new BilibiliSignEngine(cookie, chargeUpId, enableCharge, settings);
+            BilibiliSignEngine engine = new BilibiliSignEngine(cookie, chargeUpId, enableCharge, false, settings);
             List<TaskRecord> records = engine.executeAll();
             requireActivity().runOnUiThread(() -> {
                 displayResults(records);

@@ -16,12 +16,14 @@ public class BilibiliVipTask extends AutoTask<Boolean> {
     private final String cookie;
     private final String chargeUpId;
     private final boolean enableCharge;
+    private final boolean autoRun;
     private final BilibiliApiClient apiClient;
 
-    public BilibiliVipTask(String cookie, String chargeUpId, boolean enableCharge) {
+    public BilibiliVipTask(String cookie, String chargeUpId, boolean enableCharge, boolean autoRun) {
         this.cookie = cookie;
         this.chargeUpId = chargeUpId;
         this.enableCharge = enableCharge;
+        this.autoRun = autoRun;
         this.apiClient = new BilibiliApiClient();
     }
 
@@ -39,37 +41,42 @@ public class BilibiliVipTask extends AutoTask<Boolean> {
         try {
             AppLogger.log("========== B站大会员任务 ==========");
 
-            // 查询大会员权益状态
-            BilibiliApiClient.VipPrivilegeInfo vipInfo = apiClient.getVipPrivilegeMy(cookie);
-            if (vipInfo.vipType == 0) {
+            // 查询大会员身份
+            int vipType = apiClient.getVipType(cookie);
+            if (vipType == 0) {
                 AppLogger.log("大会员检测: 非大会员，跳过权益任务");
                 return TaskResult.success("非大会员，跳过", true);
             }
 
-            AppLogger.log("大会员类型: " + (vipInfo.vipType == 2 ? "年度大会员" : "大会员"));
+            AppLogger.log("大会员类型: " + (vipType == 2 ? "年度大会员" : "大会员"));
 
             int day = Calendar.getInstance().get(Calendar.DAY_OF_MONTH);
             int lastDay = Calendar.getInstance().getActualMaximum(Calendar.DAY_OF_MONTH);
 
-            // 1. 月初领取权益（1-5号尝试领取）
-            if (day <= 5) {
-                AppLogger.log("月初权益领取: 尝试领取B币券和大会员福利");
+            // 1. 领取月度权益
+            // 手动执行：不限日期每次都尝试；自动执行：只在1-5号尝试，减少无效请求
+            if (!autoRun || day <= 5) {
+                if (autoRun) {
+                    AppLogger.log("月初权益领取: 尝试领取B币券和大会员福利");
+                } else {
+                    AppLogger.log("权益领取: 尝试领取B币券和大会员福利");
+                }
 
                 boolean bCoinOk = apiClient.receiveVipPrivilege(cookie, 1);
                 if (bCoinOk) {
-                    AppLogger.log("领取B币券: 成功");
+                    AppLogger.log("领取B币券: 成功或已领取");
                 } else {
-                    AppLogger.log("领取B币券: 失败或已领取");
+                    AppLogger.log("领取B币券: 失败");
                 }
 
                 boolean benefitOk = apiClient.receiveVipPrivilege(cookie, 2);
                 if (benefitOk) {
-                    AppLogger.log("领取大会员福利: 成功");
+                    AppLogger.log("领取大会员福利: 成功或已领取");
                 } else {
-                    AppLogger.log("领取大会员福利: 失败或已领取");
+                    AppLogger.log("领取大会员福利: 失败");
                 }
             } else {
-                AppLogger.log("月初权益领取: 当前非月初，跳过领取");
+                AppLogger.log("月初权益领取: 当前非月初，跳过领取（自动执行模式）");
             }
 
             // 2. 月底自动充电（25号到最后一天，且B币券已领取时尝试）

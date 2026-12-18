@@ -38,7 +38,7 @@ public class BilibiliSignTask extends AutoTask<List<TaskRecord>> {
             String chargeUpId = settings.getBilibiliChargeUpId();
             boolean enableCharge = settings.isEnableBilibiliCharge();
 
-            BilibiliSignEngine engine = new BilibiliSignEngine(cookie, chargeUpId, enableCharge, settings);
+            BilibiliSignEngine engine = new BilibiliSignEngine(cookie, chargeUpId, enableCharge, true, settings);
             List<TaskRecord> records = engine.executeAll();
 
             return TaskResult.success("B站助手任务完成", records);
