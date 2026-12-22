@@ -86,7 +86,7 @@ public abstract class BaseLogFragment extends Fragment {
                     lastLogCount = logs.size();
                     svLogs.post(() -> svLogs.fullScroll(View.FOCUS_DOWN));
                 }
-                logHandler.postDelayed(this, 500);
+                logHandler.postDelayed(this, 2000);
             }
         };
         logHandler.post(logRunnable);

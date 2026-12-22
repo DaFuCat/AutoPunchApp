@@ -2,6 +2,7 @@ package com.puch.autopunchapp.feature.checkin.service;
 
 import com.puch.autopunchapp.core.config.AppConfig;
 import com.puch.autopunchapp.core.network.ApiClient;
+import com.puch.autopunchapp.feature.checkin.config.CheckinConfig;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
 
@@ -76,7 +77,7 @@ public class DeviceBindService {
      * @return 服务器保存的设备ID，未找到返回 null
      */
     private String queryDeviceInfo(String employeeId, String authorization) throws Exception {
-        String url = AppConfig.DEVICE_BIND_GET_URL + employeeId;
+        String url = CheckinConfig.DEVICE_BIND_GET_URL + employeeId;
         Request request = new Request.Builder()
                 .url(url)
                 .header("Authorization", authorization)
@@ -142,7 +143,7 @@ public class DeviceBindService {
                 jsonBody, MediaType.parse("application/json;charset=utf-8"));
 
         Request request = new Request.Builder()
-                .url(AppConfig.DEVICE_BIND_POST_URL)
+                .url(CheckinConfig.DEVICE_BIND_POST_URL)
                 .header("Authorization", authorization)
                 .header("Content-Type", "application/json;charset=utf-8")
                 .header("User-Agent", AppConfig.USER_AGENT)
@@ -159,7 +160,7 @@ public class DeviceBindService {
                 RequestBody retryBody = RequestBody.create(
                         jsonBody, MediaType.parse("application/json;charset=utf-8"));
                 Request retryRequest = new Request.Builder()
-                        .url(AppConfig.DEVICE_BIND_POST_URL)
+                        .url(CheckinConfig.DEVICE_BIND_POST_URL)
                         .header("Authorization", authorization)
                         .header("Content-Type", "application/json;charset=utf-8")
                         .header("User-Agent", AppConfig.USER_AGENT)

@@ -52,11 +52,16 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        android.util.Log.d(TAG, "onCreate start");
         setContentView(R.layout.activity_main);
+        android.util.Log.d(TAG, "setContentView done");
 
         initFragments();
+        android.util.Log.d(TAG, "initFragments done, activeFragment=" + (activeFragment != null ? activeFragment.getClass().getSimpleName() : "null"));
         initBottomNavigation();
+        android.util.Log.d(TAG, "initBottomNavigation done");
         checkForUpdate();
+        android.util.Log.d(TAG, "onCreate end");
     }
 
     @Override
@@ -67,16 +72,20 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void initFragments() {
+        android.util.Log.d(TAG, "initFragments start, features count=" + FeatureRegistry.getFeatures().size());
         settingsFragment = new SettingsFragment();
         androidx.fragment.app.FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
         transaction.add(R.id.fragment_container, settingsFragment).hide(settingsFragment);
+        android.util.Log.d(TAG, "SettingsFragment added");
 
         for (AutoFeature feature : FeatureRegistry.getFeatures()) {
+            android.util.Log.d(TAG, "feature=" + feature.getFeatureId() + ", enabled=" + feature.isEnabled(this));
             if (feature.isEnabled(this)) {
                 Fragment fragment = feature.createFragment();
                 featureFragments.put(feature.getFeatureId(), fragment);
                 activeFeatures.put(feature.getFeatureId(), feature);
                 transaction.add(R.id.fragment_container, fragment).hide(fragment);
+                android.util.Log.d(TAG, "fragment added for " + feature.getFeatureId());
             }
         }
 
@@ -84,12 +93,15 @@ public class MainActivity extends AppCompatActivity {
             String firstId = featureFragments.keySet().iterator().next();
             transaction.show(featureFragments.get(firstId));
             activeFragment = featureFragments.get(firstId);
+            android.util.Log.d(TAG, "showing first feature fragment=" + firstId);
         } else {
             transaction.show(settingsFragment);
             activeFragment = settingsFragment;
+            android.util.Log.d(TAG, "showing SettingsFragment (no features enabled)");
         }
 
         transaction.commitAllowingStateLoss();
+        android.util.Log.d(TAG, "initFragments commit done");
     }
 
     private void initBottomNavigation() {

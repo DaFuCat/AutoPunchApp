@@ -6,7 +6,6 @@ import com.puch.autopunchapp.feature.checkin.service.DeviceBindService;
 import com.puch.autopunchapp.feature.checkin.service.KeepAliveService;
 import com.puch.autopunchapp.feature.checkin.service.RecordService;
 import com.puch.autopunchapp.feature.checkin.model.CheckInRecord;
-import com.puch.autopunchapp.core.config.AppConfig;
 import com.puch.autopunchapp.core.network.ApiClient;
 import com.puch.autopunchapp.core.util.AppSettings;
 

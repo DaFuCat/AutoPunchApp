@@ -2,6 +2,7 @@ package com.puch.autopunchapp.feature.checkin.service;
 
 import com.puch.autopunchapp.core.config.AppConfig;
 import com.puch.autopunchapp.core.network.ApiClient;
+import com.puch.autopunchapp.feature.checkin.config.CheckinConfig;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
 import com.puch.autopunchapp.feature.checkin.model.CheckInAddress;
@@ -55,7 +56,7 @@ public class CheckInService {
             deviceBindService.ensureDeviceBound();
         }
 
-        while (attempt < AppConfig.CHECKIN_MAX_RETRIES) {
+        while (attempt < CheckinConfig.MAX_RETRIES) {
             attempt++;
             if (authorization.isEmpty()) {
                 AppLogger.log("Authorization 为空，跳过" + label + "打卡");
@@ -97,10 +98,10 @@ public class CheckInService {
                 }
             }
 
-            if (attempt < AppConfig.CHECKIN_MAX_RETRIES) {
+            if (attempt < CheckinConfig.MAX_RETRIES) {
                 AppLogger.log(label + "打卡将在 3 秒后重试...");
                 try {
-                    Thread.sleep(AppConfig.CHECKIN_RETRY_DELAY_MS);
+                    Thread.sleep(CheckinConfig.RETRY_DELAY_MS);
                 } catch (InterruptedException ie) {
                     Thread.currentThread().interrupt();
                     return false;
@@ -199,9 +200,20 @@ public class CheckInService {
             baseLat = selected.latitude;
             addr = selected.address;
         } else {
-            baseLng = AppConfig.CHECKIN_BASE_LNG;
-            baseLat = AppConfig.CHECKIN_BASE_LAT;
-            addr = AppConfig.CHECKIN_ADDRESS;
+            String configuredLng = settings.getCheckinBaseLng();
+            String configuredLat = settings.getCheckinBaseLat();
+            String configuredAddr = settings.getCheckinAddress();
+            try {
+                baseLng = !configuredLng.isEmpty() ? Double.parseDouble(configuredLng) : CheckinConfig.BASE_LNG;
+            } catch (NumberFormatException e) {
+                baseLng = CheckinConfig.BASE_LNG;
+            }
+            try {
+                baseLat = !configuredLat.isEmpty() ? Double.parseDouble(configuredLat) : CheckinConfig.BASE_LAT;
+            } catch (NumberFormatException e) {
+                baseLat = CheckinConfig.BASE_LAT;
+            }
+            addr = !configuredAddr.isEmpty() ? configuredAddr : CheckinConfig.ADDRESS;
         }
 
         double angle = random.nextDouble() * 2 * Math.PI;
@@ -212,7 +224,7 @@ public class CheckInService {
         double lat = baseLat + latOffset;
         return String.format(java.util.Locale.US,
                 "%s?lng=%.15f&lat=%.15f&addr=%s&deviceId=%s",
-                AppConfig.CHECKIN_ENDPOINT, lng, lat, addr, settings.getDeviceId());
+                CheckinConfig.ENDPOINT, lng, lat, addr, settings.getDeviceId());
     }
 
     private boolean isWeekend() {

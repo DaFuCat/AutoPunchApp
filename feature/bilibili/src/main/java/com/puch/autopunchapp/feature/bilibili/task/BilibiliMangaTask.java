@@ -4,6 +4,7 @@ import com.puch.autopunchapp.core.base.AutoTask;
 import com.puch.autopunchapp.core.base.TaskResult;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.feature.bilibili.api.BilibiliApiClient;
+import com.puch.autopunchapp.feature.bilibili.config.BilibiliConstants;
 
 /**
  * B站漫画任务
@@ -22,7 +23,7 @@ public class BilibiliMangaTask extends AutoTask<Boolean> {
     @Override
     protected boolean prepare() {
         if (cookie == null || cookie.isEmpty()) {
-            AppLogger.log("B站漫画任务: Cookie未配置");
+            AppLogger.log("B站漫画任务: " + BilibiliConstants.LOG_COOKIE_MISSING);
             return false;
         }
         return true;
@@ -31,7 +32,7 @@ public class BilibiliMangaTask extends AutoTask<Boolean> {
     @Override
     protected TaskResult<Boolean> doExecute() {
         try {
-            AppLogger.log("========== B站漫画任务 ==========");
+            AppLogger.log(BilibiliConstants.LOG_SEPARATOR_MANGA);
 
             boolean signOk = apiClient.mangaSign(cookie);
             if (signOk) {
@@ -54,6 +55,6 @@ public class BilibiliMangaTask extends AutoTask<Boolean> {
 
     @Override
     protected String getTaskName() {
-        return "B站漫画签到";
+        return BilibiliConstants.TASK_NAME_MANGA;
     }
 }

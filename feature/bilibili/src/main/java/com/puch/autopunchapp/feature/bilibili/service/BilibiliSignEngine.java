@@ -2,6 +2,7 @@ package com.puch.autopunchapp.feature.bilibili.service;
 
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
+import com.puch.autopunchapp.feature.bilibili.config.BilibiliConstants;
 import com.puch.autopunchapp.feature.bilibili.model.TaskRecord;
 import com.puch.autopunchapp.feature.bilibili.task.BilibiliDailyTask;
 import com.puch.autopunchapp.feature.bilibili.task.BilibiliLiveTask;
@@ -35,20 +36,20 @@ public class BilibiliSignEngine {
     public List<TaskRecord> executeAll() {
         List<TaskRecord> records = new ArrayList<>();
 
-        AppLogger.log("================ B站助手开始执行 ================");
+        AppLogger.log(BilibiliConstants.LOG_SEPARATOR_START);
 
         // 1. 每日经验任务（登录+观看+分享+投币）
         if (settings == null || settings.isEnableBilibiliDailyTask()) {
             try {
                 BilibiliDailyTask dailyTask = new BilibiliDailyTask(cookie);
                 dailyTask.execute();
-                records.add(new TaskRecord("每日经验", dailyTask.getResult() != null && dailyTask.getResult().isSuccess(), "完成"));
+                records.add(new TaskRecord(BilibiliConstants.TASK_NAME_DAILY, dailyTask.getResult() != null && dailyTask.getResult().isSuccess(), "完成"));
             } catch (Exception e) {
                 AppLogger.log("每日经验任务执行异常: " + e.getMessage());
-                records.add(new TaskRecord("每日经验", false, "异常: " + e.getMessage()));
+                records.add(new TaskRecord(BilibiliConstants.TASK_NAME_DAILY, false, "异常: " + e.getMessage()));
             }
         } else {
-            AppLogger.log("每日经验任务: 已跳过（未启用）");
+            AppLogger.log("每日经验任务: " + BilibiliConstants.LOG_SKIPPED_DISABLED);
         }
 
         // 2. 直播任务（签到+银瓜子兑硬币）
@@ -56,13 +57,13 @@ public class BilibiliSignEngine {
             try {
                 BilibiliLiveTask liveTask = new BilibiliLiveTask(cookie);
                 liveTask.execute();
-                records.add(new TaskRecord("直播签到", liveTask.getResult() != null && liveTask.getResult().isSuccess(), "完成"));
+                records.add(new TaskRecord(BilibiliConstants.TASK_NAME_LIVE, liveTask.getResult() != null && liveTask.getResult().isSuccess(), "完成"));
             } catch (Exception e) {
                 AppLogger.log("直播任务执行异常: " + e.getMessage());
-                records.add(new TaskRecord("直播签到", false, "异常: " + e.getMessage()));
+                records.add(new TaskRecord(BilibiliConstants.TASK_NAME_LIVE, false, "异常: " + e.getMessage()));
             }
         } else {
-            AppLogger.log("直播任务: 已跳过（未启用）");
+            AppLogger.log("直播任务: " + BilibiliConstants.LOG_SKIPPED_DISABLED);
         }
 
         // 3. 漫画签到
@@ -70,13 +71,13 @@ public class BilibiliSignEngine {
             try {
                 BilibiliMangaTask mangaTask = new BilibiliMangaTask(cookie);
                 mangaTask.execute();
-                records.add(new TaskRecord("漫画签到", mangaTask.getResult() != null && mangaTask.getResult().isSuccess(), "完成"));
+                records.add(new TaskRecord(BilibiliConstants.TASK_NAME_MANGA, mangaTask.getResult() != null && mangaTask.getResult().isSuccess(), "完成"));
             } catch (Exception e) {
                 AppLogger.log("漫画任务执行异常: " + e.getMessage());
-                records.add(new TaskRecord("漫画签到", false, "异常: " + e.getMessage()));
+                records.add(new TaskRecord(BilibiliConstants.TASK_NAME_MANGA, false, "异常: " + e.getMessage()));
             }
         } else {
-            AppLogger.log("漫画任务: 已跳过（未启用）");
+            AppLogger.log("漫画任务: " + BilibiliConstants.LOG_SKIPPED_DISABLED);
         }
 
         // 4. 大会员权益
@@ -84,13 +85,13 @@ public class BilibiliSignEngine {
             try {
                 BilibiliVipTask vipTask = new BilibiliVipTask(cookie, chargeUpId, enableCharge, autoRun);
                 vipTask.execute();
-                records.add(new TaskRecord("大会员权益", vipTask.getResult() != null && vipTask.getResult().isSuccess(), "完成"));
+                records.add(new TaskRecord(BilibiliConstants.TASK_NAME_VIP, vipTask.getResult() != null && vipTask.getResult().isSuccess(), "完成"));
             } catch (Exception e) {
                 AppLogger.log("大会员任务执行异常: " + e.getMessage());
-                records.add(new TaskRecord("大会员权益", false, "异常: " + e.getMessage()));
+                records.add(new TaskRecord(BilibiliConstants.TASK_NAME_VIP, false, "异常: " + e.getMessage()));
             }
         } else {
-            AppLogger.log("大会员任务: 已跳过（未启用）");
+            AppLogger.log("大会员任务: " + BilibiliConstants.LOG_SKIPPED_DISABLED);
         }
 
         // 5. 大会员大积分
@@ -98,16 +99,16 @@ public class BilibiliSignEngine {
             try {
                 BilibiliVipBigPointTask bigPointTask = new BilibiliVipBigPointTask(cookie);
                 bigPointTask.execute();
-                records.add(new TaskRecord("大会员大积分", bigPointTask.getResult() != null && bigPointTask.getResult().isSuccess(), "完成"));
+                records.add(new TaskRecord(BilibiliConstants.TASK_NAME_BIG_POINT, bigPointTask.getResult() != null && bigPointTask.getResult().isSuccess(), "完成"));
             } catch (Exception e) {
                 AppLogger.log("大会员大积分任务执行异常: " + e.getMessage());
-                records.add(new TaskRecord("大会员大积分", false, "异常: " + e.getMessage()));
+                records.add(new TaskRecord(BilibiliConstants.TASK_NAME_BIG_POINT, false, "异常: " + e.getMessage()));
             }
         } else {
-            AppLogger.log("大会员大积分任务: 已跳过（未启用）");
+            AppLogger.log("大会员大积分任务: " + BilibiliConstants.LOG_SKIPPED_DISABLED);
         }
 
-        AppLogger.log("================ B站助手执行结束 ================");
+        AppLogger.log(BilibiliConstants.LOG_SEPARATOR_END);
         return records;
     }
 }

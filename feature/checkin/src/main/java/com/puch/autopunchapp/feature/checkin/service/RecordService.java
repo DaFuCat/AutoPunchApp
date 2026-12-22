@@ -2,6 +2,7 @@ package com.puch.autopunchapp.feature.checkin.service;
 
 import com.puch.autopunchapp.core.config.AppConfig;
 import com.puch.autopunchapp.core.network.ApiClient;
+import com.puch.autopunchapp.feature.checkin.config.CheckinConfig;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
 import com.puch.autopunchapp.feature.checkin.util.VpnHelper;
@@ -176,7 +177,7 @@ public class RecordService {
 
     private JSONArray fetchRecordsRaw() throws Exception {
         Request request = new Request.Builder()
-                .url(AppConfig.CHECKIN_RECORDS_URL)
+                .url(CheckinConfig.RECORDS_URL)
                 .header("Authorization", settings.getAuthorization())
                 .header("User-Agent", AppConfig.USER_AGENT)
                 .get()
@@ -198,7 +199,7 @@ public class RecordService {
             if (authService.performLogin()) {
                 AppLogger.log("自动登录成功，重新查询打卡记录");
                 Request retryRequest = new Request.Builder()
-                        .url(AppConfig.CHECKIN_RECORDS_URL)
+                        .url(CheckinConfig.RECORDS_URL)
                         .header("Authorization", settings.getAuthorization())
                         .header("User-Agent", AppConfig.USER_AGENT)
                         .get()

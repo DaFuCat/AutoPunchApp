@@ -2,6 +2,7 @@ package com.puch.autopunchapp.feature.checkin.service;
 
 import com.puch.autopunchapp.core.config.AppConfig;
 import com.puch.autopunchapp.core.network.ApiClient;
+import com.puch.autopunchapp.feature.checkin.config.CheckinConfig;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
 import com.puch.autopunchapp.feature.checkin.util.CaptchaOcr;
@@ -44,11 +45,11 @@ public class AuthService {
         }
 
         AppLogger.log("尝试自动登录...");
-        for (int attempt = 1; attempt <= AppConfig.LOGIN_MAX_CAPTCHA_RETRIES; attempt++) {
+        for (int attempt = 1; attempt <= CheckinConfig.MAX_CAPTCHA_RETRIES; attempt++) {
             try {
-                AppLogger.log("正在获取验证码... (尝试 " + attempt + "/" + AppConfig.LOGIN_MAX_CAPTCHA_RETRIES + ")");
+                AppLogger.log("正在获取验证码... (尝试 " + attempt + "/" + CheckinConfig.MAX_CAPTCHA_RETRIES + ")");
                 Request captchaRequest = new Request.Builder()
-                        .url(AppConfig.LOGIN_CAPTCHA_URL)
+                        .url(CheckinConfig.LOGIN_CAPTCHA_URL)
                         .header("User-Agent", AppConfig.USER_AGENT)
                         .get()
                         .build();
@@ -84,7 +85,7 @@ public class AuthService {
                 RequestBody requestBody = RequestBody.create(
                         jsonBody, MediaType.parse("application/json;charset=utf-8"));
                 Request loginRequest = new Request.Builder()
-                        .url(AppConfig.LOGIN_URL)
+                        .url(CheckinConfig.LOGIN_URL)
                         .header("Content-Type", "application/json;charset=utf-8")
                         .header("User-Agent", AppConfig.USER_AGENT)
                         .post(requestBody)
@@ -101,9 +102,9 @@ public class AuthService {
                     String msg = ApiClient.extractJsonField(responseBody, "msg");
                     AppLogger.log("登录失败: " + (msg != null ? msg : "未知错误"));
                     if (msg != null && (msg.contains("验证码") || msg.contains("captcha") || msg.contains("code"))) {
-                        if (attempt < AppConfig.LOGIN_MAX_CAPTCHA_RETRIES) {
+                        if (attempt < CheckinConfig.MAX_CAPTCHA_RETRIES) {
                             AppLogger.log("2 秒后重新获取验证码...");
-                            Thread.sleep(AppConfig.LOGIN_CAPTCHA_RETRY_DELAY_MS);
+                            Thread.sleep(CheckinConfig.CAPTCHA_RETRY_DELAY_MS);
                             continue;
                         }
                     }
@@ -111,10 +112,10 @@ public class AuthService {
                 }
             } catch (Exception e) {
                 AppLogger.log("自动登录异常: " + e.getMessage());
-                if (attempt < AppConfig.LOGIN_MAX_CAPTCHA_RETRIES) {
+                if (attempt < CheckinConfig.MAX_CAPTCHA_RETRIES) {
                     try {
                         AppLogger.log("2 秒后重新获取验证码...");
-                        Thread.sleep(AppConfig.LOGIN_CAPTCHA_RETRY_DELAY_MS);
+                        Thread.sleep(CheckinConfig.CAPTCHA_RETRY_DELAY_MS);
                     } catch (InterruptedException ie) {
                         Thread.currentThread().interrupt();
                         return false;
@@ -131,7 +132,7 @@ public class AuthService {
      */
     private void fetchAndSaveUserId() {
         try {
-            String userInfoUrl = AppConfig.USER_INFO_URL;
+            String userInfoUrl = CheckinConfig.USER_INFO_URL;
             Request request = new Request.Builder()
                     .url(userInfoUrl)
                     .header("Authorization", settings.getAuthorization())

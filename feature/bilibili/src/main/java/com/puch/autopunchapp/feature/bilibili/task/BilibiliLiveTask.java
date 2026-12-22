@@ -4,6 +4,7 @@ import com.puch.autopunchapp.core.base.AutoTask;
 import com.puch.autopunchapp.core.base.TaskResult;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.feature.bilibili.api.BilibiliApiClient;
+import com.puch.autopunchapp.feature.bilibili.config.BilibiliConstants;
 
 /**
  * B站直播任务
@@ -22,7 +23,7 @@ public class BilibiliLiveTask extends AutoTask<Boolean> {
     @Override
     protected boolean prepare() {
         if (cookie == null || cookie.isEmpty()) {
-            AppLogger.log("B站直播任务: Cookie未配置");
+            AppLogger.log("B站直播任务: " + BilibiliConstants.LOG_COOKIE_MISSING);
             return false;
         }
         return true;
@@ -31,7 +32,7 @@ public class BilibiliLiveTask extends AutoTask<Boolean> {
     @Override
     protected TaskResult<Boolean> doExecute() {
         try {
-            AppLogger.log("========== B站直播任务 ==========");
+            AppLogger.log(BilibiliConstants.LOG_SEPARATOR_LIVE);
 
             // 1. 直播签到
             boolean signOk = apiClient.liveSign(cookie);
@@ -46,7 +47,7 @@ public class BilibiliLiveTask extends AutoTask<Boolean> {
             AppLogger.log("直播钱包: 银瓜子=" + wallet.silver + ", 硬币=" + wallet.coin
                     + ", 今日剩余兑换次数=" + wallet.silver2coinLeft);
 
-            if (wallet.silver2coinLeft > 0 && wallet.silver >= 700) {
+            if (wallet.silver2coinLeft > 0 && wallet.silver >= BilibiliConstants.LIVE_SILVER2COIN_THRESHOLD) {
                 boolean exchangeOk = apiClient.silver2coin(cookie);
                 if (exchangeOk) {
                     AppLogger.log("银瓜子兑换: 成功兑换1枚硬币");
@@ -54,7 +55,7 @@ public class BilibiliLiveTask extends AutoTask<Boolean> {
                     AppLogger.log("银瓜子兑换: 失败");
                 }
             } else {
-                AppLogger.log("银瓜子兑换: 不满足条件（需银瓜子>=700且今日有剩余次数）");
+                AppLogger.log("银瓜子兑换: 不满足条件（需银瓜子>=" + BilibiliConstants.LIVE_SILVER2COIN_THRESHOLD + "且今日有剩余次数）");
             }
 
             return TaskResult.success("B站直播任务完成", true);
@@ -71,6 +72,6 @@ public class BilibiliLiveTask extends AutoTask<Boolean> {
 
     @Override
     protected String getTaskName() {
-        return "B站直播任务";
+        return BilibiliConstants.TASK_NAME_LIVE;
     }
 }

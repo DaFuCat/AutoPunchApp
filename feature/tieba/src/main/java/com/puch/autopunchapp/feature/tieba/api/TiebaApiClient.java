@@ -1,6 +1,7 @@
 package com.puch.autopunchapp.feature.tieba.api;
 
 import com.puch.autopunchapp.core.config.AppConfig;
+import com.puch.autopunchapp.feature.tieba.config.TiebaConfig;
 import com.puch.autopunchapp.feature.tieba.model.TiebaLike;
 import com.puch.autopunchapp.feature.tieba.model.TiebaSignResult;
 import com.puch.autopunchapp.feature.tieba.model.TiebaTbs;
@@ -31,19 +32,19 @@ public class TiebaApiClient {
 
     public List<TiebaLike> fetchLikes(String cookie, String portrait, int pageNum, int pageSize) throws Exception {
         String bodyStr = TiebaRequestBuilder.buildLikeParams(portrait, String.valueOf(pageNum), String.valueOf(pageSize));
-        String responseStr = post(AppConfig.TIEBA_LIKE_URL, cookie, bodyStr);
+        String responseStr = post(TiebaConfig.LIKE_URL, cookie, bodyStr);
         return parseLikeResponse(responseStr);
     }
 
     public TiebaTbs fetchTbs(String cookie) throws Exception {
         String bodyStr = TiebaRequestBuilder.buildTbsParams();
-        String responseStr = post(AppConfig.TIEBA_TBS_URL, cookie, bodyStr);
+        String responseStr = post(TiebaConfig.TBS_URL, cookie, bodyStr);
         return parseTbsResponse(responseStr);
     }
 
     public TiebaSignResult signForum(String cookie, String fid, String kw, String tbs) throws Exception {
         String bodyStr = TiebaRequestBuilder.buildSignParams(fid, kw, tbs);
-        String responseStr = post(AppConfig.TIEBA_SIGN_URL, cookie, bodyStr);
+        String responseStr = post(TiebaConfig.SIGN_URL, cookie, bodyStr);
         return parseSignResponse(responseStr);
     }
 

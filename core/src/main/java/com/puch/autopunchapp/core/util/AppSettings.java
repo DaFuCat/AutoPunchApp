@@ -20,6 +20,9 @@ public class AppSettings {
     private static final String KEY_DEVICE_ID = "device_id";
     private static final String KEY_USER_ID = "user_id";
     private static final String KEY_SELECTED_ADDRESS_ID = "selected_address_id";
+    private static final String KEY_CHECKIN_BASE_LNG = "checkin_base_lng";
+    private static final String KEY_CHECKIN_BASE_LAT = "checkin_base_lat";
+    private static final String KEY_CHECKIN_ADDRESS = "checkin_address";
     private static final String KEY_ENABLE_SERVICE = "enable_service";
     private static final String KEY_ENABLE_TIEBA_SERVICE = "enable_tieba_service";
     private static final String KEY_ENABLE_CHECK_IN_MODULE = "enable_check_in_module";
@@ -139,8 +142,7 @@ public class AppSettings {
     }
 
     public String getDeviceId() {
-        String deviceId = prefs.getString(KEY_DEVICE_ID, "");
-        return deviceId.isEmpty() ? com.puch.autopunchapp.core.config.AppConfig.CHECKIN_DEVICE_ID : deviceId;
+        return prefs.getString(KEY_DEVICE_ID, "");
     }
 
     public void setDeviceId(String deviceId) {
@@ -161,6 +163,30 @@ public class AppSettings {
 
     public void setSelectedAddressId(String id) {
         prefs.edit().putString(KEY_SELECTED_ADDRESS_ID, id).apply();
+    }
+
+    public String getCheckinBaseLng() {
+        return prefs.getString(KEY_CHECKIN_BASE_LNG, "");
+    }
+
+    public void setCheckinBaseLng(String lng) {
+        prefs.edit().putString(KEY_CHECKIN_BASE_LNG, lng).apply();
+    }
+
+    public String getCheckinBaseLat() {
+        return prefs.getString(KEY_CHECKIN_BASE_LAT, "");
+    }
+
+    public void setCheckinBaseLat(String lat) {
+        prefs.edit().putString(KEY_CHECKIN_BASE_LAT, lat).apply();
+    }
+
+    public String getCheckinAddress() {
+        return prefs.getString(KEY_CHECKIN_ADDRESS, "");
+    }
+
+    public void setCheckinAddress(String address) {
+        prefs.edit().putString(KEY_CHECKIN_ADDRESS, address).apply();
     }
 
     public boolean isEnableService() {

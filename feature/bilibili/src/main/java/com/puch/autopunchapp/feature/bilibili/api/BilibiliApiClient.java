@@ -2,6 +2,7 @@ package com.puch.autopunchapp.feature.bilibili.api;
 
 import com.puch.autopunchapp.core.config.AppConfig;
 import com.puch.autopunchapp.core.util.AppLogger;
+import com.puch.autopunchapp.feature.bilibili.config.BilibiliConstants;
 import com.puch.autopunchapp.feature.bilibili.model.DailyRewardInfo;
 import com.puch.autopunchapp.feature.bilibili.model.VideoInfo;
 
@@ -122,7 +123,7 @@ public class BilibiliApiClient {
     private int parseCode(String response) {
         try {
             JSONObject json = new JSONObject(response);
-            return json.optInt("code", -1);
+            return json.optInt(BilibiliConstants.JSON_CODE, -1);
         } catch (JSONException e) {
             return -1;
         }
@@ -131,7 +132,7 @@ public class BilibiliApiClient {
     private String parseMessage(String response) {
         try {
             JSONObject json = new JSONObject(response);
-            return json.optString("message", json.optString("msg", "未知错误"));
+            return json.optString(BilibiliConstants.JSON_MESSAGE, json.optString(BilibiliConstants.JSON_MSG, "未知错误"));
         } catch (JSONException e) {
             return "解析失败";
         }
@@ -140,22 +141,14 @@ public class BilibiliApiClient {
     private JSONObject parseData(String response) {
         try {
             JSONObject json = new JSONObject(response);
-            return json.optJSONObject("data");
+            return json.optJSONObject(BilibiliConstants.JSON_DATA);
         } catch (JSONException e) {
             return null;
         }
     }
 
     private String extractCsrf(String cookie) {
-        if (cookie == null || cookie.isEmpty()) return "";
-        String[] parts = cookie.split(";");
-        for (String part : parts) {
-            String trimmed = part.trim();
-            if (trimmed.startsWith("bili_jct=")) {
-                return trimmed.substring("bili_jct=".length());
-            }
-        }
-        return "";
+        return BilibiliConstants.extractCookieValue(cookie, BilibiliConstants.COOKIE_KEY_CSRF);
     }
 
     // ==================== 每日任务接口 ====================
@@ -164,16 +157,16 @@ public class BilibiliApiClient {
      * 获取每日任务经验奖励信息
      */
     public DailyRewardInfo getDailyRewardInfo(String cookie) throws IOException {
-        String response = get(AppConfig.BILIBILI_DAILY_REWARD_URL, cookie);
+        String response = get(BilibiliConstants.BILIBILI_DAILY_REWARD_URL, cookie);
         DailyRewardInfo info = new DailyRewardInfo();
         try {
             JSONObject data = parseData(response);
             if (data != null) {
-                info.login = data.optBoolean("login", false);
-                info.watch = data.optBoolean("watch", false);
-                info.coins = data.optInt("coins", 0) >= 50;
-                info.share = data.optBoolean("share", false);
-                info.coinsCount = data.optInt("coins", 0);
+                info.login = data.optBoolean(BilibiliConstants.JSON_LOGIN, false);
+                info.watch = data.optBoolean(BilibiliConstants.JSON_WATCH, false);
+                info.coins = data.optInt(BilibiliConstants.JSON_COINS, 0) >= BilibiliConstants.DAILY_MAX_COIN_EXP;
+                info.share = data.optBoolean(BilibiliConstants.JSON_SHARE, false);
+                info.coinsCount = data.optInt(BilibiliConstants.JSON_COINS, 0);
             }
         } catch (Exception e) {
             AppLogger.log("解析每日任务信息失败: " + e.getMessage());
@@ -185,11 +178,11 @@ public class BilibiliApiClient {
      * 获取今日通过投币已获得的经验值
      */
     public int getTodayCoinExp(String cookie) throws IOException {
-        String response = get(AppConfig.BILIBILI_API_BASE + "/x/web-interface/coin/today/exp", cookie);
+        String response = get(BilibiliConstants.BILIBILI_COIN_TODAY_EXP_URL, cookie);
         try {
             JSONObject json = new JSONObject(response);
-            if (json.optInt("code", -1) == 0) {
-                return json.optInt("data", 0);
+            if (json.optInt(BilibiliConstants.JSON_CODE, -1) == 0) {
+                return json.optInt(BilibiliConstants.JSON_DATA, 0);
             }
         } catch (JSONException e) {
             AppLogger.log("解析投币经验失败: " + e.getMessage());
@@ -202,23 +195,23 @@ public class BilibiliApiClient {
      */
     public List<VideoInfo> getRankingVideos(String cookie) throws IOException {
         List<VideoInfo> videos = new ArrayList<>();
-        String response = get(AppConfig.BILIBILI_RANKING_URL, cookie);
+        String response = get(BilibiliConstants.BILIBILI_RANKING_URL, cookie);
         try {
             JSONObject json = new JSONObject(response);
-            if (json.optInt("code", -1) != 0) return videos;
-            JSONObject data = json.optJSONObject("data");
+            if (json.optInt(BilibiliConstants.JSON_CODE, -1) != 0) return videos;
+            JSONObject data = json.optJSONObject(BilibiliConstants.JSON_DATA);
             if (data == null) return videos;
-            JSONArray list = data.optJSONArray("list");
+            JSONArray list = data.optJSONArray(BilibiliConstants.JSON_LIST);
             if (list == null) return videos;
             for (int i = 0; i < list.length(); i++) {
                 JSONObject item = list.optJSONObject(i);
                 if (item == null) continue;
-                long aid = item.optLong("aid", 0);
-                String bvid = item.optString("bvid", "");
-                String title = item.optString("title", "");
-                JSONObject owner = item.optJSONObject("owner");
-                long ownerId = owner != null ? owner.optLong("mid", 0) : 0;
-                String ownerName = owner != null ? owner.optString("name", "") : "";
+                long aid = item.optLong(BilibiliConstants.JSON_AID, 0);
+                String bvid = item.optString(BilibiliConstants.JSON_BVID, "");
+                String title = item.optString(BilibiliConstants.JSON_TITLE, "");
+                JSONObject owner = item.optJSONObject(BilibiliConstants.JSON_OWNER);
+                long ownerId = owner != null ? owner.optLong(BilibiliConstants.JSON_MID, 0) : 0;
+                String ownerName = owner != null ? owner.optString(BilibiliConstants.JSON_NAME, "") : "";
                 if (aid > 0 && !bvid.isEmpty()) {
                     videos.add(new VideoInfo(aid, bvid, title, ownerId, ownerName));
                 }
@@ -233,14 +226,14 @@ public class BilibiliApiClient {
      * 查询当前用户对视频的投币状态
      */
     public boolean hasCoined(String cookie, long aid) throws IOException {
-        String url = AppConfig.BILIBILI_VIDEO_COINS_URL + "?aid=" + aid;
+        String url = BilibiliConstants.BILIBILI_VIDEO_COINS_URL + "?aid=" + aid;
         String response = get(url, cookie);
         try {
             JSONObject json = new JSONObject(response);
-            if (json.optInt("code", -1) == 0) {
-                JSONObject data = json.optJSONObject("data");
+            if (json.optInt(BilibiliConstants.JSON_CODE, -1) == 0) {
+                JSONObject data = json.optJSONObject(BilibiliConstants.JSON_DATA);
                 if (data != null) {
-                    return data.optInt("multiply", 0) > 0;
+                    return data.optInt(BilibiliConstants.JSON_MULTIPLY, 0) > 0;
                 }
             }
         } catch (JSONException e) {
@@ -263,7 +256,7 @@ public class BilibiliApiClient {
                 .build();
         // 投币接口需要视频页面的 Referer，否则容易被风控
         String videoReferer = "https://www.bilibili.com/video/" + bvid + "/";
-        String response = post(AppConfig.BILIBILI_COIN_ADD_URL, cookie, body, videoReferer);
+        String response = post(BilibiliConstants.BILIBILI_COIN_ADD_URL, cookie, body, videoReferer);
         int code = parseCode(response);
         if (code == 0) {
             return true;
@@ -282,14 +275,14 @@ public class BilibiliApiClient {
                 .add("csrf", csrf)
                 .build();
         // 分享接口不要加 Referer，BiliBiliToolPro 中只设置了 Origin
-        String response = post(AppConfig.BILIBILI_SHARE_ADD_URL, cookie, body, null);
+        String response = post(BilibiliConstants.BILIBILI_SHARE_ADD_URL, cookie, body, null);
         int code = parseCode(response);
         if (code == 0) {
             return true;
         }
         String msg = parseMessage(response);
         // 分享过了也认为是成功
-        if (msg.contains("已分享") || msg.contains("repeat")) {
+        if (BilibiliConstants.isAlreadySigned(msg)) {
             return true;
         }
         AppLogger.log("分享视频失败: " + msg);
@@ -302,7 +295,7 @@ public class BilibiliApiClient {
     public boolean uploadHeartbeat(String cookie, long aid, int playedTime) throws IOException {
         String csrf = extractCsrf(cookie);
         long nowSec = System.currentTimeMillis() / 1000;
-        String url = AppConfig.BILIBILI_HEARTBEAT_URL + "?aid=" + aid + "&played_time=" + playedTime;
+        String url = BilibiliConstants.BILIBILI_HEARTBEAT_URL + "?aid=" + aid + "&played_time=" + playedTime;
         FormBody body = new FormBody.Builder()
                 .add("csrf", csrf)
                 .add("start_ts", String.valueOf(nowSec))
@@ -322,7 +315,7 @@ public class BilibiliApiClient {
      * 访问导航接口，确认登录状态（触发每日登录奖励）
      */
     public boolean nav(String cookie) throws IOException {
-        String response = get(AppConfig.BILIBILI_NAV_URL, cookie);
+        String response = get(BilibiliConstants.BILIBILI_NAV_URL, cookie);
         int code = parseCode(response);
         return code == 0;
     }
@@ -332,13 +325,13 @@ public class BilibiliApiClient {
      * @return 0=非会员, 1=月度大会员, 2=年度大会员
      */
     public int getVipType(String cookie) throws IOException {
-        String response = get(AppConfig.BILIBILI_NAV_URL, cookie);
+        String response = get(BilibiliConstants.BILIBILI_NAV_URL, cookie);
         try {
             JSONObject json = new JSONObject(response);
-            if (json.optInt("code", -1) == 0) {
-                JSONObject data = json.optJSONObject("data");
+            if (json.optInt(BilibiliConstants.JSON_CODE, -1) == 0) {
+                JSONObject data = json.optJSONObject(BilibiliConstants.JSON_DATA);
                 if (data != null) {
-                    return data.optInt("vipType", 0);
+                    return data.optInt(BilibiliConstants.JSON_VIP_TYPE, 0);
                 }
             }
         } catch (JSONException e) {
@@ -353,13 +346,13 @@ public class BilibiliApiClient {
      * 直播签到
      */
     public boolean liveSign(String cookie) throws IOException {
-        String response = get(AppConfig.BILIBILI_LIVE_SIGN_URL, cookie, "https://link.bilibili.com");
+        String response = get(BilibiliConstants.BILIBILI_LIVE_SIGN_URL, cookie, "https://link.bilibili.com");
         int code = parseCode(response);
         if (code == 0) {
             return true;
         }
         String msg = parseMessage(response);
-        if (msg.contains("已签到") || msg.contains("重复")) {
+        if (BilibiliConstants.isAlreadySigned(msg)) {
             return true;
         }
         AppLogger.log("直播签到失败: " + msg);
@@ -370,16 +363,16 @@ public class BilibiliApiClient {
      * 获取直播钱包状态（银瓜子、硬币、今日兑换次数）
      */
     public LiveWalletStatus getLiveWalletStatus(String cookie) throws IOException {
-        String response = get(AppConfig.BILIBILI_LIVE_WALLET_URL, cookie, "https://link.bilibili.com");
+        String response = get(BilibiliConstants.BILIBILI_LIVE_WALLET_URL, cookie, "https://link.bilibili.com");
         LiveWalletStatus status = new LiveWalletStatus();
         try {
             JSONObject json = new JSONObject(response);
-            if (json.optInt("code", -1) == 0) {
-                JSONObject data = json.optJSONObject("data");
+            if (json.optInt(BilibiliConstants.JSON_CODE, -1) == 0) {
+                JSONObject data = json.optJSONObject(BilibiliConstants.JSON_DATA);
                 if (data != null) {
-                    status.silver = data.optInt("silver", 0);
-                    status.coin = data.optInt("coin", 0);
-                    status.silver2coinLeft = data.optInt("silver_2_coin_left", 0);
+                    status.silver = data.optInt(BilibiliConstants.JSON_SILVER, 0);
+                    status.coin = data.optInt(BilibiliConstants.JSON_COIN, 0);
+                    status.silver2coinLeft = data.optInt(BilibiliConstants.JSON_SILVER_2_COIN_LEFT, 0);
                 }
             }
         } catch (JSONException e) {
@@ -397,13 +390,13 @@ public class BilibiliApiClient {
                 .add("csrf", csrf)
                 .add("csrf_token", csrf)
                 .build();
-        String response = postLive(AppConfig.BILIBILI_LIVE_SILVER2COIN_URL, cookie, body);
+        String response = postLive(BilibiliConstants.BILIBILI_LIVE_SILVER2COIN_URL, cookie, body);
         int code = parseCode(response);
         if (code == 0) {
             return true;
         }
         String msg = parseMessage(response);
-        if (msg.contains("已兑换") || msg.contains("不足")) {
+        if (BilibiliConstants.isAlreadyCompleted(msg) || BilibiliConstants.isInsufficient(msg)) {
             AppLogger.log("银瓜子兑换: " + msg);
             return false;
         }
@@ -417,13 +410,13 @@ public class BilibiliApiClient {
      * 漫画签到
      */
     public boolean mangaSign(String cookie) throws IOException {
-        String response = postManga(AppConfig.BILIBILI_MANGA_SIGN_URL, cookie);
+        String response = postManga(BilibiliConstants.BILIBILI_MANGA_SIGN_URL, cookie);
         int code = parseCode(response);
         if (code == 0) {
             return true;
         }
         String msg = parseMessage(response);
-        if (msg.contains("已签到") || msg.contains("重复")) {
+        if (BilibiliConstants.isAlreadySigned(msg)) {
             return true;
         }
         AppLogger.log("漫画签到失败: " + msg);
@@ -438,7 +431,7 @@ public class BilibiliApiClient {
      */
     public boolean receiveVipPrivilege(String cookie, int type) throws IOException {
         String csrf = extractCsrf(cookie);
-        String url = AppConfig.BILIBILI_VIP_PRIVILEGE_URL + "?type=" + type + "&csrf=" + csrf;
+        String url = BilibiliConstants.BILIBILI_VIP_PRIVILEGE_URL + "?type=" + type + "&csrf=" + csrf;
         FormBody body = new FormBody.Builder()
                 .add("type", String.valueOf(type))
                 .add("csrf", csrf)
@@ -449,7 +442,7 @@ public class BilibiliApiClient {
             return true;
         }
         String msg = parseMessage(response);
-        if (msg.contains("已领取") || msg.contains("重复")) {
+        if (BilibiliConstants.isAlreadyReceived(msg)) {
             return true;
         }
         AppLogger.log("领取大会员权益失败: " + msg);
@@ -469,7 +462,7 @@ public class BilibiliApiClient {
                 .add("csrf", csrf)
                 .add("bp_num", String.valueOf(bpNum))
                 .build();
-        String response = post(AppConfig.BILIBILI_CHARGE_URL, cookie, body);
+        String response = post(BilibiliConstants.BILIBILI_CHARGE_URL, cookie, body);
         int code = parseCode(response);
         if (code == 0) {
             return true;
@@ -482,21 +475,21 @@ public class BilibiliApiClient {
      * 获取我的大会员权益信息（B币券状态）
      */
     public VipPrivilegeInfo getVipPrivilegeMy(String cookie) throws IOException {
-        String response = get(AppConfig.BILIBILI_VIP_PRIVILEGE_MY_URL, cookie);
+        String response = get(BilibiliConstants.BILIBILI_VIP_PRIVILEGE_MY_URL, cookie);
         VipPrivilegeInfo info = new VipPrivilegeInfo();
         try {
             JSONObject json = new JSONObject(response);
-            if (json.optInt("code", -1) == 0) {
-                JSONObject data = json.optJSONObject("data");
+            if (json.optInt(BilibiliConstants.JSON_CODE, -1) == 0) {
+                JSONObject data = json.optJSONObject(BilibiliConstants.JSON_DATA);
                 if (data != null) {
-                    JSONArray list = data.optJSONArray("list");
+                    JSONArray list = data.optJSONArray(BilibiliConstants.JSON_LIST);
                     if (list != null) {
                         for (int i = 0; i < list.length(); i++) {
                             JSONObject item = list.optJSONObject(i);
                             if (item == null) continue;
-                            int type = item.optInt("type", 0);
-                            int state = item.optInt("state", 0);
-                            if (type == 1) { // B币券
+                            int type = item.optInt(BilibiliConstants.JSON_TYPE, 0);
+                            int state = item.optInt(BilibiliConstants.JSON_STATE, 0);
+                            if (type == BilibiliConstants.VIP_PRIVILEGE_TYPE_B_COIN) {
                                 info.bCoinCouponState = state;
                             }
                         }
@@ -519,44 +512,44 @@ public class BilibiliApiClient {
      */
     public VipBigPointCombine getVipBigPointCombine(String cookie) throws IOException {
         String csrf = extractCsrf(cookie);
-        String url = AppConfig.BILIBILI_VIP_BIGPOINT_COMBINE_URL + "?csrf=" + csrf;
+        String url = BilibiliConstants.BILIBILI_VIP_BIGPOINT_COMBINE_URL + "?csrf=" + csrf;
         String response = get(url, cookie, BIGPOINT_REFERER_TASK);
         VipBigPointCombine combine = new VipBigPointCombine();
         try {
             JSONObject json = new JSONObject(response);
-            if (json.optInt("code", -1) == 0) {
-                JSONObject data = json.optJSONObject("data");
+            if (json.optInt(BilibiliConstants.JSON_CODE, -1) == 0) {
+                JSONObject data = json.optJSONObject(BilibiliConstants.JSON_DATA);
                 if (data != null) {
                     // 解析积分信息
-                    JSONObject pointInfo = data.optJSONObject("point_info");
+                    JSONObject pointInfo = data.optJSONObject(BilibiliConstants.JSON_POINT_INFO);
                     if (pointInfo != null) {
-                        combine.currentPoints = pointInfo.optInt("point", 0);
+                        combine.currentPoints = pointInfo.optInt(BilibiliConstants.JSON_POINT, 0);
                     }
                     // 解析任务列表（分模块结构）
-                    JSONObject taskInfo = data.optJSONObject("Task_info");
+                    JSONObject taskInfo = data.optJSONObject(BilibiliConstants.JSON_TASK_INFO_ALT);
                     if (taskInfo == null) {
-                        taskInfo = data.optJSONObject("task_info");
+                        taskInfo = data.optJSONObject(BilibiliConstants.JSON_TASK_INFO);
                     }
                     if (taskInfo != null) {
-                        JSONArray modules = taskInfo.optJSONArray("Modules");
+                        JSONArray modules = taskInfo.optJSONArray(BilibiliConstants.JSON_MODULES_ALT);
                         if (modules == null) {
-                            modules = taskInfo.optJSONArray("modules");
+                            modules = taskInfo.optJSONArray(BilibiliConstants.JSON_MODULES);
                         }
                         if (modules != null) {
                             for (int m = 0; m < modules.length(); m++) {
                                 JSONObject module = modules.optJSONObject(m);
                                 if (module == null) continue;
-                                JSONArray taskItems = module.optJSONArray("common_task_item");
+                                JSONArray taskItems = module.optJSONArray(BilibiliConstants.JSON_COMMON_TASK_ITEM);
                                 if (taskItems == null) continue;
                                 for (int i = 0; i < taskItems.length(); i++) {
                                     JSONObject item = taskItems.optJSONObject(i);
                                     if (item == null) continue;
                                     VipBigPointTask task = new VipBigPointTask();
-                                    task.taskCode = item.optString("task_code", "");
-                                    task.state = item.optInt("state", 0);
-                                    task.title = item.optString("title", "");
-                                    task.completeTimes = item.optInt("complete_times", 0);
-                                    task.maxTimes = item.optInt("max_times", 0);
+                                    task.taskCode = item.optString(BilibiliConstants.JSON_TASK_CODE, "");
+                                    task.state = item.optInt(BilibiliConstants.JSON_STATE, 0);
+                                    task.title = item.optString(BilibiliConstants.JSON_TITLE, "");
+                                    task.completeTimes = item.optInt(BilibiliConstants.JSON_COMPLETE_TIMES, 0);
+                                    task.maxTimes = item.optInt(BilibiliConstants.JSON_MAX_TIMES, 0);
                                     combine.tasks.add(task);
                                 }
                             }
@@ -575,16 +568,16 @@ public class BilibiliApiClient {
      */
     public boolean getVipBigPointThreeDaySign(String cookie) throws IOException {
         String csrf = extractCsrf(cookie);
-        String url = AppConfig.BILIBILI_VIP_BIGPOINT_THREE_DAY_SIGN_URL + "?csrf=" + csrf;
+        String url = BilibiliConstants.BILIBILI_VIP_BIGPOINT_THREE_DAY_SIGN_URL + "?csrf=" + csrf;
         String response = get(url, cookie, BIGPOINT_REFERER_TASK);
         try {
             JSONObject json = new JSONObject(response);
-            if (json.optInt("code", -1) == 0) {
-                JSONObject data = json.optJSONObject("data");
+            if (json.optInt(BilibiliConstants.JSON_CODE, -1) == 0) {
+                JSONObject data = json.optJSONObject(BilibiliConstants.JSON_DATA);
                 if (data != null) {
-                    JSONObject sign = data.optJSONObject("three_day_sign");
+                    JSONObject sign = data.optJSONObject(BilibiliConstants.JSON_THREE_DAY_SIGN);
                     if (sign != null) {
-                        return sign.optBoolean("signed", false);
+                        return sign.optBoolean(BilibiliConstants.JSON_SIGNED, false);
                     }
                 }
             }
@@ -599,14 +592,14 @@ public class BilibiliApiClient {
      */
     public boolean vipBigPointSign(String cookie) throws IOException {
         String csrf = extractCsrf(cookie);
-        String url = AppConfig.BILIBILI_VIP_BIGPOINT_SIGN2_URL + "?csrf=" + csrf;
+        String url = BilibiliConstants.BILIBILI_VIP_BIGPOINT_SIGN2_URL + "?csrf=" + csrf;
         String response = postJson(url, cookie, "{}", BIGPOINT_REFERER_INDEX);
         int code = parseCode(response);
         if (code == 0) {
             return true;
         }
         String msg = parseMessage(response);
-        if (msg.contains("已签到") || msg.contains("重复")) {
+        if (BilibiliConstants.isAlreadySigned(msg)) {
             return true;
         }
         AppLogger.log("大会员大积分签到失败: " + msg);
@@ -622,13 +615,13 @@ public class BilibiliApiClient {
                 .add("task_code", taskCode)
                 .add("csrf", csrf)
                 .build();
-        String response = post(AppConfig.BILIBILI_VIP_BIGPOINT_RECEIVE_V2_URL, cookie, body, BIGPOINT_REFERER_TASK);
+        String response = post(BilibiliConstants.BILIBILI_VIP_BIGPOINT_RECEIVE_V2_URL, cookie, body, BIGPOINT_REFERER_TASK);
         int code = parseCode(response);
         if (code == 0) {
             return true;
         }
         String msg = parseMessage(response);
-        if (msg.contains("已领取") || msg.contains("已存在")) {
+        if (BilibiliConstants.isAlreadyReceived(msg)) {
             return true;
         }
         AppLogger.log("领取大积分任务[" + taskCode + "]失败: " + msg);
@@ -640,7 +633,7 @@ public class BilibiliApiClient {
      */
     public boolean completeVipBigPointTask(String cookie, String taskCode) throws IOException {
         String response = postJson(
-                AppConfig.BILIBILI_VIP_BIGPOINT_COMPLETE_URL,
+                BilibiliConstants.BILIBILI_VIP_BIGPOINT_COMPLETE_URL,
                 cookie,
                 "{\"taskCode\":\"" + taskCode + "\"}",
                 BIGPOINT_REFERER_TASK);
@@ -649,7 +642,7 @@ public class BilibiliApiClient {
             return true;
         }
         String msg = parseMessage(response);
-        if (msg.contains("已完成") || msg.contains("已领取")) {
+        if (BilibiliConstants.isAlreadyCompleted(msg)) {
             return true;
         }
         AppLogger.log("完成大积分任务[" + taskCode + "]失败: " + msg);
@@ -663,13 +656,13 @@ public class BilibiliApiClient {
         FormBody body = new FormBody.Builder()
                 .add("TaskCode", taskCode)
                 .build();
-        String response = post(AppConfig.BILIBILI_VIP_BIGPOINT_COMPLETE_V2_URL, cookie, body, BIGPOINT_REFERER_TASK);
+        String response = post(BilibiliConstants.BILIBILI_VIP_BIGPOINT_COMPLETE_V2_URL, cookie, body, BIGPOINT_REFERER_TASK);
         int code = parseCode(response);
         if (code == 0) {
             return true;
         }
         String msg = parseMessage(response);
-        if (msg.contains("已完成") || msg.contains("已领取")) {
+        if (BilibiliConstants.isAlreadyCompleted(msg)) {
             return true;
         }
         AppLogger.log("完成大积分任务V2[" + taskCode + "]失败: " + msg);
@@ -685,13 +678,13 @@ public class BilibiliApiClient {
                 .add("channel", channel)
                 .add("csrf", csrf)
                 .build();
-        String response = post(AppConfig.BILIBILI_VIP_BIGPOINT_VIEW_COMPLETE_URL, cookie, body, BIGPOINT_REFERER_TASK);
+        String response = post(BilibiliConstants.BILIBILI_VIP_BIGPOINT_VIEW_COMPLETE_URL, cookie, body, BIGPOINT_REFERER_TASK);
         int code = parseCode(response);
         if (code == 0) {
             return true;
         }
         String msg = parseMessage(response);
-        if (msg.contains("已完成") || msg.contains("已领取")) {
+        if (BilibiliConstants.isAlreadyCompleted(msg)) {
             return true;
         }
         AppLogger.log("完成大积分浏览任务[" + channel + "]失败: " + msg);
@@ -702,21 +695,21 @@ public class BilibiliApiClient {
      * 获取大会员凭证信息（用于判断经验任务状态）
      */
     public VouchersInfo getVouchersInfo(String cookie) throws IOException {
-        String response = get(AppConfig.BILIBILI_VIP_PRIVILEGE_MY_URL, cookie, BIGPOINT_REFERER_TASK);
+        String response = get(BilibiliConstants.BILIBILI_VIP_PRIVILEGE_MY_URL, cookie, BIGPOINT_REFERER_TASK);
         VouchersInfo info = new VouchersInfo();
         try {
             JSONObject json = new JSONObject(response);
-            if (json.optInt("code", -1) == 0) {
-                JSONObject data = json.optJSONObject("data");
+            if (json.optInt(BilibiliConstants.JSON_CODE, -1) == 0) {
+                JSONObject data = json.optJSONObject(BilibiliConstants.JSON_DATA);
                 if (data != null) {
-                    JSONArray list = data.optJSONArray("list");
+                    JSONArray list = data.optJSONArray(BilibiliConstants.JSON_LIST);
                     if (list != null) {
                         for (int i = 0; i < list.length(); i++) {
                             JSONObject item = list.optJSONObject(i);
                             if (item == null) continue;
-                            int type = item.optInt("type", 0);
-                            if (type == 9) { // 大会员经验
-                                info.state = item.optInt("state", -1);
+                            int type = item.optInt(BilibiliConstants.JSON_TYPE, 0);
+                            if (type == BilibiliConstants.VIP_VOUCHER_TYPE_EXPERIENCE) { // 大会员经验
+                                info.state = item.optInt(BilibiliConstants.JSON_STATE, -1);
                                 break;
                             }
                         }
@@ -737,13 +730,13 @@ public class BilibiliApiClient {
         FormBody body = new FormBody.Builder()
                 .add("csrf", csrf)
                 .build();
-        String response = post(AppConfig.BILIBILI_VIP_EXPERIENCE_ADD_URL, cookie, body, BIGPOINT_REFERER_TASK);
+        String response = post(BilibiliConstants.BILIBILI_VIP_EXPERIENCE_ADD_URL, cookie, body, BIGPOINT_REFERER_TASK);
         int code = parseCode(response);
         if (code == 0) {
             return true;
         }
         String msg = parseMessage(response);
-        if (msg.contains("已完成") || msg.contains("已领取") || msg.contains("已兑换")) {
+        if (BilibiliConstants.isAlreadyCompleted(msg)) {
             return true;
         }
         AppLogger.log("兑换大会员经验失败: " + msg);

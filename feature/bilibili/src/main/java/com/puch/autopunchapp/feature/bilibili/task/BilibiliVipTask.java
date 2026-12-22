@@ -4,6 +4,7 @@ import com.puch.autopunchapp.core.base.AutoTask;
 import com.puch.autopunchapp.core.base.TaskResult;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.feature.bilibili.api.BilibiliApiClient;
+import com.puch.autopunchapp.feature.bilibili.config.BilibiliConstants;
 
 import java.util.Calendar;
 
@@ -30,7 +31,7 @@ public class BilibiliVipTask extends AutoTask<Boolean> {
     @Override
     protected boolean prepare() {
         if (cookie == null || cookie.isEmpty()) {
-            AppLogger.log("B站大会员任务: Cookie未配置");
+            AppLogger.log("B站大会员任务: " + BilibiliConstants.LOG_COOKIE_MISSING);
             return false;
         }
         return true;
@@ -39,37 +40,37 @@ public class BilibiliVipTask extends AutoTask<Boolean> {
     @Override
     protected TaskResult<Boolean> doExecute() {
         try {
-            AppLogger.log("========== B站大会员任务 ==========");
+            AppLogger.log(BilibiliConstants.LOG_SEPARATOR_VIP);
 
             // 查询大会员身份
             int vipType = apiClient.getVipType(cookie);
-            if (vipType == 0) {
+            if (vipType == BilibiliConstants.VIP_TYPE_NONE) {
                 AppLogger.log("大会员检测: 非大会员，跳过权益任务");
                 return TaskResult.success("非大会员，跳过", true);
             }
 
-            AppLogger.log("大会员类型: " + (vipType == 2 ? "年度大会员" : "大会员"));
+            AppLogger.log("大会员类型: " + (vipType == BilibiliConstants.VIP_TYPE_YEARLY ? "年度大会员" : "大会员"));
 
             int day = Calendar.getInstance().get(Calendar.DAY_OF_MONTH);
             int lastDay = Calendar.getInstance().getActualMaximum(Calendar.DAY_OF_MONTH);
 
             // 1. 领取月度权益
-            // 手动执行：不限日期每次都尝试；自动执行：只在1-5号尝试，减少无效请求
-            if (!autoRun || day <= 5) {
+            // 手动执行：不限日期每次都尝试；自动执行：只在月初截止日前尝试，减少无效请求
+            if (!autoRun || day <= BilibiliConstants.VIP_PRIVILEGE_CLAIM_END_DAY) {
                 if (autoRun) {
                     AppLogger.log("月初权益领取: 尝试领取B币券和大会员福利");
                 } else {
                     AppLogger.log("权益领取: 尝试领取B币券和大会员福利");
                 }
 
-                boolean bCoinOk = apiClient.receiveVipPrivilege(cookie, 1);
+                boolean bCoinOk = apiClient.receiveVipPrivilege(cookie, BilibiliConstants.VIP_PRIVILEGE_TYPE_B_COIN);
                 if (bCoinOk) {
                     AppLogger.log("领取B币券: 成功或已领取");
                 } else {
                     AppLogger.log("领取B币券: 失败");
                 }
 
-                boolean benefitOk = apiClient.receiveVipPrivilege(cookie, 2);
+                boolean benefitOk = apiClient.receiveVipPrivilege(cookie, BilibiliConstants.VIP_PRIVILEGE_TYPE_BENEFIT);
                 if (benefitOk) {
                     AppLogger.log("领取大会员福利: 成功或已领取");
                 } else {
@@ -79,8 +80,8 @@ public class BilibiliVipTask extends AutoTask<Boolean> {
                 AppLogger.log("月初权益领取: 当前非月初，跳过领取（自动执行模式）");
             }
 
-            // 2. 月底自动充电（25号到最后一天，且B币券已领取时尝试）
-            if (enableCharge && day >= 25) {
+            // 2. 月底自动充电（月底起始日到最后一天，且B币券已领取时尝试）
+            if (enableCharge && day >= BilibiliConstants.VIP_CHARGE_START_DAY) {
                 AppLogger.log("月底充电: 检测是否需要充电");
 
                 // 重新查询权益状态
@@ -88,7 +89,7 @@ public class BilibiliVipTask extends AutoTask<Boolean> {
                 if (currentInfo.bCoinCouponState == 1) {
                     String targetUpId = (chargeUpId != null && !chargeUpId.isEmpty()) ? chargeUpId : extractUserId(cookie);
                     if (targetUpId != null && !targetUpId.isEmpty()) {
-                        boolean chargeOk = apiClient.charge(cookie, targetUpId, 50, 5);
+                        boolean chargeOk = apiClient.charge(cookie, targetUpId, BilibiliConstants.VIP_CHARGE_ELEC_NUM, BilibiliConstants.VIP_CHARGE_BP_NUM);
                         if (chargeOk) {
                             AppLogger.log("月底充电: 成功使用B币券充电");
                         } else {
@@ -116,15 +117,7 @@ public class BilibiliVipTask extends AutoTask<Boolean> {
     }
 
     private String extractUserId(String cookie) {
-        if (cookie == null || cookie.isEmpty()) return "";
-        String[] parts = cookie.split(";");
-        for (String part : parts) {
-            String trimmed = part.trim();
-            if (trimmed.startsWith("DedeUserID=")) {
-                return trimmed.substring("DedeUserID=".length());
-            }
-        }
-        return "";
+        return BilibiliConstants.extractCookieValue(cookie, BilibiliConstants.COOKIE_KEY_USER_ID);
     }
 
     @Override
@@ -134,6 +127,6 @@ public class BilibiliVipTask extends AutoTask<Boolean> {
 
     @Override
     protected String getTaskName() {
-        return "B站大会员任务";
+        return BilibiliConstants.TASK_NAME_VIP;
     }
 }

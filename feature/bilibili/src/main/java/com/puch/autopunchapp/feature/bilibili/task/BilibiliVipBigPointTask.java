@@ -4,6 +4,7 @@ import com.puch.autopunchapp.core.base.AutoTask;
 import com.puch.autopunchapp.core.base.TaskResult;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.feature.bilibili.api.BilibiliApiClient;
+import com.puch.autopunchapp.feature.bilibili.config.BilibiliConstants;
 
 /**
  * B站大会员大积分任务
@@ -30,7 +31,7 @@ public class BilibiliVipBigPointTask extends AutoTask<Boolean> {
     @Override
     protected boolean prepare() {
         if (cookie == null || cookie.isEmpty()) {
-            AppLogger.log("大会员大积分任务: Cookie未配置");
+            AppLogger.log("大会员大积分任务: " + BilibiliConstants.LOG_COOKIE_MISSING);
             return false;
         }
         return true;
@@ -39,15 +40,15 @@ public class BilibiliVipBigPointTask extends AutoTask<Boolean> {
     @Override
     protected TaskResult<Boolean> doExecute() {
         try {
-            AppLogger.log("========== B站大会员大积分任务 ==========");
+            AppLogger.log(BilibiliConstants.LOG_SEPARATOR_BIG_POINT);
 
             // 1. 检查大会员状态
             int vipType = apiClient.getVipType(cookie);
-            if (vipType == 0) {
+            if (vipType == BilibiliConstants.VIP_TYPE_NONE) {
                 AppLogger.log("大会员检测: 非大会员，跳过");
                 return TaskResult.success("非大会员，跳过", true);
             }
-            AppLogger.log("大会员类型: " + (vipType == 2 ? "年度大会员" : "大会员"));
+            AppLogger.log("大会员类型: " + (vipType == BilibiliConstants.VIP_TYPE_YEARLY ? "年度大会员" : "大会员"));
 
             // 2. 兑换大会员经验（专属等级加速包）
             AppLogger.log("大积分任务: 尝试兑换大会员经验");
@@ -62,7 +63,7 @@ public class BilibiliVipBigPointTask extends AutoTask<Boolean> {
             AppLogger.log("大积分任务: 尝试签到");
             boolean alreadySigned = apiClient.getVipBigPointThreeDaySign(cookie);
             if (alreadySigned) {
-                AppLogger.log("大积分签到: 已签到，跳过");
+                AppLogger.log("大积分签到: " + BilibiliConstants.LOG_ALREADY_SIGNED);
             } else {
                 boolean signOk = apiClient.vipBigPointSign(cookie);
                 if (signOk) {
@@ -110,7 +111,7 @@ public class BilibiliVipBigPointTask extends AutoTask<Boolean> {
                 AppLogger.log(taskName + "[" + taskCode + "]: 任务不存在，跳过");
                 return;
             }
-            if (task.state == 3) {
+            if (task.state == BilibiliConstants.BIGPOINT_TASK_STATE_COMPLETED) {
                 AppLogger.log(taskName + "[" + taskCode + "]: 已完成");
                 return;
             }
@@ -138,7 +139,7 @@ public class BilibiliVipBigPointTask extends AutoTask<Boolean> {
                 AppLogger.log("日常任务[" + taskCode + "]: 任务不存在，跳过");
                 return;
             }
-            if (task.state == 3 || task.completeTimes >= task.maxTimes) {
+            if (task.state == BilibiliConstants.BIGPOINT_TASK_STATE_COMPLETED || task.completeTimes >= task.maxTimes) {
                 AppLogger.log("日常任务[" + taskCode + "]: 已完成");
                 return;
             }
@@ -182,6 +183,6 @@ public class BilibiliVipBigPointTask extends AutoTask<Boolean> {
 
     @Override
     protected String getTaskName() {
-        return "大会员大积分任务";
+        return BilibiliConstants.TASK_NAME_BIG_POINT;
     }
 }
