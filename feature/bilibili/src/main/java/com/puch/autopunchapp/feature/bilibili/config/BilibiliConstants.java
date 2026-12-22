@@ -164,6 +164,18 @@ public final class BilibiliConstants {
     public static final String JSON_COIN = "coin";
     public static final String JSON_SILVER_2_COIN_LEFT = "silver_2_coin_left";
 
+    // ==================== JSON 用户字段 ====================
+    public static final String JSON_UNAME = "uname";
+    public static final String JSON_FACE = "face";
+    public static final String JSON_LEVEL_INFO = "level_info";
+    public static final String JSON_CURRENT_LEVEL = "current_level";
+    public static final String JSON_CURRENT_EXP = "current_exp";
+    public static final String JSON_NEXT_EXP = "next_exp";
+    public static final String JSON_MONEY = "money";
+    public static final String JSON_WALLET = "wallet";
+    public static final String JSON_BCOIN_BALANCE = "bcoin_balance";
+    public static final String JSON_VIP_STATUS = "vipStatus";
+
     // ==================== JSON 大会员字段 ====================
     public static final String JSON_VIP_TYPE = "vipType";
     public static final String JSON_TYPE = "type";

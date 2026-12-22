@@ -5,8 +5,11 @@ import com.puch.autopunchapp.core.base.BaseLogFragment;
 import com.puch.autopunchapp.core.base.TaskResult;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
+import com.puch.autopunchapp.feature.bilibili.api.BilibiliApiClient;
 import com.puch.autopunchapp.feature.bilibili.config.BilibiliConstants;
+import com.puch.autopunchapp.feature.bilibili.model.DailyRewardInfo;
 import com.puch.autopunchapp.feature.bilibili.model.TaskRecord;
+import com.puch.autopunchapp.feature.bilibili.model.UserInfo;
 import com.puch.autopunchapp.feature.bilibili.service.BilibiliSignEngine;
 import com.puch.autopunchapp.feature.bilibili.task.BilibiliDailyTask;
 import com.puch.autopunchapp.feature.bilibili.task.BilibiliLiveTask;
@@ -22,6 +25,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -40,6 +44,20 @@ public class BilibiliSignFragment extends BaseLogFragment {
     private Button btnBigPointTask;
     private Button btnAllTasks;
     private LinearLayout llResults;
+
+    // 用户面板视图
+    private TextView tvUserName;
+    private TextView tvUserLevel;
+    private TextView btnRefreshInfo;
+    private ProgressBar pbExp;
+    private TextView tvExp;
+    private TextView tvCoins;
+    private TextView tvBcoin;
+    private TextView tvVipStatus;
+    private TextView tvTaskLogin;
+    private TextView tvTaskWatch;
+    private TextView tvTaskCoin;
+    private TextView tvTaskShare;
 
     @Nullable
     @Override
@@ -70,6 +88,90 @@ public class BilibiliSignFragment extends BaseLogFragment {
         btnAllTasks.setOnClickListener(v -> runAllTasks());
 
         initLogViews(view, R.id.sv_logs, R.id.tv_logs);
+
+        // 初始化用户面板视图
+        tvUserName = view.findViewById(R.id.tv_user_name);
+        tvUserLevel = view.findViewById(R.id.tv_user_level);
+        btnRefreshInfo = view.findViewById(R.id.btn_refresh_info);
+        pbExp = view.findViewById(R.id.pb_exp);
+        tvExp = view.findViewById(R.id.tv_exp);
+        tvCoins = view.findViewById(R.id.tv_coins);
+        tvBcoin = view.findViewById(R.id.tv_bcoin);
+        tvVipStatus = view.findViewById(R.id.tv_vip_status);
+        tvTaskLogin = view.findViewById(R.id.tv_task_login);
+        tvTaskWatch = view.findViewById(R.id.tv_task_watch);
+        tvTaskCoin = view.findViewById(R.id.tv_task_coin);
+        tvTaskShare = view.findViewById(R.id.tv_task_share);
+
+        btnRefreshInfo.setOnClickListener(v -> loadUserInfo());
+
+        loadUserInfo();
+    }
+
+    private void loadUserInfo() {
+        AppSettings settings = new AppSettings(requireContext());
+        String cookie = settings.getBilibiliCookie();
+        if (cookie == null || cookie.isEmpty()) {
+            tvUserName.setText("未配置Cookie");
+            return;
+        }
+
+        btnRefreshInfo.setEnabled(false);
+        btnRefreshInfo.setText("刷新中...");
+
+        new Thread(() -> {
+            try {
+                BilibiliApiClient client = new BilibiliApiClient();
+                UserInfo userInfo = client.getUserInfo(cookie);
+                DailyRewardInfo rewardInfo = client.getDailyRewardInfo(cookie);
+                requireActivity().runOnUiThread(() -> {
+                    updateUserInfoPanel(userInfo, rewardInfo);
+                    btnRefreshInfo.setEnabled(true);
+                    btnRefreshInfo.setText("刷新");
+                });
+            } catch (Exception e) {
+                requireActivity().runOnUiThread(() -> {
+                    AppLogger.log("获取B站用户信息失败: " + e.getMessage());
+                    btnRefreshInfo.setEnabled(true);
+                    btnRefreshInfo.setText("刷新");
+                });
+            }
+        }).start();
+    }
+
+    private void updateUserInfoPanel(UserInfo info, DailyRewardInfo reward) {
+        if (info == null) return;
+
+        tvUserName.setText(info.uname.isEmpty() ? "未知用户" : info.uname);
+        tvUserLevel.setText("LV" + info.level);
+        tvCoins.setText(String.valueOf(info.coins));
+        tvBcoin.setText(String.valueOf(info.bcoin));
+        tvVipStatus.setText(info.getVipText());
+        tvVipStatus.setTextColor(info.isVip() ? Color.parseColor("#FB7299") : Color.parseColor("#666666"));
+
+        if (info.nextExp > 0) {
+            pbExp.setProgress(info.getExpProgress());
+            tvExp.setText("经验: " + info.currentExp + " / " + info.nextExp);
+        } else if (info.level >= 6) {
+            pbExp.setProgress(100);
+            tvExp.setText("经验: " + info.currentExp + " (已满级)");
+        } else {
+            pbExp.setProgress(0);
+            tvExp.setText("经验: - / -");
+        }
+
+        updateTaskStatus(tvTaskLogin, reward != null && reward.login);
+        updateTaskStatus(tvTaskWatch, reward != null && reward.watch);
+        updateTaskStatus(tvTaskCoin, reward != null && reward.coins);
+        updateTaskStatus(tvTaskShare, reward != null && reward.share);
+    }
+
+    private void updateTaskStatus(TextView tv, boolean completed) {
+        tv.setText(completed ? tv.getText().toString().replace("○ ", "✓ ") : tv.getText().toString().replace("✓ ", "○ "));
+        if (!tv.getText().toString().startsWith("✓") && !tv.getText().toString().startsWith("○")) {
+            tv.setText((completed ? "✓ " : "○ ") + tv.getText().toString());
+        }
+        tv.setTextColor(completed ? Color.parseColor("#4CAF50") : Color.parseColor("#999999"));
     }
 
     private boolean checkCookie() {

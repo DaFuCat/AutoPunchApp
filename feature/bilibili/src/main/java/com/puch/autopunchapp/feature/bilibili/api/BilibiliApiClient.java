@@ -4,6 +4,7 @@ import com.puch.autopunchapp.core.config.AppConfig;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.feature.bilibili.config.BilibiliConstants;
 import com.puch.autopunchapp.feature.bilibili.model.DailyRewardInfo;
+import com.puch.autopunchapp.feature.bilibili.model.UserInfo;
 import com.puch.autopunchapp.feature.bilibili.model.VideoInfo;
 
 import org.json.JSONArray;
@@ -338,6 +339,42 @@ public class BilibiliApiClient {
             AppLogger.log("解析大会员状态失败: " + e.getMessage());
         }
         return 0;
+    }
+
+    /**
+     * 获取用户个人信息（导航接口）
+     */
+    public UserInfo getUserInfo(String cookie) throws IOException {
+        String response = get(BilibiliConstants.BILIBILI_NAV_URL, cookie);
+        UserInfo info = new UserInfo();
+        try {
+            JSONObject json = new JSONObject(response);
+            if (json.optInt(BilibiliConstants.JSON_CODE, -1) == 0) {
+                JSONObject data = json.optJSONObject(BilibiliConstants.JSON_DATA);
+                if (data != null) {
+                    info.uname = data.optString(BilibiliConstants.JSON_UNAME, "");
+                    info.face = data.optString(BilibiliConstants.JSON_FACE, "");
+                    info.vipType = data.optInt(BilibiliConstants.JSON_VIP_TYPE, 0);
+                    info.vipStatus = data.optInt(BilibiliConstants.JSON_VIP_STATUS, 0);
+                    info.coins = data.optInt(BilibiliConstants.JSON_MONEY, 0);
+
+                    JSONObject levelInfo = data.optJSONObject(BilibiliConstants.JSON_LEVEL_INFO);
+                    if (levelInfo != null) {
+                        info.level = levelInfo.optInt(BilibiliConstants.JSON_CURRENT_LEVEL, 0);
+                        info.currentExp = levelInfo.optInt(BilibiliConstants.JSON_CURRENT_EXP, 0);
+                        info.nextExp = levelInfo.optInt(BilibiliConstants.JSON_NEXT_EXP, 0);
+                    }
+
+                    JSONObject wallet = data.optJSONObject(BilibiliConstants.JSON_WALLET);
+                    if (wallet != null) {
+                        info.bcoin = wallet.optDouble(BilibiliConstants.JSON_BCOIN_BALANCE, 0);
+                    }
+                }
+            }
+        } catch (JSONException e) {
+            AppLogger.log("解析用户信息失败: " + e.getMessage());
+        }
+        return info;
     }
 
     // ==================== 直播接口 ====================
