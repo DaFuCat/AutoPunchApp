@@ -38,6 +38,7 @@ public class AppSettings {
     private static final String KEY_ENABLE_BILIBILI_MANGA_TASK = "enable_bilibili_manga_task";
     private static final String KEY_ENABLE_BILIBILI_VIP_TASK = "enable_bilibili_vip_task";
     private static final String KEY_ENABLE_BILIBILI_BIGPOINT_TASK = "enable_bilibili_bigpoint_task";
+    private static final String KEY_SHOW_LOG_PANEL = "show_log_panel";
 
     private final SharedPreferences prefs;
 
@@ -307,5 +308,13 @@ public class AppSettings {
 
     public void setEnableBilibiliBigPointTask(boolean enable) {
         prefs.edit().putBoolean(KEY_ENABLE_BILIBILI_BIGPOINT_TASK, enable).apply();
+    }
+
+    public boolean isShowLogPanel() {
+        return prefs.getBoolean(KEY_SHOW_LOG_PANEL, false);
+    }
+
+    public void setShowLogPanel(boolean show) {
+        prefs.edit().putBoolean(KEY_SHOW_LOG_PANEL, show).apply();
     }
 }

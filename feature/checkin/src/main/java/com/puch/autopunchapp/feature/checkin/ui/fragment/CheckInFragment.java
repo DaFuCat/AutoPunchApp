@@ -66,7 +66,7 @@ public class CheckInFragment extends BaseLogFragment {
         btnClearAuth.setOnClickListener(v -> clearAuthorization());
         btnExportLog.setOnClickListener(v -> exportLogs());
 
-        initLogViews(view, R.id.sv_logs, R.id.tv_logs);
+        initLogViewsIfEnabled(view, R.id.sv_logs, R.id.tv_logs, R.id.card_logs);
         startTimeUpdater(btnCheckIn, getString(R.string.manual_checkin));
     }
 

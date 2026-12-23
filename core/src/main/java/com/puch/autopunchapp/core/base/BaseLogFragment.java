@@ -1,6 +1,7 @@
 package com.puch.autopunchapp.core.base;
 
 import com.puch.autopunchapp.core.util.AppLogger;
+import com.puch.autopunchapp.core.util.AppSettings;
 
 import android.os.Bundle;
 import android.os.Handler;
@@ -40,6 +41,22 @@ public abstract class BaseLogFragment extends Fragment {
         svLogs = view.findViewById(scrollViewId);
         tvLogs = view.findViewById(textViewId);
         startLogUpdater();
+    }
+
+    /**
+     * 根据设置决定是否初始化日志视图。
+     * 若设置中关闭了日志面板，则隐藏日志卡片且不启动刷新器。
+     */
+    protected void initLogViewsIfEnabled(View view, int scrollViewId, int textViewId, int logCardId) {
+        AppSettings settings = new AppSettings(requireContext());
+        View logCard = view.findViewById(logCardId);
+        if (!settings.isShowLogPanel()) {
+            if (logCard != null) {
+                logCard.setVisibility(View.GONE);
+            }
+            return;
+        }
+        initLogViews(view, scrollViewId, textViewId);
     }
 
     /**

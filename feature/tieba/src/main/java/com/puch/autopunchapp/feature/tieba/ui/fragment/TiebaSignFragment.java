@@ -45,7 +45,7 @@ public class TiebaSignFragment extends BaseLogFragment {
 
         btnSignAll.setOnClickListener(v -> performSignAll());
 
-        initLogViews(view, R.id.sv_logs, R.id.tv_logs);
+        initLogViewsIfEnabled(view, R.id.sv_logs, R.id.tv_logs, R.id.card_logs);
         startTimeUpdater(btnSignAll, getString(R.string.one_click_sign));
     }
 

@@ -87,7 +87,7 @@ public class BilibiliSignFragment extends BaseLogFragment {
         btnBigPointTask.setOnClickListener(v -> runSingleTask("bigpoint"));
         btnAllTasks.setOnClickListener(v -> runAllTasks());
 
-        initLogViews(view, R.id.sv_logs, R.id.tv_logs);
+        initLogViewsIfEnabled(view, R.id.sv_logs, R.id.tv_logs, R.id.card_logs);
 
         // 初始化用户面板视图
         tvUserName = view.findViewById(R.id.tv_user_name);

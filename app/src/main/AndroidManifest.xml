@@ -83,6 +83,10 @@
         </provider>
 
         <activity
+            android:name=".settings.ui.activity.LogActivity"
+            android:label="全局日志" />
+
+        <activity
             android:name=".settings.ui.activity.FunctionSettingsActivity"
             android:label="功能设置" />
 
