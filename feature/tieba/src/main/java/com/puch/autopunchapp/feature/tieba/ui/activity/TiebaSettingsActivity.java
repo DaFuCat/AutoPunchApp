@@ -5,7 +5,7 @@ import com.puch.autopunchapp.feature.tieba.ui.activity.TiebaAccountActivity;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.LinearLayout;
+import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -21,8 +21,8 @@ public class TiebaSettingsActivity extends AppCompatActivity {
             getSupportActionBar().setTitle("贴吧签到设置");
         }
 
-        LinearLayout menuTiebaAccount = findViewById(R.id.menu_tieba_account);
-        LinearLayout menuTiebaOptions = findViewById(R.id.menu_tieba_options);
+        View menuTiebaAccount = findViewById(R.id.menu_tieba_account);
+        View menuTiebaOptions = findViewById(R.id.menu_tieba_options);
 
         menuTiebaAccount.setOnClickListener(v -> {
             startActivity(new Intent(this, TiebaAccountActivity.class));

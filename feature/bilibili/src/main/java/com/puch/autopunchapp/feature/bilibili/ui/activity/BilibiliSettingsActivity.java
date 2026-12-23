@@ -4,7 +4,7 @@ import com.puch.autopunchapp.feature.bilibili.R;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.LinearLayout;
+import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -20,8 +20,8 @@ public class BilibiliSettingsActivity extends AppCompatActivity {
             getSupportActionBar().setTitle("B站助手设置");
         }
 
-        LinearLayout menuBilibiliAccount = findViewById(R.id.menu_bilibili_account);
-        LinearLayout menuBilibiliOptions = findViewById(R.id.menu_bilibili_options);
+        View menuBilibiliAccount = findViewById(R.id.menu_bilibili_account);
+        View menuBilibiliOptions = findViewById(R.id.menu_bilibili_options);
 
         menuBilibiliAccount.setOnClickListener(v -> {
             startActivity(new Intent(this, BilibiliAccountActivity.class));

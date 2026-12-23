@@ -248,6 +248,7 @@ public class BilibiliSignFragment extends BaseLogFragment {
             requireActivity().runOnUiThread(() -> {
                 displayResults(records);
                 setButtonsEnabled(true);
+                loadUserInfo();
             });
         }).start();
     }
@@ -269,6 +270,7 @@ public class BilibiliSignFragment extends BaseLogFragment {
             requireActivity().runOnUiThread(() -> {
                 displayResults(records);
                 setButtonsEnabled(true);
+                loadUserInfo();
             });
         }).start();
     }

@@ -11,7 +11,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -19,10 +18,10 @@ import androidx.fragment.app.Fragment;
 
 public class SettingsFragment extends Fragment {
 
-    private LinearLayout cardFunctionSettings;
-    private LinearLayout cardCheckInSettings;
-    private LinearLayout cardTiebaSettings;
-    private LinearLayout cardBilibiliSettings;
+    private View cardFunctionSettings;
+    private View cardCheckInSettings;
+    private View cardTiebaSettings;
+    private View cardBilibiliSettings;
 
     @Nullable
     @Override

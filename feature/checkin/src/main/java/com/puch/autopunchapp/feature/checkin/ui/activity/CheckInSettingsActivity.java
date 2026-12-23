@@ -6,7 +6,7 @@ import com.puch.autopunchapp.feature.checkin.ui.activity.AddressManageActivity;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.LinearLayout;
+import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -22,9 +22,9 @@ public class CheckInSettingsActivity extends AppCompatActivity {
             getSupportActionBar().setTitle("打卡设置");
         }
 
-        LinearLayout menuAccountInfo = findViewById(R.id.menu_account_info);
-        LinearLayout menuCheckInOptions = findViewById(R.id.menu_check_in_options);
-        LinearLayout menuAddressManage = findViewById(R.id.menu_address_manage);
+        View menuAccountInfo = findViewById(R.id.menu_account_info);
+        View menuCheckInOptions = findViewById(R.id.menu_check_in_options);
+        View menuAddressManage = findViewById(R.id.menu_address_manage);
 
         menuAccountInfo.setOnClickListener(v -> {
             startActivity(new Intent(this, AccountInfoActivity.class));

@@ -5,6 +5,7 @@ import com.puch.autopunchapp.core.base.AutoFeature;
 import com.puch.autopunchapp.core.base.FeatureRegistry;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -16,7 +17,7 @@ import java.util.List;
 
 public class FunctionSettingsActivity extends AppCompatActivity {
 
-    private LinearLayout container;
+    private ViewGroup container;
     private final List<Switch> switchList = new ArrayList<>();
 
     @Override
