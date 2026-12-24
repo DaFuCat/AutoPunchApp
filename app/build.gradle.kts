@@ -54,6 +54,7 @@ dependencies {
     implementation(project(":feature:checkin"))
     implementation(project(":feature:tieba"))
     implementation(project(":feature:bilibili"))
+    implementation(project(":feature:heybox"))
 
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)

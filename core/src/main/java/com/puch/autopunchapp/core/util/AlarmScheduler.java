@@ -15,6 +15,7 @@ public class AlarmScheduler {
     private static final String CHECKIN_RECEIVER = "com.puch.autopunchapp.feature.checkin.receiver.CheckInAlarmReceiver";
     private static final String TIEBA_RECEIVER = "com.puch.autopunchapp.feature.tieba.receiver.TiebaAlarmReceiver";
     private static final String BILIBILI_RECEIVER = "com.puch.autopunchapp.feature.bilibili.receiver.BilibiliAlarmReceiver";
+    private static final String HEYBOX_RECEIVER = "com.puch.autopunchapp.feature.heybox.receiver.HeyboxAlarmReceiver";
 
     public static final String ACTION_MORNING = "com.puch.autopunchapp.ALARM_MORNING";
     public static final String ACTION_EVENING = "com.puch.autopunchapp.ALARM_EVENING";
@@ -23,6 +24,7 @@ public class AlarmScheduler {
     public static final String ACTION_SIMULATE = "com.puch.autopunchapp.ALARM_SIMULATE";
     public static final String ACTION_TIEBA_SIGN = "com.puch.autopunchapp.ALARM_TIEBA_SIGN";
     public static final String ACTION_BILIBILI_SIGN = "com.puch.autopunchapp.ALARM_BILIBILI_SIGN";
+    public static final String ACTION_HEYBOX_SIGN = "com.puch.autopunchapp.ALARM_HEYBOX_SIGN";
     public static final String EXTRA_HOUR = "extra_hour";
 
     public static void scheduleCheckInAlarms(Context context) {
@@ -180,10 +182,44 @@ public class AlarmScheduler {
         }
     }
 
+    public static void scheduleHeyboxAlarm(Context context) {
+        AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (alarmManager == null) return;
+
+        Random random = new Random();
+
+        int heyboxMinute = random.nextInt(60);
+        int heyboxSecond = random.nextInt(60);
+        Calendar heyboxCal = Calendar.getInstance();
+        heyboxCal.set(Calendar.HOUR_OF_DAY, 8);
+        heyboxCal.set(Calendar.MINUTE, heyboxMinute);
+        heyboxCal.set(Calendar.SECOND, heyboxSecond);
+        if (heyboxCal.getTimeInMillis() < System.currentTimeMillis()) {
+            heyboxCal.add(Calendar.DAY_OF_YEAR, 1);
+        }
+        scheduleAlarm(context, alarmManager, HEYBOX_RECEIVER, ACTION_HEYBOX_SIGN,
+                heyboxCal.getTimeInMillis(), 5);
+        AppLogger.log("今日小黑盒自动签到将在 " + formatDelay(heyboxCal.getTimeInMillis() - System.currentTimeMillis()) + "后执行，执行时间：" + heyboxCal.get(Calendar.HOUR_OF_DAY) + "点" + heyboxCal.get(Calendar.MINUTE) + "分" + heyboxCal.get(Calendar.SECOND) + "秒");
+    }
+
+    public static void cancelHeyboxAlarm(Context context) {
+        AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (alarmManager == null) return;
+
+        Intent intent = createReceiverIntent(context, HEYBOX_RECEIVER, ACTION_HEYBOX_SIGN);
+        PendingIntent pi = PendingIntent.getBroadcast(context, 5, intent,
+                PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+        if (pi != null) {
+            alarmManager.cancel(pi);
+            pi.cancel();
+        }
+    }
+
     public static void cancelAllAlarms(Context context) {
         cancelCheckInAlarms(context);
         cancelTiebaAlarm(context);
         cancelBilibiliAlarm(context);
+        cancelHeyboxAlarm(context);
     }
 
     public static void cancelCheckInAlarms(Context context) {
