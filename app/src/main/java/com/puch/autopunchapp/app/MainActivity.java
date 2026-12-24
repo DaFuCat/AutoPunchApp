@@ -31,6 +31,8 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+import io.noties.markwon.Markwon;
+
 import java.io.File;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -253,7 +255,8 @@ public class MainActivity extends AppCompatActivity {
         Button btnConfirm = view.findViewById(R.id.btn_confirm);
 
         tvVersion.setText(getString(R.string.new_version_format, info.getVersionName()));
-        tvChangelog.setText(info.getChangelog());
+        Markwon markwon = Markwon.create(this);
+        markwon.setMarkdown(tvChangelog, info.getChangelog());
 
         AlertDialog dialog = builder.create();
         if (dialog.getWindow() != null) {
