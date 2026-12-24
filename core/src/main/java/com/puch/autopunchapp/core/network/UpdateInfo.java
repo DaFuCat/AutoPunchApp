@@ -42,8 +42,8 @@ public class UpdateInfo {
      */
     public boolean isNewerThan(String currentVersion) {
         try {
-            String[] remoteParts = versionName.split("\\.");
-            String[] currentParts = currentVersion.split("\\.");
+            String[] remoteParts = cleanVersion(versionName).split("\\.");
+            String[] currentParts = cleanVersion(currentVersion).split("\\.");
             int maxLength = Math.max(remoteParts.length, currentParts.length);
             for (int i = 0; i < maxLength; i++) {
                 int remote = i < remoteParts.length ? Integer.parseInt(remoteParts[i]) : 0;
@@ -58,5 +58,14 @@ public class UpdateInfo {
         } catch (NumberFormatException e) {
             return false;
         }
+    }
+
+    private static String cleanVersion(String version) {
+        if (version == null) {
+            return "";
+        }
+        // 移除 -alpha、-beta、-rc 等非数字后缀，只保留主版本号
+        int dashIndex = version.indexOf('-');
+        return dashIndex >= 0 ? version.substring(0, dashIndex) : version;
     }
 }
