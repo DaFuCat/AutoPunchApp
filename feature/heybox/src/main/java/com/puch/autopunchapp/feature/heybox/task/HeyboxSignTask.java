@@ -32,17 +32,21 @@ public class HeyboxSignTask extends AutoTask<Boolean> {
     @Override
     protected TaskResult<Boolean> doExecute() {
         String cookie = settings.getHeyboxCookie();
-        HeyboxApiClient client = new HeyboxApiClient();
+        HeyboxApiClient client = new HeyboxApiClient(settings);
         boolean allSuccess = true;
 
         try {
             // 每日签到
             AppLogger.log(HeyboxConstants.LOG_SEPARATOR_SIGN);
-            boolean signSuccess = client.sign(cookie);
-            AppLogger.log(HeyboxConstants.TASK_NAME_SIGN + ": " + (signSuccess ? HeyboxConstants.LOG_SUCCESS : HeyboxConstants.LOG_FAILED));
-            if (!signSuccess) allSuccess = false;
+            if (client.isSignedToday(cookie)) {
+                AppLogger.log(HeyboxConstants.TASK_NAME_SIGN + ": " + HeyboxConstants.LOG_ALREADY_SIGNED);
+            } else {
+                boolean signSuccess = client.sign(cookie);
+                AppLogger.log(HeyboxConstants.TASK_NAME_SIGN + ": " + (signSuccess ? HeyboxConstants.LOG_SUCCESS : HeyboxConstants.LOG_FAILED));
+                if (!signSuccess) allSuccess = false;
+            }
 
-            // 分享任务（模拟，不真实发送）
+            // 分享任务
             AppLogger.log(HeyboxConstants.LOG_SEPARATOR_SHARE);
 
             // 分享帖子

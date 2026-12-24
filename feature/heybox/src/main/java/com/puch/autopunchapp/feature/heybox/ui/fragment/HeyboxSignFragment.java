@@ -109,14 +109,22 @@ public class HeyboxSignFragment extends BaseLogFragment {
                 AppSettings s = new AppSettings(requireContext());
                 HeyboxApiClient client = new HeyboxApiClient(s);
                 HeyboxUserInfo userInfo = client.getUserInfo(cookie, s.getHeyboxId());
+                if (userInfo != null) {
+                    userInfo.continuousDays = client.getContinuousDays(cookie);
+                }
                 requireActivity().runOnUiThread(() -> {
-                    updateUserInfoPanel(userInfo);
+                    if (userInfo == null) {
+                        tvUserName.setText("获取失败");
+                    } else {
+                        updateUserInfoPanel(userInfo);
+                    }
                     btnRefreshInfo.setEnabled(true);
                     btnRefreshInfo.setText("刷新");
                 });
             } catch (Exception e) {
                 requireActivity().runOnUiThread(() -> {
                     AppLogger.log("获取小黑盒用户信息失败: " + e.getMessage());
+                    tvUserName.setText("获取失败");
                     btnRefreshInfo.setEnabled(true);
                     btnRefreshInfo.setText("刷新");
                 });
@@ -155,19 +163,23 @@ public class HeyboxSignFragment extends BaseLogFragment {
 
         AppSettings settings = new AppSettings(requireContext());
         String cookie = settings.getHeyboxCookie();
-
+        
         setButtonsEnabled(false);
         llResults.removeAllViews();
-
+        
         new Thread(() -> {
             List<TaskRecord> records = new ArrayList<>();
             try {
-                HeyboxApiClient client = new HeyboxApiClient();
+                HeyboxApiClient client = new HeyboxApiClient(settings);
                 switch (taskType) {
                     case "sign":
                         AppLogger.log(HeyboxConstants.LOG_SEPARATOR_SIGN);
-                        boolean signSuccess = client.sign(cookie);
-                        records.add(new TaskRecord(HeyboxConstants.TASK_NAME_SIGN, signSuccess, signSuccess ? "完成" : "失败"));
+                        if (client.isSignedToday(cookie)) {
+                            records.add(new TaskRecord(HeyboxConstants.TASK_NAME_SIGN, true, HeyboxConstants.LOG_ALREADY_SIGNED));
+                        } else {
+                            boolean signSuccess = client.sign(cookie);
+                            records.add(new TaskRecord(HeyboxConstants.TASK_NAME_SIGN, signSuccess, signSuccess ? "完成" : "失败"));
+                        }
                         break;
                     case "share":
                         AppLogger.log(HeyboxConstants.LOG_SEPARATOR_SHARE);
@@ -183,7 +195,7 @@ public class HeyboxSignFragment extends BaseLogFragment {
                 AppLogger.log("任务执行异常: " + e.getMessage());
                 records.add(new TaskRecord("任务", false, "异常: " + e.getMessage()));
             }
-
+        
             requireActivity().runOnUiThread(() -> {
                 displayResults(records);
                 setButtonsEnabled(true);
