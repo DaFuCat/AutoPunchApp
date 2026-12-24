@@ -20,8 +20,8 @@ android {
         applicationId = "com.puch.autopunchapp"
         minSdk = 26
         targetSdk = 37
-        versionCode = 7
-        versionName = "0.6-alpha"
+        versionCode = 8
+        versionName = "0.6.1-alpha"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
