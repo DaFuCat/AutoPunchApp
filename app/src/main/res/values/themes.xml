@@ -9,6 +9,17 @@
 
     <style name="Theme.AutoPunchApp" parent="Base.Theme.AutoPunchApp" />
 
+    <style name="Theme.AutoPunchApp.ActionBar" parent="Theme.Material3.DayNight">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="actionBarStyle">@style/Widget.AutoPunchApp.ActionBar</item>
+    </style>
+
+    <style name="Widget.AutoPunchApp.ActionBar" parent="Widget.Material3.ActionBar.Solid">
+        <item name="background">@color/bg_page</item>
+        <item name="elevation">0dp</item>
+    </style>
+
     <style name="Theme.AutoPunchApp.Dialog" parent="Theme.Material3.DayNight.Dialog">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>

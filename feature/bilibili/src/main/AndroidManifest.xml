@@ -7,13 +7,16 @@
     <application>
         <activity
             android:name=".ui.activity.BilibiliSettingsActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.AutoPunchApp" />
         <activity
             android:name=".ui.activity.BilibiliAccountActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.AutoPunchApp" />
         <activity
             android:name=".ui.activity.BilibiliOptionsActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.AutoPunchApp" />
 
         <service
             android:name=".service.BilibiliForegroundService"

@@ -19,6 +19,7 @@ import android.os.Looper;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -45,9 +46,11 @@ public class AddressManageActivity extends AppCompatActivity {
         setContentView(R.layout.activity_address_manage);
 
         if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("打卡地址管理");
+            getSupportActionBar().hide();
         }
+
+        ImageButton btnBack = findViewById(R.id.btn_back);
+        btnBack.setOnClickListener(v -> finish());
 
         settings = new AppSettings(this);
         checkInSettings = new CheckInSettings(this);
@@ -57,12 +60,6 @@ public class AddressManageActivity extends AppCompatActivity {
 
         tvAddAddress.setOnClickListener(v -> showAddAddressDialog());
         refreshAddressList();
-    }
-
-    @Override
-    public boolean onSupportNavigateUp() {
-        finish();
-        return true;
     }
 
     private void refreshAddressList() {

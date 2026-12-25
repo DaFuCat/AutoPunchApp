@@ -4,6 +4,7 @@ import com.puch.autopunchapp.core.base.FeatureRegistry;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.feature.bilibili.BilibiliFeature;
 import com.puch.autopunchapp.feature.checkin.CheckInFeature;
+import com.puch.autopunchapp.feature.heybox.HeyboxFeature;
 import com.puch.autopunchapp.feature.tieba.TiebaFeature;
 
 import android.app.Application;
@@ -18,5 +19,6 @@ public class App extends Application {
         FeatureRegistry.register(new CheckInFeature());
         FeatureRegistry.register(new TiebaFeature());
         FeatureRegistry.register(new BilibiliFeature());
+        FeatureRegistry.register(new HeyboxFeature());
     }
 }

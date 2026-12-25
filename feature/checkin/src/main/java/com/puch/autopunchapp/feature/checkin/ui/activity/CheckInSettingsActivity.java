@@ -7,6 +7,7 @@ import com.puch.autopunchapp.feature.checkin.ui.activity.AddressManageActivity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageButton;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -18,9 +19,11 @@ public class CheckInSettingsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_check_in_settings);
 
         if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("打卡设置");
+            getSupportActionBar().hide();
         }
+
+        ImageButton btnBack = findViewById(R.id.btn_back);
+        btnBack.setOnClickListener(v -> finish());
 
         View menuAccountInfo = findViewById(R.id.menu_account_info);
         View menuCheckInOptions = findViewById(R.id.menu_check_in_options);
@@ -37,11 +40,5 @@ public class CheckInSettingsActivity extends AppCompatActivity {
         menuAddressManage.setOnClickListener(v -> {
             startActivity(new Intent(this, AddressManageActivity.class));
         });
-    }
-
-    @Override
-    public boolean onSupportNavigateUp() {
-        finish();
-        return true;
     }
 }

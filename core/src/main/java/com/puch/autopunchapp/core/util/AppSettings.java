@@ -28,6 +28,13 @@ public class AppSettings {
     private static final String KEY_ENABLE_CHECK_IN_MODULE = "enable_check_in_module";
     private static final String KEY_ENABLE_TIEBA_MODULE = "enable_tieba_module";
     private static final String KEY_ENABLE_BILIBILI_MODULE = "enable_bilibili_module";
+    private static final String KEY_ENABLE_HEYBOX_MODULE = "enable_heybox_module";
+    private static final String KEY_HEYBOX_COOKIE = "heybox_cookie";
+    private static final String KEY_HEYBOX_ID = "heybox_id";
+    private static final String KEY_HEYBOX_DEVICE_ID = "heybox_device_id";
+    private static final String KEY_HEYBOX_DEVICE_MODEL = "heybox_device_model";
+    private static final String KEY_HEYBOX_OS_VERSION = "heybox_os_version";
+    private static final String KEY_ENABLE_HEYBOX_AUTO = "enable_heybox_auto";
     private static final String KEY_BILIBILI_COOKIE = "bilibili_cookie";
     private static final String KEY_BILIBILI_USER_ID = "bilibili_user_id";
     private static final String KEY_ENABLE_BILIBILI_AUTO = "enable_bilibili_auto";
@@ -228,6 +235,62 @@ public class AppSettings {
 
     public void setEnableBilibiliModule(boolean enable) {
         prefs.edit().putBoolean(KEY_ENABLE_BILIBILI_MODULE, enable).apply();
+    }
+
+    public boolean isEnableHeyboxModule() {
+        return prefs.getBoolean(KEY_ENABLE_HEYBOX_MODULE, true);
+    }
+
+    public void setEnableHeyboxModule(boolean enable) {
+        prefs.edit().putBoolean(KEY_ENABLE_HEYBOX_MODULE, enable).apply();
+    }
+
+    public String getHeyboxCookie() {
+        return prefs.getString(KEY_HEYBOX_COOKIE, "");
+    }
+
+    public void setHeyboxCookie(String cookie) {
+        prefs.edit().putString(KEY_HEYBOX_COOKIE, cookie).apply();
+    }
+
+    public String getHeyboxId() {
+        return prefs.getString(KEY_HEYBOX_ID, "");
+    }
+
+    public void setHeyboxId(String heyboxId) {
+        prefs.edit().putString(KEY_HEYBOX_ID, heyboxId).apply();
+    }
+
+    public String getHeyboxDeviceId() {
+        return prefs.getString(KEY_HEYBOX_DEVICE_ID, "");
+    }
+
+    public void setHeyboxDeviceId(String deviceId) {
+        prefs.edit().putString(KEY_HEYBOX_DEVICE_ID, deviceId).apply();
+    }
+
+    public String getHeyboxDeviceModel() {
+        return prefs.getString(KEY_HEYBOX_DEVICE_MODEL, "Pixel 7");
+    }
+
+    public void setHeyboxDeviceModel(String model) {
+        prefs.edit().putString(KEY_HEYBOX_DEVICE_MODEL, model).apply();
+    }
+
+    public String getHeyboxOsVersion() {
+        return prefs.getString(KEY_HEYBOX_OS_VERSION, "14");
+    }
+
+    public void setHeyboxOsVersion(String version) {
+        prefs.edit().putString(KEY_HEYBOX_OS_VERSION, version).apply();
+    }
+
+    public boolean isEnableHeyboxAuto() {
+        return prefs.getBoolean(KEY_ENABLE_HEYBOX_AUTO, false);
+    }
+
+    public void setEnableHeyboxAuto(boolean enable) {
+        prefs.edit().putBoolean(KEY_ENABLE_HEYBOX_AUTO, enable).apply();
     }
 
     public String getBilibiliCookie() {

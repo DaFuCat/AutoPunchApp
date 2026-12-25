@@ -36,6 +36,7 @@ import io.noties.markwon.Markwon;
 import java.io.File;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -45,8 +46,8 @@ public class MainActivity extends AppCompatActivity {
 
     private SettingsFragment settingsFragment;
     private Fragment activeFragment;
-    private final Map<String, Fragment> featureFragments = new HashMap<>();
-    private final Map<String, AutoFeature> activeFeatures = new HashMap<>();
+    private final Map<String, Fragment> featureFragments = new LinkedHashMap<>();
+    private final Map<String, AutoFeature> activeFeatures = new LinkedHashMap<>();
     private AlertDialog downloadProgressDialog;
     private ProgressBar downloadProgressBar;
     private TextView downloadProgressText;
@@ -138,6 +139,24 @@ public class MainActivity extends AppCompatActivity {
             }
             return true;
         });
+
+        syncBottomNavSelection(bottomNav);
+    }
+
+    private void syncBottomNavSelection(BottomNavigationView bottomNav) {
+        if (activeFragment == settingsFragment) {
+            bottomNav.setSelectedItemId(NAV_ID_SETTINGS);
+        } else if (activeFragment != null) {
+            for (AutoFeature feature : FeatureRegistry.getFeatures()) {
+                if (feature.isEnabled(this)) {
+                    Fragment fragment = featureFragments.get(feature.getFeatureId());
+                    if (fragment == activeFragment) {
+                        bottomNav.setSelectedItemId(feature.getNavItemId());
+                        break;
+                    }
+                }
+            }
+        }
     }
 
     private void switchFragment(Fragment target) {
@@ -187,13 +206,15 @@ public class MainActivity extends AppCompatActivity {
         if (!featureFragments.isEmpty()) {
             String firstId = featureFragments.keySet().iterator().next();
             Fragment firstFragment = featureFragments.get(firstId);
-            if (activeFragment == null || !featureFragments.containsValue(activeFragment)) {
+            if (activeFragment == null || (!featureFragments.containsValue(activeFragment) && activeFragment != settingsFragment)) {
                 if (activeFragment != null) {
                     transaction.hide(activeFragment);
                 }
                 transaction.show(firstFragment);
                 activeFragment = firstFragment;
                 bottomNav.setSelectedItemId(activeFeatures.get(firstId).getNavItemId());
+            } else {
+                syncBottomNavSelection(bottomNav);
             }
         } else {
             if (activeFragment != null) {

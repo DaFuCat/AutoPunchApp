@@ -6,6 +6,7 @@ import com.puch.autopunchapp.core.util.AppSettings;
 import android.os.Bundle;
 import android.view.MotionEvent;
 import android.widget.EditText;
+import android.widget.ImageButton;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -20,9 +21,11 @@ public class TiebaAccountActivity extends AppCompatActivity {
         setContentView(R.layout.activity_tieba_account);
 
         if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("账号信息");
+            getSupportActionBar().hide();
         }
+
+        ImageButton btnBack = findViewById(R.id.btn_back);
+        btnBack.setOnClickListener(v -> finish());
 
         settings = new AppSettings(this);
         etTiebaCookie = findViewById(R.id.et_tieba_cookie);
@@ -38,12 +41,6 @@ public class TiebaAccountActivity extends AppCompatActivity {
             }
             return false;
         });
-    }
-
-    @Override
-    public boolean onSupportNavigateUp() {
-        finish();
-        return true;
     }
 
     @Override

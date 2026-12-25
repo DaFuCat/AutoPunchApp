@@ -5,6 +5,7 @@ import com.puch.autopunchapp.feature.bilibili.R;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageButton;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -16,9 +17,11 @@ public class BilibiliSettingsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_bilibili_settings);
 
         if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("B站助手设置");
+            getSupportActionBar().hide();
         }
+
+        ImageButton btnBack = findViewById(R.id.btn_back);
+        btnBack.setOnClickListener(v -> finish());
 
         View menuBilibiliAccount = findViewById(R.id.menu_bilibili_account);
         View menuBilibiliOptions = findViewById(R.id.menu_bilibili_options);
@@ -30,11 +33,5 @@ public class BilibiliSettingsActivity extends AppCompatActivity {
         menuBilibiliOptions.setOnClickListener(v -> {
             startActivity(new Intent(this, BilibiliOptionsActivity.class));
         });
-    }
-
-    @Override
-    public boolean onSupportNavigateUp() {
-        finish();
-        return true;
     }
 }

@@ -1,0 +1,6 @@
+<resources>
+    <string name="heybox_action">小黑盒</string>
+    <string name="heybox_module_desc">小黑盒自动化助手</string>
+    <string name="heybox_sign_result">任务结果</string>
+    <string name="realtime_logs">实时日志</string>
+</resources>
