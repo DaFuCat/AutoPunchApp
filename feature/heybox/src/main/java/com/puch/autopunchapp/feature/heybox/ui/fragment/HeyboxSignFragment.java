@@ -110,7 +110,9 @@ public class HeyboxSignFragment extends BaseLogFragment {
                 HeyboxApiClient client = new HeyboxApiClient(s);
                 HeyboxUserInfo userInfo = client.getUserInfo(cookie, s.getHeyboxId());
                 if (userInfo != null) {
-                    userInfo.continuousDays = client.getContinuousDays(cookie);
+                    int days = client.getContinuousDays(cookie);
+                    AppLogger.log("HeyboxSignFragment: 获取连续签到天数=" + days);
+                    userInfo.continuousDays = days;
                 }
                 requireActivity().runOnUiThread(() -> {
                     if (userInfo == null) {
@@ -139,6 +141,7 @@ public class HeyboxSignFragment extends BaseLogFragment {
         tvUserLevel.setText("LV" + info.level);
         tvHcoin.setText(String.valueOf(info.hCoin));
         tvContinuousDays.setText(info.continuousDays + "天");
+        AppLogger.log("HeyboxSignFragment: 更新面板 continuousDays=" + info.continuousDays);
     }
 
     private boolean checkCookie() {

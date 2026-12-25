@@ -324,8 +324,22 @@ public class HeyboxApiClient {
             String body = response.body() != null ? response.body().string() : "";
             JSONObject json = new JSONObject(body);
             JSONObject result = json.optJSONObject("result");
-            if (result == null) return 0;
-            return result.optInt("continuous_days", 0);
+            if (result == null) {
+                AppLogger.log(TAG + ": 获取连续签到天数: result 为空, body=" + body);
+                return 0;
+            }
+            AppLogger.log(TAG + ": 连续签到 result=" + result.toString());
+            // sign_in_streak 在 result.popup.data 中
+            int days = 0;
+            JSONObject popup = result.optJSONObject("popup");
+            if (popup != null) {
+                JSONObject data = popup.optJSONObject("data");
+                if (data != null) {
+                    days = data.optInt("sign_in_streak", 0);
+                }
+            }
+            AppLogger.log(TAG + ": 连续签到 sign_in_streak=" + days);
+            return days;
         } catch (Exception e) {
             AppLogger.log(TAG + ": 获取连续签到天数异常: " + e.getMessage());
             return 0;
