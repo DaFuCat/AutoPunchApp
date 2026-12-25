@@ -304,6 +304,7 @@ public class HeyboxApiClient {
             if (levelInfo != null) {
                 info.level = levelInfo.optInt("level", 0);
                 info.exp = levelInfo.optInt("exp", 0);
+                info.maxExp = levelInfo.optInt("max_exp", 0);
                 info.hCoin = levelInfo.optInt("coin", 0);
             }
             return info;

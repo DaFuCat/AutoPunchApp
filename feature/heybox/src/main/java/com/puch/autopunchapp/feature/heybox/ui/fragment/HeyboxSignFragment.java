@@ -22,6 +22,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -46,6 +47,8 @@ public class HeyboxSignFragment extends BaseLogFragment {
     private TextView btnRefreshInfo;
     private TextView tvHcoin;
     private TextView tvContinuousDays;
+    private TextView tvExpValue;
+    private ProgressBar progressExp;
 
     @Nullable
     @Override
@@ -87,6 +90,8 @@ public class HeyboxSignFragment extends BaseLogFragment {
         btnRefreshInfo = view.findViewById(R.id.btn_refresh_info);
         tvHcoin = view.findViewById(R.id.tv_hcoin);
         tvContinuousDays = view.findViewById(R.id.tv_continuous_days);
+        tvExpValue = view.findViewById(R.id.tv_exp_value);
+        progressExp = view.findViewById(R.id.progress_exp);
 
         btnRefreshInfo.setOnClickListener(v -> loadUserInfo());
 
@@ -141,7 +146,14 @@ public class HeyboxSignFragment extends BaseLogFragment {
         tvUserLevel.setText("LV" + info.level);
         tvHcoin.setText(String.valueOf(info.hCoin));
         tvContinuousDays.setText(info.continuousDays + "天");
-        AppLogger.log("HeyboxSignFragment: 更新面板 continuousDays=" + info.continuousDays);
+        if (info.maxExp > 0) {
+            int progress = Math.min(100, (int) ((long) info.exp * 100 / info.maxExp));
+            progressExp.setProgress(progress);
+            tvExpValue.setText(info.exp + "/" + info.maxExp);
+        } else {
+            progressExp.setProgress(0);
+            tvExpValue.setText(info.exp + "/-");
+        }
     }
 
     private boolean checkCookie() {
