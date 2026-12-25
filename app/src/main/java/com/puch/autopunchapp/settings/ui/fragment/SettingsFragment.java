@@ -6,6 +6,7 @@ import com.puch.autopunchapp.feature.bilibili.ui.activity.BilibiliSettingsActivi
 import com.puch.autopunchapp.feature.checkin.ui.activity.CheckInSettingsActivity;
 import com.puch.autopunchapp.settings.ui.activity.FunctionSettingsActivity;
 import com.puch.autopunchapp.settings.ui.activity.LogActivity;
+import com.puch.autopunchapp.feature.heybox.ui.activity.HeyboxSettingsActivity;
 import com.puch.autopunchapp.feature.tieba.ui.activity.TiebaSettingsActivity;
 
 import android.content.Intent;
@@ -26,6 +27,7 @@ public class SettingsFragment extends Fragment {
     private View cardCheckInSettings;
     private View cardTiebaSettings;
     private View cardBilibiliSettings;
+    private View cardHeyboxSettings;
     private View cardViewLogs;
     private MaterialSwitch swShowLogPanel;
 
@@ -43,6 +45,7 @@ public class SettingsFragment extends Fragment {
         cardCheckInSettings = view.findViewById(R.id.card_check_in_settings);
         cardTiebaSettings = view.findViewById(R.id.card_tieba_settings);
         cardBilibiliSettings = view.findViewById(R.id.card_bilibili_settings);
+        cardHeyboxSettings = view.findViewById(R.id.card_heybox_settings);
         cardViewLogs = view.findViewById(R.id.card_view_logs);
         swShowLogPanel = view.findViewById(R.id.sw_show_log_panel);
 
@@ -66,6 +69,11 @@ public class SettingsFragment extends Fragment {
 
         cardBilibiliSettings.setOnClickListener(v -> {
             Intent intent = new Intent(requireContext(), BilibiliSettingsActivity.class);
+            startActivity(intent);
+        });
+
+        cardHeyboxSettings.setOnClickListener(v -> {
+            Intent intent = new Intent(requireContext(), HeyboxSettingsActivity.class);
             startActivity(intent);
         });
 

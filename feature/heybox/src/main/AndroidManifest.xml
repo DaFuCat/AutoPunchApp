@@ -6,6 +6,16 @@
 
     <application>
         <activity
+            android:name=".ui.activity.HeyboxSettingsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.AutoPunchApp" />
+
+        <activity
+            android:name=".ui.activity.HeyboxOptionsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.AutoPunchApp" />
+
+        <activity
             android:name=".ui.activity.HeyboxAccountActivity"
             android:exported="false"
             android:theme="@style/Theme.AutoPunchApp" />

@@ -10,9 +10,6 @@ import com.puch.autopunchapp.feature.heybox.config.HeyboxConstants;
 import com.puch.autopunchapp.feature.heybox.manager.HeyboxLoginManager;
 import com.puch.autopunchapp.feature.heybox.model.HeyboxUserInfo;
 import com.puch.autopunchapp.feature.heybox.task.HeyboxSignTask;
-import com.puch.autopunchapp.feature.heybox.ui.activity.HeyboxAccountActivity;
-import com.puch.autopunchapp.feature.heybox.ui.activity.HeyboxSmsLoginActivity;
-
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -37,8 +34,6 @@ public class HeyboxSignFragment extends BaseLogFragment {
     private Button btnSign;
     private Button btnShareTasks;
     private Button btnAllTasks;
-    private Button btnAccountSettings;
-    private Button btnSmsLogin;
     private LinearLayout llResults;
 
     // 用户面板视图
@@ -66,21 +61,11 @@ public class HeyboxSignFragment extends BaseLogFragment {
         btnSign = view.findViewById(R.id.btn_sign);
         btnShareTasks = view.findViewById(R.id.btn_share_tasks);
         btnAllTasks = view.findViewById(R.id.btn_all_tasks);
-        btnAccountSettings = view.findViewById(R.id.btn_account_settings);
-        btnSmsLogin = view.findViewById(R.id.btn_sms_login);
         llResults = view.findViewById(R.id.ll_results);
 
         btnSign.setOnClickListener(v -> runSingleTask("sign"));
         btnShareTasks.setOnClickListener(v -> runSingleTask("share"));
         btnAllTasks.setOnClickListener(v -> runAllTasks());
-        btnAccountSettings.setOnClickListener(v -> {
-            Intent intent = new Intent(requireContext(), HeyboxAccountActivity.class);
-            startActivity(intent);
-        });
-        btnSmsLogin.setOnClickListener(v -> {
-            Intent intent = new Intent(requireContext(), HeyboxSmsLoginActivity.class);
-            startActivity(intent);
-        });
 
         initLogViewsIfEnabled(view, R.id.sv_logs, R.id.tv_logs, R.id.card_logs);
 
@@ -169,8 +154,6 @@ public class HeyboxSignFragment extends BaseLogFragment {
         btnSign.setEnabled(enabled);
         btnShareTasks.setEnabled(enabled);
         btnAllTasks.setEnabled(enabled);
-        btnAccountSettings.setEnabled(enabled);
-        btnSmsLogin.setEnabled(enabled);
     }
 
     private void runSingleTask(String taskType) {

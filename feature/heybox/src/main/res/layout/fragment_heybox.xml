@@ -266,25 +266,7 @@
                         android:text="执行全部任务"
                         app:layout_constraintTop_toBottomOf="@id/btn_sign" />
 
-                    <!-- 短信登录 -->
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_sms_login"
-                        style="@style/Widget.Material3.Button"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="短信验证码登录"
-                        app:layout_constraintTop_toBottomOf="@id/btn_all_tasks" />
 
-                    <!-- 账号设置 -->
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_account_settings"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="账号信息（手动填凭据）"
-                        app:layout_constraintTop_toBottomOf="@id/btn_sms_login" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
