@@ -2,7 +2,7 @@
 
 ## 简介
 
-autopunchapp 是一款 Android 平台的自动打卡与签到应用，主要用于帮助用户自动完成上班打卡、百度贴吧签到和 B 站签到功能。该应用支持定时自动执行、实时考勤记录查询以及多平台批量签到等核心功能。
+autopunchapp 是一款 Android 平台的自动打卡与签到应用，主要用于帮助用户自动完成上班打卡、百度贴吧签到、B站签到和 Heybox 签到功能。该应用支持定时自动执行、实时考勤记录查询以及多平台批量签到等核心功能。
 
 ## 功能特性
 
@@ -31,6 +31,12 @@ autopunchapp 是一款 Android 平台的自动打卡与签到应用，主要用�
 - **充电打赏**：支持为指定 UP 主充电
 - **大积分任务**：完成 VIP 大积分任务获取积分
 
+### Heybox 签到
+
+- **每日签到**：自动完成 Heybox 每日签到
+- **分享任务**：支持完成帖子分享、游戏分享、评测分享等任务
+- **自动执行**：支持定时自动执行签到和分享任务
+
 ### 验证码处理
 
 - **百度 OCR**：集成百度文字识别 API，自动识别登录验证码
@@ -55,6 +61,7 @@ autopunchapp 是一款 Android 平台的自动打卡与签到应用，主要用�
   - `feature/checkin`：上班打卡模块
   - `feature/tieba`：百度贴吧签到模块
   - `feature/bilibili`：B 站签到模块
+  - `feature/heybox`：Heybox 签到模块
 
 ### 分层设计
 
@@ -68,8 +75,9 @@ autopunchapp 是一款 Android 平台的自动打卡与签到应用，主要用�
   - `RecordService`：考勤记录查询服务
   - `TiebaSignEngine`：贴吧签到引擎
   - `BilibiliSignEngine`：B 站签到引擎
+  - `HeyboxSignTask`：Heybox 签到任务
 - **网络层**：使用 OkHttp 统一处理 HTTP 请求
-- **工具层**：提供加密、日志、通知等通用功能
+- **工具层**：提供加密、日志、通知等通用工具
 
 ### 核心类说明
 
@@ -99,66 +107,22 @@ autopunchapp/
 │   └── src/main/java/
 │       └── com/puch/autopunchapp/
 │           ├── app/              # 应用入口
-│           │   ├── App.java
-│           │   └── MainActivity.java
 │           ├── settings/         # 设置相关
-│           │   └── ui/
-│           │       ├── activity/
-│           │       └── fragment/
 │           └── system/           # 系统级组件
-│               ├── receiver/     # 广播接收器
-│               └── service/      # 系统服务
 │
 ├── core/                         # 核心公共库
 │   └── src/main/java/
 │       └── com/puch/autopunchapp/core/
 │           ├── base/             # 基础接口和类
-│           │   ├── AutoFeature.java
-│           │   ├── AutoTask.java
-│           │   └── TaskResult.java
 │           ├── config/           # 配置常量
-│           │   └── AppConfig.java
 │           ├── network/          # 网络相关
-│           │   ├── ApiClient.java
-│           │   ├── UpdateChecker.java
-│           │   └── UpdateDownloader.java
 │           └── util/             # 工具类
-│               ├── AlarmScheduler.java
-│               ├── AppLogger.java
-│               ├── AppSettings.java
-│               └── CryptoUtil.java
 │
 └── feature/                      # 功能模块
     ├── checkin/                  # 打卡模块
-    │   └── src/main/java/
-    │       └── com/puch/autopunchapp/feature/checkin/
-    │           ├── manager/
-    │           ├── model/
-    │           ├── receiver/
-    │           ├── service/
-    │           ├── task/
-    │           ├── ui/
-    │           └── util/
-    │
     ├── tieba/                    # 贴吧模块
-    │   └── src/main/java/
-    │       └── com/puch/autopunchapp/feature/tieba/
-    │           ├── api/
-    │           ├── model/
-    │           ├── receiver/
-    │           ├── service/
-    │           ├── task/
-    │           └── ui/
-    │
-    └── bilibili/                 # B站模块
-        └── src/main/java/
-            └── com/puch/autopunchapp/feature/bilibili/
-                ├── api/
-                ├── model/
-                ├── receiver/
-                ├── service/
-                ├── task/
-                └── ui/
+    ├── bilibili/                 # B站模块
+    └── heybox/                   # Heybox模块
 ```
 
 ## 安装教程
@@ -177,8 +141,9 @@ autopunchapp/
 2. 进入「设置」页面，根据需要配置各功能模块
 3. **打卡设置**：填写用户名、密码，如需自动识别验证码请填写百度 API Key 和 Secret Key
 4. **贴吧设置**：填写贴吧 Cookie 和用户 ID
-5. **B站设置**：填写 B 站 Cookie
-6. 开启需要的功能开关
+5. **B站设置**：填写 B 站 Cookie，支持配置充电 UP 主 ID
+6. **Heybox 设置**：填写 pkey、token、用户 ID 等信息，支持短信登录
+7. 开启需要的功能开关
 
 ### 打卡功能
 
@@ -197,10 +162,16 @@ autopunchapp/
 - 查看用户信息和任务完成状态
 - 支持配置自动执行各项任务
 
+### Heybox 签到
+
+- 切换到「Heybox」页面，可执行签到和分享任务
+- 支持查看用户信息和连续签到天数
+
 ## 注意事项
 
 - 应用需要网络权限和后台运行权限
 - 为保证定时任务正常执行，建议将应用加入电池白名单
 - 验证码识别功能需要有效的百度 OCR API 凭证
 - 请妥善保管账户密码，本地存储采用安全加密
-- B 站签到需要有效的 Cookie 信息
+- B 站签到和 Heybox 签到需要有效的 Cookie 信息
+- Heybox 支持短信登录方式获取凭证
