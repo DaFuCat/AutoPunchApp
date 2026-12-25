@@ -6,6 +6,7 @@ import com.puch.autopunchapp.feature.tieba.ui.activity.TiebaAccountActivity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageButton;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -17,9 +18,11 @@ public class TiebaSettingsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_tieba_settings);
 
         if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("贴吧签到设置");
+            getSupportActionBar().hide();
         }
+
+        ImageButton btnBack = findViewById(R.id.btn_back);
+        btnBack.setOnClickListener(v -> finish());
 
         View menuTiebaAccount = findViewById(R.id.menu_tieba_account);
         View menuTiebaOptions = findViewById(R.id.menu_tieba_options);
@@ -31,11 +34,5 @@ public class TiebaSettingsActivity extends AppCompatActivity {
         menuTiebaOptions.setOnClickListener(v -> {
             startActivity(new Intent(this, TiebaOptionsActivity.class));
         });
-    }
-
-    @Override
-    public boolean onSupportNavigateUp() {
-        finish();
-        return true;
     }
 }

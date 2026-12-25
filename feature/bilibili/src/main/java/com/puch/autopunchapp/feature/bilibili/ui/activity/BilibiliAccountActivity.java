@@ -7,6 +7,7 @@ import com.puch.autopunchapp.core.util.AppSettings;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -24,9 +25,11 @@ public class BilibiliAccountActivity extends AppCompatActivity {
         setContentView(R.layout.activity_bilibili_account);
 
         if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("B站账号信息");
+            getSupportActionBar().hide();
         }
+
+        ImageButton btnBack = findViewById(R.id.btn_back);
+        btnBack.setOnClickListener(v -> finish());
 
         settings = new AppSettings(this);
         etCookie = findViewById(R.id.et_bilibili_cookie);
@@ -50,9 +53,4 @@ public class BilibiliAccountActivity extends AppCompatActivity {
         AppLogger.log("B站账号信息已保存");
     }
 
-    @Override
-    public boolean onSupportNavigateUp() {
-        finish();
-        return true;
-    }
 }

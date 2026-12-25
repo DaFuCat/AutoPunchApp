@@ -9,8 +9,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.MenuItem;
 import android.view.View;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -38,9 +38,11 @@ public class LogActivity extends AppCompatActivity {
         setContentView(R.layout.activity_log);
 
         if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("全局日志");
+            getSupportActionBar().hide();
         }
+
+        ImageButton btnBack = findViewById(R.id.btn_back);
+        btnBack.setOnClickListener(v -> finish());
 
         svLogs = findViewById(R.id.sv_logs);
         tvLogs = findViewById(R.id.tv_logs);
@@ -55,15 +57,6 @@ public class LogActivity extends AppCompatActivity {
         findViewById(R.id.btn_export_log).setOnClickListener(v -> exportLogs());
 
         startLogUpdater();
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            finish();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     @Override

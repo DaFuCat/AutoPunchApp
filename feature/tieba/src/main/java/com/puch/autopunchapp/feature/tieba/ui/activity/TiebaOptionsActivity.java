@@ -7,6 +7,7 @@ import com.puch.autopunchapp.core.util.AppSettings;
 
 import android.os.Bundle;
 import android.widget.CheckBox;
+import android.widget.ImageButton;
 import android.widget.Switch;
 import android.widget.Toast;
 
@@ -24,9 +25,11 @@ public class TiebaOptionsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_tieba_options);
 
         if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("签到选项");
+            getSupportActionBar().hide();
         }
+
+        ImageButton btnBack = findViewById(R.id.btn_back);
+        btnBack.setOnClickListener(v -> finish());
 
         settings = new AppSettings(this);
         cbTiebaAuto = findViewById(R.id.cb_tieba_auto);
@@ -53,9 +56,4 @@ public class TiebaOptionsActivity extends AppCompatActivity {
         });
     }
 
-    @Override
-    public boolean onSupportNavigateUp() {
-        finish();
-        return true;
-    }
 }

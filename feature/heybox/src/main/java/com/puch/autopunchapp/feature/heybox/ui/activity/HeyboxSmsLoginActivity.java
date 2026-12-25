@@ -13,6 +13,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -42,9 +43,11 @@ public class HeyboxSmsLoginActivity extends AppCompatActivity {
         setContentView(R.layout.activity_heybox_sms_login);
 
         if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("短信登录小黑盒");
+            getSupportActionBar().hide();
         }
+
+        ImageButton btnBack = findViewById(R.id.btn_back);
+        btnBack.setOnClickListener(v -> finish());
 
         initViews();
         fetchDeviceToken();
@@ -215,11 +218,5 @@ public class HeyboxSmsLoginActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         countdownHandler.removeCallbacksAndMessages(null);
-    }
-
-    @Override
-    public boolean onSupportNavigateUp() {
-        finish();
-        return true;
     }
 }

@@ -206,7 +206,7 @@ public class MainActivity extends AppCompatActivity {
         if (!featureFragments.isEmpty()) {
             String firstId = featureFragments.keySet().iterator().next();
             Fragment firstFragment = featureFragments.get(firstId);
-            if (activeFragment == null || !featureFragments.containsValue(activeFragment)) {
+            if (activeFragment == null || (!featureFragments.containsValue(activeFragment) && activeFragment != settingsFragment)) {
                 if (activeFragment != null) {
                     transaction.hide(activeFragment);
                 }

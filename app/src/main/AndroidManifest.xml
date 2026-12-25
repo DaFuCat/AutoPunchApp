@@ -84,39 +84,48 @@
 
         <activity
             android:name=".settings.ui.activity.LogActivity"
-            android:label="全局日志" />
+            android:label="全局日志"
+            android:theme="@style/Theme.AutoPunchApp" />
 
         <activity
             android:name=".settings.ui.activity.FunctionSettingsActivity"
-            android:label="功能设置" />
+            android:label="功能设置"
+            android:theme="@style/Theme.AutoPunchApp" />
 
         <activity
             android:name=".feature.checkin.ui.activity.CheckInSettingsActivity"
-            android:label="打卡设置" />
+            android:label="打卡设置"
+            android:theme="@style/Theme.AutoPunchApp" />
 
         <activity
             android:name=".feature.checkin.ui.activity.AccountInfoActivity"
-            android:label="账号信息" />
+            android:label="账号信息"
+            android:theme="@style/Theme.AutoPunchApp" />
 
         <activity
             android:name=".feature.checkin.ui.activity.CheckInOptionsActivity"
-            android:label="打卡选项" />
+            android:label="打卡选项"
+            android:theme="@style/Theme.AutoPunchApp" />
 
         <activity
             android:name=".feature.checkin.ui.activity.AddressManageActivity"
-            android:label="打卡地址管理" />
+            android:label="打卡地址管理"
+            android:theme="@style/Theme.AutoPunchApp" />
 
         <activity
             android:name=".feature.tieba.ui.activity.TiebaSettingsActivity"
-            android:label="贴吧签到设置" />
+            android:label="贴吧签到设置"
+            android:theme="@style/Theme.AutoPunchApp" />
 
         <activity
             android:name=".feature.tieba.ui.activity.TiebaAccountActivity"
-            android:label="账号信息" />
+            android:label="账号信息"
+            android:theme="@style/Theme.AutoPunchApp" />
 
         <activity
             android:name=".feature.tieba.ui.activity.TiebaOptionsActivity"
-            android:label="签到选项" />
+            android:label="签到选项"
+            android:theme="@style/Theme.AutoPunchApp" />
 
         <activity
             android:name=".feature.checkin.ui.activity.CaptchaInputActivity"
