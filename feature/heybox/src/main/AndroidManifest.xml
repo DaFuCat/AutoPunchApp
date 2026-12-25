@@ -7,23 +7,19 @@
     <application>
         <activity
             android:name=".ui.activity.HeyboxSettingsActivity"
-            android:exported="false"
-            android:theme="@style/Theme.AutoPunchApp" />
+            android:exported="false" />
 
         <activity
             android:name=".ui.activity.HeyboxOptionsActivity"
-            android:exported="false"
-            android:theme="@style/Theme.AutoPunchApp" />
+            android:exported="false" />
 
         <activity
             android:name=".ui.activity.HeyboxAccountActivity"
-            android:exported="false"
-            android:theme="@style/Theme.AutoPunchApp" />
+            android:exported="false" />
 
         <activity
             android:name=".ui.activity.HeyboxSmsLoginActivity"
-            android:exported="false"
-            android:theme="@style/Theme.AutoPunchApp" />
+            android:exported="false" />
 
         <service
             android:name=".service.HeyboxForegroundService"
