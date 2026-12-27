@@ -4,6 +4,7 @@ import com.puch.autopunchapp.feature.checkin.R;
 import com.puch.autopunchapp.core.util.AlarmScheduler;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
+import com.puch.autopunchapp.core.permission.TaskPermissionHelper;
 
 import android.os.Bundle;
 import android.widget.CheckBox;
@@ -34,19 +35,34 @@ public class CheckInOptionsActivity extends AppCompatActivity {
         settings = new AppSettings(this);
         initViews();
         loadSettings();
+        initListeners();
     }
 
     private void initViews() {
         cbMorning = findViewById(R.id.cb_morning);
         cbEvening = findViewById(R.id.cb_evening);
         swService = findViewById(R.id.sw_service);
+    }
 
+    private void initListeners() {
         cbMorning.setOnCheckedChangeListener((buttonView, isChecked) -> {
             settings.setEnableMorning(isChecked);
+            if (settings.isEnableService()) {
+                AlarmScheduler.scheduleCheckInAlarms(this);
+                if (isChecked) {
+                    TaskPermissionHelper.promptIfMissing(this);
+                }
+            }
         });
 
         cbEvening.setOnCheckedChangeListener((buttonView, isChecked) -> {
             settings.setEnableEvening(isChecked);
+            if (settings.isEnableService()) {
+                AlarmScheduler.scheduleCheckInAlarms(this);
+                if (isChecked) {
+                    TaskPermissionHelper.promptIfMissing(this);
+                }
+            }
         });
 
         swService.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -55,6 +71,7 @@ public class CheckInOptionsActivity extends AppCompatActivity {
                 AlarmScheduler.scheduleCheckInAlarms(this);
                 AppLogger.log("自动打卡服务启动");
                 Toast.makeText(this, getString(R.string.checkin_service_started), Toast.LENGTH_SHORT).show();
+                TaskPermissionHelper.promptIfMissing(this);
             } else {
                 AlarmScheduler.cancelCheckInAlarms(this);
                 AppLogger.log("自动打卡服务停止");

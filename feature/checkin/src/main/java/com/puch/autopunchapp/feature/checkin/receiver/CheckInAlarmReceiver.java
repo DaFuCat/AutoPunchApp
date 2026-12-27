@@ -40,6 +40,13 @@ public class CheckInAlarmReceiver extends BroadcastReceiver {
                 return;
         }
 
-        context.startForegroundService(serviceIntent);
+        // 先预约下一次（每日任务会排到下一天，保活会排到 20 分钟后），
+        // 即使前台服务启动失败也不会中断后续计划。
+        AlarmScheduler.scheduleCheckInAlarms(context);
+        try {
+            context.startForegroundService(serviceIntent);
+        } catch (RuntimeException e) {
+            AppLogger.log(TAG + ": 启动打卡前台服务失败: " + e.getMessage());
+        }
     }
 }

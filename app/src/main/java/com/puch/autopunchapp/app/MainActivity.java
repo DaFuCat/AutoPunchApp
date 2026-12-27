@@ -12,6 +12,8 @@ import com.puch.autopunchapp.system.service.TestReminderService;
 import com.puch.autopunchapp.core.network.UpdateChecker;
 import com.puch.autopunchapp.core.network.UpdateDownloader;
 import com.puch.autopunchapp.core.network.UpdateInfo;
+import com.puch.autopunchapp.core.permission.AutomationPermissionActivity;
+import com.puch.autopunchapp.core.permission.TaskPermissionHelper;
 
 import android.app.AlertDialog;
 import android.content.Context;
@@ -71,7 +73,26 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         syncTestService();
+        // 幂等补预约：权限授权、应用被强行停止后重新打开等场景都能恢复计划。
+        AlarmScheduler.rescheduleEnabledTasks(this);
+        refreshAutomationPermissionUi();
         refreshModuleUi();
+    }
+
+    private void refreshAutomationPermissionUi() {
+        View warning = findViewById(R.id.layout_permission_warning);
+        if (warning == null) return;
+        boolean needPermission = AlarmScheduler.hasEnabledAutoTasks(this)
+                && !TaskPermissionHelper.areAllPermissionsGranted(this);
+        if (!needPermission) {
+            warning.setVisibility(View.GONE);
+            return;
+        }
+        TextView warningText = findViewById(R.id.tv_permission_warning);
+        warningText.setText(getString(R.string.automation_permissions_warning,
+                TaskPermissionHelper.getMissingPermissionText(this)));
+        warning.setOnClickListener(v -> startActivity(new Intent(this, AutomationPermissionActivity.class)));
+        warning.setVisibility(View.VISIBLE);
     }
 
     private void initFragments() {

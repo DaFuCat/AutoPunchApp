@@ -17,9 +17,14 @@ public class HeyboxAlarmReceiver extends BroadcastReceiver {
         AppLogger.log("闹钟触发: " + action);
 
         if (AlarmScheduler.ACTION_HEYBOX_SIGN.equals(action)) {
+            AlarmScheduler.scheduleHeyboxAlarm(context);
             Intent serviceIntent = new Intent(context, HeyboxForegroundService.class);
             serviceIntent.setAction(HeyboxForegroundService.ACTION_HEYBOX_SIGN);
-            context.startForegroundService(serviceIntent);
+            try {
+                context.startForegroundService(serviceIntent);
+            } catch (RuntimeException e) {
+                AppLogger.log(TAG + ": 启动小黑盒前台服务失败: " + e.getMessage());
+            }
         }
     }
 }

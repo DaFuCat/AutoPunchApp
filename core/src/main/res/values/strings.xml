@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 自动任务权限引导 -->
+    <string name="automation_permission_title">自动任务权限</string>
+    <string name="automation_permission_subtitle">自动打卡和签到依赖系统闹钟与通知能力，请按下方提示完成授权。</string>
+    <string name="automation_permission_summary_ready">自动任务权限已就绪</string>
+    <string name="automation_permission_summary_missing">还缺少：%1$s</string>
+    <string name="automation_permission_label_exact_alarm">精确闹钟</string>
+    <string name="automation_permission_label_notification">通知</string>
+    <string name="automation_permission_exact_title">精确闹钟</string>
+    <string name="automation_permission_exact_desc">自动打卡与签到依赖精确闹钟。Android 12 及以上需允许“闹钟和提醒”；Android 14 及以上新安装的应用默认未开启。</string>
+    <string name="automation_permission_notification_title">通知权限</string>
+    <string name="automation_permission_notification_desc">Android 13 及以上需允许通知，才能看到自动任务的前台运行状态与提醒。</string>
+    <string name="automation_permission_status_granted">已授权</string>
+    <string name="automation_permission_status_denied">未授权</string>
+    <string name="automation_permission_status_not_required">系统无需额外授权</string>
+    <string name="automation_permission_status_notifications_on">已开启</string>
+    <string name="automation_permission_status_notifications_off">未开启</string>
+    <string name="automation_permission_action_grant">去授权</string>
+    <string name="automation_permission_action_enable_notifications">允许通知</string>
+    <string name="automation_permission_action_open_settings">去开启通知</string>
+    <string name="automation_permission_action_no_need">无需授权</string>
+    <string name="automation_permission_hint_title">额外建议</string>
+    <string name="automation_permission_hint_body">部分厂商系统还会限制后台运行。建议同时在系统设置中允许自启动，并把本应用加入电池优化白名单。</string>
+    <string name="automation_permission_settings_unavailable">无法打开系统设置，请手动前往系统设置授权</string>
+    <string name="automation_permission_notification_denied_title">通知权限未开启</string>
+    <string name="automation_permission_notification_denied_message">自动任务仍可运行，但可能看不到前台运行通知。你可以前往系统设置手动开启通知权限。</string>
+    <string name="automation_permission_dialog_title">完成自动任务权限设置</string>
+    <string name="automation_permission_dialog_message">自动任务缺少以下权限：%1$s\n\n精确闹钟用于按计划触发每日任务；通知权限用于显示前台运行状态。\n\n授权后会自动重新预约已开启的任务。</string>
+    <string name="automation_permission_dialog_positive">去设置</string>
+    <string name="automation_permission_dialog_negative">稍后</string>
+</resources>

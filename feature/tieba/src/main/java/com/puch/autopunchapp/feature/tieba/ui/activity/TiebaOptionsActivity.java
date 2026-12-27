@@ -4,6 +4,7 @@ import com.puch.autopunchapp.feature.tieba.R;
 import com.puch.autopunchapp.core.util.AlarmScheduler;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
+import com.puch.autopunchapp.core.permission.TaskPermissionHelper;
 
 import android.os.Bundle;
 import android.widget.CheckBox;
@@ -18,6 +19,7 @@ public class TiebaOptionsActivity extends AppCompatActivity {
     private CheckBox cbTiebaAuto;
     private Switch swTiebaService;
     private AppSettings settings;
+    private boolean syncingToggles;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,25 +37,37 @@ public class TiebaOptionsActivity extends AppCompatActivity {
         cbTiebaAuto = findViewById(R.id.cb_tieba_auto);
         swTiebaService = findViewById(R.id.sw_tieba_service);
 
-        cbTiebaAuto.setChecked(settings.isEnableTiebaAuto());
-        swTiebaService.setChecked(settings.isEnableTiebaService());
+        // 两个控件实际控制同一个自动任务：统一历史遗留的两个开关值，避免只开其中一个导致不续期。
+        boolean enabled = settings.isTiebaAutoTaskEnabled();
+        settings.setTiebaAutoTaskEnabled(enabled);
+        syncingToggles = true;
+        cbTiebaAuto.setChecked(enabled);
+        swTiebaService.setChecked(enabled);
+        syncingToggles = false;
 
-        cbTiebaAuto.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            settings.setEnableTiebaAuto(isChecked);
-        });
-
-        swTiebaService.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            settings.setEnableTiebaService(isChecked);
-            if (isChecked) {
-                AlarmScheduler.scheduleTiebaAlarm(this);
-                AppLogger.log("贴吧自动签到服务启动");
-                Toast.makeText(this, "贴吧签到服务已启动", Toast.LENGTH_SHORT).show();
-            } else {
-                AlarmScheduler.cancelTiebaAlarm(this);
-                AppLogger.log("贴吧自动签到服务停止");
-                Toast.makeText(this, "贴吧签到服务已停止", Toast.LENGTH_SHORT).show();
-            }
-        });
+        cbTiebaAuto.setOnCheckedChangeListener((buttonView, isChecked) -> applyAutoToggle(isChecked));
+        swTiebaService.setOnCheckedChangeListener((buttonView, isChecked) -> applyAutoToggle(isChecked));
     }
 
+    private void applyAutoToggle(boolean enabled) {
+        if (syncingToggles) {
+            return;
+        }
+        settings.setTiebaAutoTaskEnabled(enabled);
+        syncingToggles = true;
+        cbTiebaAuto.setChecked(enabled);
+        swTiebaService.setChecked(enabled);
+        syncingToggles = false;
+
+        if (enabled) {
+            AlarmScheduler.scheduleTiebaAlarm(this);
+            AppLogger.log("贴吧自动签到服务启动");
+            Toast.makeText(this, "贴吧签到服务已启动", Toast.LENGTH_SHORT).show();
+            TaskPermissionHelper.promptIfMissing(this);
+        } else {
+            AlarmScheduler.cancelTiebaAlarm(this);
+            AppLogger.log("贴吧自动签到服务停止");
+            Toast.makeText(this, "贴吧签到服务已停止", Toast.LENGTH_SHORT).show();
+        }
+    }
 }

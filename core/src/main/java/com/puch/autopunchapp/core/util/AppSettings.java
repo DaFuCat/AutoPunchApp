@@ -213,6 +213,21 @@ public class AppSettings {
         prefs.edit().putBoolean(KEY_ENABLE_TIEBA_SERVICE, enable).apply();
     }
 
+    /**
+     * 贴吧自动任务是否开启。兼容旧版本分别保存的自动签到与服务开关，任意一个为 true 即视为开启。
+     */
+    public boolean isTiebaAutoTaskEnabled() {
+        return isEnableTiebaAuto() || isEnableTiebaService();
+    }
+
+    /**
+     * 统一设置贴吧自动任务开关，同时保持两个历史开关值一致。
+     */
+    public void setTiebaAutoTaskEnabled(boolean enable) {
+        setEnableTiebaAuto(enable);
+        setEnableTiebaService(enable);
+    }
+
     public boolean isEnableCheckInModule() {
         return prefs.getBoolean(KEY_ENABLE_CHECK_IN_MODULE, true);
     }

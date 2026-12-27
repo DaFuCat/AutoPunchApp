@@ -4,6 +4,7 @@ import com.puch.autopunchapp.feature.heybox.R;
 import com.puch.autopunchapp.core.util.AlarmScheduler;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
+import com.puch.autopunchapp.core.permission.TaskPermissionHelper;
 
 import android.os.Bundle;
 import android.widget.CheckBox;
@@ -35,8 +36,9 @@ public class HeyboxOptionsActivity extends AppCompatActivity {
         cbHeyboxAuto = findViewById(R.id.cb_heybox_auto);
         swHeyboxService = findViewById(R.id.sw_heybox_service);
 
-        cbHeyboxAuto.setChecked(settings.isEnableHeyboxAuto());
-        swHeyboxService.setChecked(settings.isEnableHeyboxAuto());
+        boolean heyboxAutoEnabled = settings.isEnableHeyboxAuto();
+        cbHeyboxAuto.setChecked(heyboxAutoEnabled);
+        swHeyboxService.setChecked(heyboxAutoEnabled);
 
         cbHeyboxAuto.setOnCheckedChangeListener((buttonView, isChecked) -> {
             settings.setEnableHeyboxAuto(isChecked);
@@ -50,6 +52,7 @@ public class HeyboxOptionsActivity extends AppCompatActivity {
                 AlarmScheduler.scheduleHeyboxAlarm(this);
                 AppLogger.log("小黑盒自动任务已启用");
                 Toast.makeText(this, "小黑盒自动任务已启用", Toast.LENGTH_SHORT).show();
+                TaskPermissionHelper.promptIfMissing(this);
             } else {
                 AlarmScheduler.cancelHeyboxAlarm(this);
                 AppLogger.log("小黑盒自动任务已停用");

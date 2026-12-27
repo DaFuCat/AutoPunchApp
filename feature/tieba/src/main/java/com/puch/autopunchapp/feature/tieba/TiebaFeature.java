@@ -54,7 +54,7 @@ public class TiebaFeature implements AutoFeature {
     @Override
     public void onModuleEnabled(Context context) {
         AppSettings settings = new AppSettings(context);
-        if (settings.isEnableTiebaAuto()) {
+        if (settings.isTiebaAutoTaskEnabled()) {
             AlarmScheduler.scheduleTiebaAlarm(context);
         }
     }

@@ -7,4 +7,13 @@
     <string name="test_mode_start_failed">测试模式启动失败，已自动关闭</string>
     <string name="new_version_format">新版本: v%s</string>
     <string name="downloading">下载中...</string>
+
+    <!-- 自动任务权限 -->
+    <string name="automation_permissions_title">自动任务权限</string>
+    <string name="automation_permissions_checking">正在检查权限…</string>
+    <string name="automation_permissions_status_ready">精确闹钟与通知权限已就绪</string>
+    <string name="automation_permissions_status_missing">还缺少%1$s权限，点击完成设置</string>
+    <string name="automation_permissions_warning">自动任务缺少%1$s权限，点击完成设置</string>
+    <string name="automation_permissions_warning_default">自动任务缺少必要权限，点击完成设置</string>
+    <string name="automation_permissions_go_settings">去设置 ›</string>
 </resources>

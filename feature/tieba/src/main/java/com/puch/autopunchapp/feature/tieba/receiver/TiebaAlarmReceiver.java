@@ -17,9 +17,14 @@ public class TiebaAlarmReceiver extends BroadcastReceiver {
         AppLogger.log("闹钟触发: " + action);
 
         if (AlarmScheduler.ACTION_TIEBA_SIGN.equals(action)) {
+            AlarmScheduler.scheduleTiebaAlarm(context);
             Intent serviceIntent = new Intent(context, TiebaForegroundService.class);
             serviceIntent.setAction(TiebaForegroundService.ACTION_TIEBA_SIGN);
-            context.startForegroundService(serviceIntent);
+            try {
+                context.startForegroundService(serviceIntent);
+            } catch (RuntimeException e) {
+                AppLogger.log(TAG + ": 启动贴吧前台服务失败: " + e.getMessage());
+            }
         }
     }
 }

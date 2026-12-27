@@ -6,9 +6,20 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 
-import java.util.Calendar;
-import java.util.Random;
+import com.puch.autopunchapp.core.permission.TaskPermissionHelper;
+import com.puch.autopunchapp.core.schedule.AlarmTimeCalculator;
 
+import java.text.SimpleDateFormat;
+import java.time.ZoneId;
+import java.util.Date;
+import java.util.Locale;
+
+/**
+ * 自动任务调度中心。
+ *
+ * <p>每日任务使用按日期固定的时间窗口：同一天重复注册不会改变计划，任务触发后再次注册
+ * 会自然落到下一次（通常是下一天），从而形成每天自动续期的闭环。</p>
+ */
 public class AlarmScheduler {
 
     private static final String TAG = "AlarmScheduler";
@@ -27,89 +38,192 @@ public class AlarmScheduler {
     public static final String ACTION_HEYBOX_SIGN = "com.puch.autopunchapp.ALARM_HEYBOX_SIGN";
     public static final String EXTRA_HOUR = "extra_hour";
 
+    private static final int REQUEST_MORNING = 0;
+    private static final int REQUEST_EVENING = 1;
+    private static final int REQUEST_KEEP_ALIVE = 2;
+    private static final int REQUEST_TIEBA = 3;
+    private static final int REQUEST_BILIBILI = 4;
+    private static final int REQUEST_HEYBOX = 5;
+    private static final int REQUEST_MAKEUP_BASE = 100;
+
+    private static final int[] MAKEUP_HOURS = {19, 20, 21, 22, 23};
+    private static final int MORNING_START_HOUR = 8;
+    private static final int MORNING_WINDOW_SECONDS = 30 * 60;
+    private static final int EVENING_START_HOUR = 18;
+    private static final int EVENING_WINDOW_SECONDS = 6 * 60;
+    private static final int TIEBA_START_HOUR = 7;
+    private static final int BILIBILI_START_HOUR = 8;
+    private static final int HEYBOX_START_HOUR = 8;
+    private static final int HOUR_WINDOW_SECONDS = 60 * 60;
+    private static final int KEEP_ALIVE_INTERVAL_MILLIS = 20 * 60 * 1000;
+
+    // 各任务的随机种子前缀，保证不同任务的每日偏移互相独立。
+    private static final int SALT_MORNING = 1101;
+    private static final int SALT_EVENING = 1102;
+    private static final int SALT_MAKEUP = 1200;
+    private static final int SALT_TIEBA = 2101;
+    private static final int SALT_BILIBILI = 3101;
+    private static final int SALT_HEYBOX = 4101;
+
+    /**
+     * 重新预约所有已开启的自动任务。重复调用是幂等的：
+     * 每日任务当天的时间不会改变，已经触发过的任务会排到下一天。
+     */
+    public static void rescheduleEnabledTasks(Context context) {
+        AppSettings settings = new AppSettings(context);
+        if (!hasEnabledAutoTasks(settings)) {
+            cancelAllAlarms(context);
+            return;
+        }
+        if (!TaskPermissionHelper.canScheduleExactAlarms(context)) {
+            AppLogger.log(TAG + ": 自动任务缺少精确闹钟权限，暂时无法预约；请前往 设置-自动任务权限 授权");
+            return;
+        }
+
+        if (settings.isEnableCheckInModule() && settings.isEnableService()) {
+            scheduleCheckInAlarms(context);
+        } else {
+            cancelCheckInAlarms(context);
+        }
+
+        if (settings.isEnableTiebaModule() && settings.isTiebaAutoTaskEnabled()) {
+            scheduleTiebaAlarm(context);
+        } else {
+            cancelTiebaAlarm(context);
+        }
+
+        if (settings.isEnableBilibiliModule() && settings.isEnableBilibiliAuto()) {
+            scheduleBilibiliAlarm(context);
+        } else {
+            cancelBilibiliAlarm(context);
+        }
+
+        if (settings.isEnableHeyboxModule() && settings.isEnableHeyboxAuto()) {
+            scheduleHeyboxAlarm(context);
+        } else {
+            cancelHeyboxAlarm(context);
+        }
+    }
+
+    /**
+     * 当前是否有任意一个模块开启了自动任务（与是否已授权无关）。
+     */
+    public static boolean hasEnabledAutoTasks(Context context) {
+        return hasEnabledAutoTasks(new AppSettings(context));
+    }
+
+    private static boolean hasEnabledAutoTasks(AppSettings settings) {
+        return (settings.isEnableCheckInModule() && settings.isEnableService())
+                || (settings.isEnableTiebaModule() && settings.isTiebaAutoTaskEnabled())
+                || (settings.isEnableBilibiliModule() && settings.isEnableBilibiliAuto())
+                || (settings.isEnableHeyboxModule() && settings.isEnableHeyboxAuto());
+    }
+
     public static void scheduleCheckInAlarms(Context context) {
-        AppSettings s = new AppSettings(context);
+        AppSettings settings = new AppSettings(context);
+        if (!settings.isEnableCheckInModule() || !settings.isEnableService()) {
+            cancelCheckInAlarms(context);
+            return;
+        }
+        if (!ensureExactAlarmPermission(context, "打卡任务")) {
+            return;
+        }
+
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) return;
 
-        Random random = new Random();
+        long now = System.currentTimeMillis();
+        ZoneId zone = ZoneId.systemDefault();
 
-        if (s.isEnableMorning()) {
-            int morningMinute = random.nextInt(30);
-            Calendar morningCal = Calendar.getInstance();
-            morningCal.set(Calendar.HOUR_OF_DAY, 8);
-            morningCal.set(Calendar.MINUTE, morningMinute);
-            morningCal.set(Calendar.SECOND, random.nextInt(60));
-            if (morningCal.getTimeInMillis() < System.currentTimeMillis()) {
-                morningCal.add(Calendar.DAY_OF_YEAR, 1);
-            }
-            scheduleAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MORNING,
-                    morningCal.getTimeInMillis(), 0);
-            AppLogger.log("今日上班打卡将在 " + formatDelay(morningCal.getTimeInMillis() - System.currentTimeMillis()) + "后执行，打卡时间：" + morningCal.get(Calendar.HOUR_OF_DAY) + "点" + morningCal.get(Calendar.MINUTE) + "分" + morningCal.get(Calendar.SECOND) + "秒");
+        if (settings.isEnableMorning()) {
+            scheduleDailyAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MORNING,
+                    REQUEST_MORNING, now, MORNING_START_HOUR, MORNING_WINDOW_SECONDS, SALT_MORNING,
+                    zone, "上班打卡");
+        } else {
+            cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MORNING, REQUEST_MORNING);
         }
 
-        if (s.isEnableEvening()) {
-            int eveningMinute = random.nextInt(6);
-            Calendar eveningCal = Calendar.getInstance();
-            eveningCal.set(Calendar.HOUR_OF_DAY, 18);
-            eveningCal.set(Calendar.MINUTE, eveningMinute);
-            eveningCal.set(Calendar.SECOND, random.nextInt(60));
-            if (eveningCal.getTimeInMillis() < System.currentTimeMillis()) {
-                eveningCal.add(Calendar.DAY_OF_YEAR, 1);
-            }
-            scheduleAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_EVENING,
-                    eveningCal.getTimeInMillis(), 1);
-            AppLogger.log("今日下班打卡将在 " + formatDelay(eveningCal.getTimeInMillis() - System.currentTimeMillis()) + "后执行，打卡时间：" + eveningCal.get(Calendar.HOUR_OF_DAY) + "点" + eveningCal.get(Calendar.MINUTE) + "分" + eveningCal.get(Calendar.SECOND) + "秒");
+        if (settings.isEnableEvening()) {
+            scheduleDailyAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_EVENING,
+                    REQUEST_EVENING, now, EVENING_START_HOUR, EVENING_WINDOW_SECONDS, SALT_EVENING,
+                    zone, "下班打卡");
+        } else {
+            cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_EVENING, REQUEST_EVENING);
         }
 
-        int[] makeupHours = {19, 20, 21, 22, 23};
-        for (int i = 0; i < makeupHours.length; i++) {
-            Calendar makeupCal = Calendar.getInstance();
-            makeupCal.set(Calendar.HOUR_OF_DAY, makeupHours[i]);
-            makeupCal.set(Calendar.MINUTE, 0);
-            makeupCal.set(Calendar.SECOND, 0);
-            if (makeupCal.getTimeInMillis() < System.currentTimeMillis()) {
-                makeupCal.add(Calendar.DAY_OF_YEAR, 1);
-            }
-            Intent intent = createReceiverIntent(context, CHECKIN_RECEIVER, ACTION_MAKEUP);
-            intent.putExtra(EXTRA_HOUR, makeupHours[i]);
-            PendingIntent pi = PendingIntent.getBroadcast(context, 100 + i, intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            setExactAlarm(alarmManager, makeupCal.getTimeInMillis(), pi);
+        for (int i = 0; i < MAKEUP_HOURS.length; i++) {
+            int hour = MAKEUP_HOURS[i];
+            long trigger = AlarmTimeCalculator.nextDailyTrigger(now, hour, 1,
+                    SALT_MAKEUP + hour, zone);
+            scheduleAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MAKEUP,
+                    trigger, REQUEST_MAKEUP_BASE + i, hour, "下班补卡(" + hour + "点)");
         }
 
-        Calendar keepAliveCal = Calendar.getInstance();
-        keepAliveCal.add(Calendar.MINUTE, 20);
+        long keepAliveTrigger = now + KEEP_ALIVE_INTERVAL_MILLIS;
         scheduleAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_KEEP_ALIVE,
-                keepAliveCal.getTimeInMillis(), 2);
+                keepAliveTrigger, REQUEST_KEEP_ALIVE, null, "打卡保活");
     }
 
     public static void scheduleTiebaAlarm(Context context) {
+        AppSettings settings = new AppSettings(context);
+        if (!settings.isEnableTiebaModule() || !settings.isTiebaAutoTaskEnabled()) {
+            cancelTiebaAlarm(context);
+            return;
+        }
+        if (!ensureExactAlarmPermission(context, "贴吧签到")) {
+            return;
+        }
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) return;
 
-        Random random = new Random();
+        scheduleDailyAlarm(context, alarmManager, TIEBA_RECEIVER, ACTION_TIEBA_SIGN,
+                REQUEST_TIEBA, System.currentTimeMillis(), TIEBA_START_HOUR, HOUR_WINDOW_SECONDS,
+                SALT_TIEBA, ZoneId.systemDefault(), "贴吧自动签到");
+    }
 
-        int tiebaMinute = random.nextInt(60);
-        int tiebaSecond = random.nextInt(60);
-        Calendar tiebaCal = Calendar.getInstance();
-        tiebaCal.set(Calendar.HOUR_OF_DAY, 7);
-        tiebaCal.set(Calendar.MINUTE, tiebaMinute);
-        tiebaCal.set(Calendar.SECOND, tiebaSecond);
-        if (tiebaCal.getTimeInMillis() < System.currentTimeMillis()) {
-            tiebaCal.add(Calendar.DAY_OF_YEAR, 1);
-        }
-        scheduleAlarm(context, alarmManager, TIEBA_RECEIVER, ACTION_TIEBA_SIGN,
-                tiebaCal.getTimeInMillis(), 3);
-        AppLogger.log("今日贴吧自动签到将在 " + formatDelay(tiebaCal.getTimeInMillis() - System.currentTimeMillis()) + "后执行，签到时间：" + tiebaCal.get(Calendar.HOUR_OF_DAY) + "点" + tiebaCal.get(Calendar.MINUTE) + "分" + tiebaCal.get(Calendar.SECOND) + "秒");
+    private static void scheduleDailyAlarm(Context context, AlarmManager alarmManager,
+                                           String receiverClass, String action, int requestCode,
+                                           long now, int startHour, int windowSeconds, int salt,
+                                           ZoneId zone, String label) {
+        long triggerTime = AlarmTimeCalculator.nextDailyTrigger(
+                now, startHour, windowSeconds, salt, zone);
+        scheduleAlarm(context, alarmManager, receiverClass, action, triggerTime,
+                requestCode, null, label);
     }
 
     private static void scheduleAlarm(Context context, AlarmManager alarmManager,
-                                       String receiverClass, String action, long triggerTime, int requestCode) {
+                                      String receiverClass, String action, long triggerTime,
+                                      int requestCode, Integer hour, String label) {
         Intent intent = createReceiverIntent(context, receiverClass, action);
+        if (hour != null) {
+            intent.putExtra(EXTRA_HOUR, hour);
+        }
         PendingIntent pendingIntent = PendingIntent.getBroadcast(context, requestCode, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        setExactAlarm(alarmManager, triggerTime, pendingIntent);
+        if (setExactAlarm(alarmManager, triggerTime, pendingIntent)) {
+            AppLogger.log("下次" + label + "将在 " + formatDelay(triggerTime - System.currentTimeMillis())
+                    + "后执行，时间：" + formatTriggerTime(triggerTime));
+        }
+    }
+
+    private static boolean ensureExactAlarmPermission(Context context, String taskName) {
+        if (TaskPermissionHelper.canScheduleExactAlarms(context)) {
+            return true;
+        }
+        AppLogger.log(TAG + ": 缺少精确闹钟权限，无法预约" + taskName
+                + "；请前往 设置-自动任务权限 授权");
+        return false;
+    }
+
+    private static void cancelAlarm(Context context, AlarmManager alarmManager,
+                                    String receiverClass, String action, int requestCode) {
+        Intent intent = createReceiverIntent(context, receiverClass, action);
+        PendingIntent pendingIntent = PendingIntent.getBroadcast(context, requestCode, intent,
+                PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+        if (pendingIntent != null) {
+            alarmManager.cancel(pendingIntent);
+            pendingIntent.cancel();
+        }
     }
 
     private static Intent createReceiverIntent(Context context, String receiverClass, String action) {
@@ -119,26 +233,29 @@ public class AlarmScheduler {
         return intent;
     }
 
-    private static void setExactAlarm(AlarmManager alarmManager, long triggerTime, PendingIntent pendingIntent) {
+    private static boolean setExactAlarm(AlarmManager alarmManager, long triggerTime,
+                                         PendingIntent pendingIntent) {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 if (!alarmManager.canScheduleExactAlarms()) {
                     AppLogger.log(TAG + ": 缺少 SCHEDULE_EXACT_ALARM 权限，跳过设置精确闹钟");
-                    return;
+                    return false;
                 }
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent);
-            } else {
-                alarmManager.setExact(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent);
-            }
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent);
+            return true;
         } catch (SecurityException e) {
             AppLogger.log(TAG + ": 设置闹钟权限被拒绝: " + e.getMessage());
+            return false;
         }
     }
 
+    private static String formatTriggerTime(long triggerTime) {
+        return new SimpleDateFormat("MM-dd HH:mm:ss", Locale.getDefault()).format(new Date(triggerTime));
+    }
+
     private static String formatDelay(long millis) {
-        if (millis <= 0) return "";
+        if (millis <= 0) return "0秒";
         long hours = millis / 3600000;
         long minutes = (millis % 3600000) / 60000;
         long seconds = (millis % 60000) / 1000;
@@ -150,69 +267,49 @@ public class AlarmScheduler {
     }
 
     public static void scheduleBilibiliAlarm(Context context) {
+        AppSettings settings = new AppSettings(context);
+        if (!settings.isEnableBilibiliModule() || !settings.isEnableBilibiliAuto()) {
+            cancelBilibiliAlarm(context);
+            return;
+        }
+        if (!ensureExactAlarmPermission(context, "B站助手")) {
+            return;
+        }
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) return;
 
-        Random random = new Random();
-
-        int bilibiliMinute = random.nextInt(60);
-        int bilibiliSecond = random.nextInt(60);
-        Calendar bilibiliCal = Calendar.getInstance();
-        bilibiliCal.set(Calendar.HOUR_OF_DAY, 8);
-        bilibiliCal.set(Calendar.MINUTE, bilibiliMinute);
-        bilibiliCal.set(Calendar.SECOND, bilibiliSecond);
-        if (bilibiliCal.getTimeInMillis() < System.currentTimeMillis()) {
-            bilibiliCal.add(Calendar.DAY_OF_YEAR, 1);
-        }
-        scheduleAlarm(context, alarmManager, BILIBILI_RECEIVER, ACTION_BILIBILI_SIGN,
-                bilibiliCal.getTimeInMillis(), 4);
-        AppLogger.log("今日B站助手将在 " + formatDelay(bilibiliCal.getTimeInMillis() - System.currentTimeMillis()) + "后执行，执行时间：" + bilibiliCal.get(Calendar.HOUR_OF_DAY) + "点" + bilibiliCal.get(Calendar.MINUTE) + "分" + bilibiliCal.get(Calendar.SECOND) + "秒");
+        scheduleDailyAlarm(context, alarmManager, BILIBILI_RECEIVER, ACTION_BILIBILI_SIGN,
+                REQUEST_BILIBILI, System.currentTimeMillis(), BILIBILI_START_HOUR,
+                HOUR_WINDOW_SECONDS, SALT_BILIBILI, ZoneId.systemDefault(), "B站助手");
     }
 
     public static void cancelBilibiliAlarm(Context context) {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) return;
-
-        Intent intent = createReceiverIntent(context, BILIBILI_RECEIVER, ACTION_BILIBILI_SIGN);
-        PendingIntent pi = PendingIntent.getBroadcast(context, 4, intent,
-                PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
-        if (pi != null) {
-            alarmManager.cancel(pi);
-            pi.cancel();
-        }
+        cancelAlarm(context, alarmManager, BILIBILI_RECEIVER, ACTION_BILIBILI_SIGN, REQUEST_BILIBILI);
     }
 
     public static void scheduleHeyboxAlarm(Context context) {
+        AppSettings settings = new AppSettings(context);
+        if (!settings.isEnableHeyboxModule() || !settings.isEnableHeyboxAuto()) {
+            cancelHeyboxAlarm(context);
+            return;
+        }
+        if (!ensureExactAlarmPermission(context, "小黑盒签到")) {
+            return;
+        }
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) return;
 
-        Random random = new Random();
-
-        int heyboxMinute = random.nextInt(60);
-        int heyboxSecond = random.nextInt(60);
-        Calendar heyboxCal = Calendar.getInstance();
-        heyboxCal.set(Calendar.HOUR_OF_DAY, 8);
-        heyboxCal.set(Calendar.MINUTE, heyboxMinute);
-        heyboxCal.set(Calendar.SECOND, heyboxSecond);
-        if (heyboxCal.getTimeInMillis() < System.currentTimeMillis()) {
-            heyboxCal.add(Calendar.DAY_OF_YEAR, 1);
-        }
-        scheduleAlarm(context, alarmManager, HEYBOX_RECEIVER, ACTION_HEYBOX_SIGN,
-                heyboxCal.getTimeInMillis(), 5);
-        AppLogger.log("今日小黑盒自动签到将在 " + formatDelay(heyboxCal.getTimeInMillis() - System.currentTimeMillis()) + "后执行，执行时间：" + heyboxCal.get(Calendar.HOUR_OF_DAY) + "点" + heyboxCal.get(Calendar.MINUTE) + "分" + heyboxCal.get(Calendar.SECOND) + "秒");
+        scheduleDailyAlarm(context, alarmManager, HEYBOX_RECEIVER, ACTION_HEYBOX_SIGN,
+                REQUEST_HEYBOX, System.currentTimeMillis(), HEYBOX_START_HOUR,
+                HOUR_WINDOW_SECONDS, SALT_HEYBOX, ZoneId.systemDefault(), "小黑盒自动签到");
     }
 
     public static void cancelHeyboxAlarm(Context context) {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) return;
-
-        Intent intent = createReceiverIntent(context, HEYBOX_RECEIVER, ACTION_HEYBOX_SIGN);
-        PendingIntent pi = PendingIntent.getBroadcast(context, 5, intent,
-                PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
-        if (pi != null) {
-            alarmManager.cancel(pi);
-            pi.cancel();
-        }
+        cancelAlarm(context, alarmManager, HEYBOX_RECEIVER, ACTION_HEYBOX_SIGN, REQUEST_HEYBOX);
     }
 
     public static void cancelAllAlarms(Context context) {
@@ -226,42 +323,19 @@ public class AlarmScheduler {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) return;
 
-        String[] actions = {
-                ACTION_MORNING,
-                ACTION_EVENING,
-                ACTION_KEEP_ALIVE
-        };
-        for (int i = 0; i < actions.length; i++) {
-            Intent intent = createReceiverIntent(context, CHECKIN_RECEIVER, actions[i]);
-            PendingIntent pi = PendingIntent.getBroadcast(context, i, intent,
-                    PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
-            if (pi != null) {
-                alarmManager.cancel(pi);
-                pi.cancel();
-            }
-        }
+        cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MORNING, REQUEST_MORNING);
+        cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_EVENING, REQUEST_EVENING);
+        cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_KEEP_ALIVE, REQUEST_KEEP_ALIVE);
 
-        for (int i = 0; i < 5; i++) {
-            Intent intent = createReceiverIntent(context, CHECKIN_RECEIVER, ACTION_MAKEUP);
-            PendingIntent pi = PendingIntent.getBroadcast(context, 100 + i, intent,
-                    PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
-            if (pi != null) {
-                alarmManager.cancel(pi);
-                pi.cancel();
-            }
+        for (int i = 0; i < MAKEUP_HOURS.length; i++) {
+            cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MAKEUP,
+                    REQUEST_MAKEUP_BASE + i);
         }
     }
 
     public static void cancelTiebaAlarm(Context context) {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) return;
-
-        Intent intent = createReceiverIntent(context, TIEBA_RECEIVER, ACTION_TIEBA_SIGN);
-        PendingIntent pi = PendingIntent.getBroadcast(context, 3, intent,
-                PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
-        if (pi != null) {
-            alarmManager.cancel(pi);
-            pi.cancel();
-        }
+        cancelAlarm(context, alarmManager, TIEBA_RECEIVER, ACTION_TIEBA_SIGN, REQUEST_TIEBA);
     }
 }

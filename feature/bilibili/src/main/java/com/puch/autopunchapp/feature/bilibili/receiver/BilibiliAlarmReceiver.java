@@ -17,9 +17,14 @@ public class BilibiliAlarmReceiver extends BroadcastReceiver {
         AppLogger.log("闹钟触发: " + action);
 
         if (AlarmScheduler.ACTION_BILIBILI_SIGN.equals(action)) {
+            AlarmScheduler.scheduleBilibiliAlarm(context);
             Intent serviceIntent = new Intent(context, BilibiliForegroundService.class);
             serviceIntent.setAction(BilibiliForegroundService.ACTION_BILIBILI_SIGN);
-            context.startForegroundService(serviceIntent);
+            try {
+                context.startForegroundService(serviceIntent);
+            } catch (RuntimeException e) {
+                AppLogger.log(TAG + ": 启动B站前台服务失败: " + e.getMessage());
+            }
         }
     }
 }

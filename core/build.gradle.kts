@@ -30,4 +30,6 @@ dependencies {
 
     // BouncyCastle for SM2 encryption
     api("org.bouncycastle:bcprov-jdk18on:1.78.1")
+
+    testImplementation(libs.junit)
 }
