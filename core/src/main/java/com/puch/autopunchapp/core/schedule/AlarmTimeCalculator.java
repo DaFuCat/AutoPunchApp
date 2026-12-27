@@ -59,4 +59,22 @@ public final class AlarmTimeCalculator {
         long seed = date.toEpochDay() * 0x9E3779B97F4A7C15L + salt;
         return new Random(seed).nextInt(windowSeconds);
     }
+
+    /**
+     * 计算固定间隔的下一次触发时间，并对齐到时间轴上的间隔整数倍。
+     *
+     * <p>例如间隔为 20 分钟时，触发点固定为 00:00、00:20、00:40……。这样重复调用不会把
+     * 下一次触发不断向后顺延，也让保活任务的续期日志可以按触发时间稳定去重。</p>
+     *
+     * @param nowMillis      当前时间（毫秒时间戳）
+     * @param intervalMillis 间隔毫秒数，必须大于 0
+     * @return 严格晚于当前时间的下一个间隔边界
+     */
+    public static long nextIntervalTrigger(long nowMillis, long intervalMillis) {
+        if (intervalMillis <= 0) {
+            throw new IllegalArgumentException("intervalMillis must be greater than 0: " + intervalMillis);
+        }
+        long remainder = Math.floorMod(nowMillis, intervalMillis);
+        return nowMillis - remainder + intervalMillis;
+    }
 }

@@ -97,4 +97,35 @@ public class AlarmTimeCalculatorTest {
         assertThrows(NullPointerException.class,
                 () -> AlarmTimeCalculator.nextDailyTrigger(now, 8, 60, SALT, null));
     }
+
+    @Test
+    public void intervalTrigger_alignsToFixedGrid_andIsStableBeforeBoundary() {
+        long interval = 20 * 60 * 1000L;
+        long now = utc(2026, 12, 27, 18, 6, 7);
+        long first = AlarmTimeCalculator.nextIntervalTrigger(now, interval);
+
+        assertEquals(utc(2026, 12, 27, 18, 20, 0), first);
+        // 应用在边界前反复回到前台，不应把下一次保活不断向后顺延。
+        assertEquals(first, AlarmTimeCalculator.nextIntervalTrigger(now + 60_000, interval));
+        assertEquals(first, AlarmTimeCalculator.nextIntervalTrigger(first - 1, interval));
+    }
+
+    @Test
+    public void intervalTrigger_afterBoundaryMovesToNextInterval() {
+        long interval = 20 * 60 * 1000L;
+        long boundary = utc(2026, 12, 27, 18, 20, 0);
+
+        assertEquals(utc(2026, 12, 27, 18, 40, 0),
+                AlarmTimeCalculator.nextIntervalTrigger(boundary, interval));
+        assertEquals(utc(2026, 12, 27, 18, 40, 0),
+                AlarmTimeCalculator.nextIntervalTrigger(boundary + 1, interval));
+    }
+
+    @Test
+    public void intervalTrigger_rejectsNonPositiveInterval() {
+        assertThrows(IllegalArgumentException.class,
+                () -> AlarmTimeCalculator.nextIntervalTrigger(1000L, 0L));
+        assertThrows(IllegalArgumentException.class,
+                () -> AlarmTimeCalculator.nextIntervalTrigger(1000L, -1L));
+    }
 }

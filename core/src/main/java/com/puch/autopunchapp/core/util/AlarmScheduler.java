@@ -8,6 +8,7 @@ import android.os.Build;
 
 import com.puch.autopunchapp.core.permission.TaskPermissionHelper;
 import com.puch.autopunchapp.core.schedule.AlarmTimeCalculator;
+import com.puch.autopunchapp.core.schedule.ScheduleLogDeduplicator;
 
 import java.text.SimpleDateFormat;
 import java.time.ZoneId;
@@ -65,6 +66,10 @@ public class AlarmScheduler {
     private static final int SALT_BILIBILI = 3101;
     private static final int SALT_HEYBOX = 4101;
 
+    private static final ScheduleLogDeduplicator LOG_DEDUPER = new ScheduleLogDeduplicator();
+    private static final String LOG_KEY_MISSING_PERMISSION = "permission:missing";
+    private static boolean permissionReportedMissing = false;
+
     /**
      * 重新预约所有已开启的自动任务。重复调用是幂等的：
      * 每日任务当天的时间不会改变，已经触发过的任务会排到下一天。
@@ -75,8 +80,7 @@ public class AlarmScheduler {
             cancelAllAlarms(context);
             return;
         }
-        if (!TaskPermissionHelper.canScheduleExactAlarms(context)) {
-            AppLogger.log(TAG + ": 自动任务缺少精确闹钟权限，暂时无法预约；请前往 设置-自动任务权限 授权");
+        if (!ensureExactAlarmPermission(context)) {
             return;
         }
 
@@ -125,7 +129,7 @@ public class AlarmScheduler {
             cancelCheckInAlarms(context);
             return;
         }
-        if (!ensureExactAlarmPermission(context, "打卡任务")) {
+        if (!ensureExactAlarmPermission(context)) {
             return;
         }
 
@@ -138,17 +142,19 @@ public class AlarmScheduler {
         if (settings.isEnableMorning()) {
             scheduleDailyAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MORNING,
                     REQUEST_MORNING, now, MORNING_START_HOUR, MORNING_WINDOW_SECONDS, SALT_MORNING,
-                    zone, "上班打卡");
+                    zone, "checkin:morning", "上班打卡");
         } else {
             cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MORNING, REQUEST_MORNING);
+            LOG_DEDUPER.forget("checkin:morning");
         }
 
         if (settings.isEnableEvening()) {
             scheduleDailyAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_EVENING,
                     REQUEST_EVENING, now, EVENING_START_HOUR, EVENING_WINDOW_SECONDS, SALT_EVENING,
-                    zone, "下班打卡");
+                    zone, "checkin:evening", "下班打卡");
         } else {
             cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_EVENING, REQUEST_EVENING);
+            LOG_DEDUPER.forget("checkin:evening");
         }
 
         for (int i = 0; i < MAKEUP_HOURS.length; i++) {
@@ -156,12 +162,13 @@ public class AlarmScheduler {
             long trigger = AlarmTimeCalculator.nextDailyTrigger(now, hour, 1,
                     SALT_MAKEUP + hour, zone);
             scheduleAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MAKEUP,
-                    trigger, REQUEST_MAKEUP_BASE + i, hour, "下班补卡(" + hour + "点)");
+                    trigger, REQUEST_MAKEUP_BASE + i, hour,
+                    "checkin:makeup:" + hour, "下班补卡(" + hour + "点)");
         }
 
-        long keepAliveTrigger = now + KEEP_ALIVE_INTERVAL_MILLIS;
+        long keepAliveTrigger = AlarmTimeCalculator.nextIntervalTrigger(now, KEEP_ALIVE_INTERVAL_MILLIS);
         scheduleAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_KEEP_ALIVE,
-                keepAliveTrigger, REQUEST_KEEP_ALIVE, null, "打卡保活");
+                keepAliveTrigger, REQUEST_KEEP_ALIVE, null, "checkin:keepalive", "打卡保活");
     }
 
     public static void scheduleTiebaAlarm(Context context) {
@@ -170,7 +177,7 @@ public class AlarmScheduler {
             cancelTiebaAlarm(context);
             return;
         }
-        if (!ensureExactAlarmPermission(context, "贴吧签到")) {
+        if (!ensureExactAlarmPermission(context)) {
             return;
         }
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
@@ -178,22 +185,22 @@ public class AlarmScheduler {
 
         scheduleDailyAlarm(context, alarmManager, TIEBA_RECEIVER, ACTION_TIEBA_SIGN,
                 REQUEST_TIEBA, System.currentTimeMillis(), TIEBA_START_HOUR, HOUR_WINDOW_SECONDS,
-                SALT_TIEBA, ZoneId.systemDefault(), "贴吧自动签到");
+                SALT_TIEBA, ZoneId.systemDefault(), "tieba", "贴吧自动签到");
     }
 
     private static void scheduleDailyAlarm(Context context, AlarmManager alarmManager,
                                            String receiverClass, String action, int requestCode,
                                            long now, int startHour, int windowSeconds, int salt,
-                                           ZoneId zone, String label) {
+                                           ZoneId zone, String logKey, String label) {
         long triggerTime = AlarmTimeCalculator.nextDailyTrigger(
                 now, startHour, windowSeconds, salt, zone);
         scheduleAlarm(context, alarmManager, receiverClass, action, triggerTime,
-                requestCode, null, label);
+                requestCode, null, logKey, label);
     }
 
     private static void scheduleAlarm(Context context, AlarmManager alarmManager,
                                       String receiverClass, String action, long triggerTime,
-                                      int requestCode, Integer hour, String label) {
+                                      int requestCode, Integer hour, String logKey, String label) {
         Intent intent = createReceiverIntent(context, receiverClass, action);
         if (hour != null) {
             intent.putExtra(EXTRA_HOUR, hour);
@@ -201,17 +208,31 @@ public class AlarmScheduler {
         PendingIntent pendingIntent = PendingIntent.getBroadcast(context, requestCode, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         if (setExactAlarm(alarmManager, triggerTime, pendingIntent)) {
-            AppLogger.log("下次" + label + "将在 " + formatDelay(triggerTime - System.currentTimeMillis())
-                    + "后执行，时间：" + formatTriggerTime(triggerTime));
+            if (LOG_DEDUPER.shouldLog(logKey, triggerTime)) {
+                AppLogger.log("下次" + label + "将在 " + formatDelay(triggerTime - System.currentTimeMillis())
+                        + "后执行，时间：" + formatTriggerTime(triggerTime));
+            }
         }
     }
 
-    private static boolean ensureExactAlarmPermission(Context context, String taskName) {
+    /**
+     * 权限状态纳入日志去重：持续缺失时只记录一次，恢复后清除去重状态以便重新记录下一次预约。
+     */
+    private static synchronized boolean ensureExactAlarmPermission(Context context) {
         if (TaskPermissionHelper.canScheduleExactAlarms(context)) {
+            if (permissionReportedMissing) {
+                permissionReportedMissing = false;
+                LOG_DEDUPER.clear();
+            }
             return true;
         }
-        AppLogger.log(TAG + ": 缺少精确闹钟权限，无法预约" + taskName
-                + "；请前往 设置-自动任务权限 授权");
+        if (!permissionReportedMissing) {
+            permissionReportedMissing = true;
+            LOG_DEDUPER.clear();
+        }
+        if (LOG_DEDUPER.shouldLog(LOG_KEY_MISSING_PERMISSION, -1L)) {
+            AppLogger.log(TAG + ": 缺少精确闹钟权限，自动任务暂时无法预约；请前往 设置-自动任务权限 授权");
+        }
         return false;
     }
 
@@ -272,7 +293,7 @@ public class AlarmScheduler {
             cancelBilibiliAlarm(context);
             return;
         }
-        if (!ensureExactAlarmPermission(context, "B站助手")) {
+        if (!ensureExactAlarmPermission(context)) {
             return;
         }
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
@@ -280,13 +301,14 @@ public class AlarmScheduler {
 
         scheduleDailyAlarm(context, alarmManager, BILIBILI_RECEIVER, ACTION_BILIBILI_SIGN,
                 REQUEST_BILIBILI, System.currentTimeMillis(), BILIBILI_START_HOUR,
-                HOUR_WINDOW_SECONDS, SALT_BILIBILI, ZoneId.systemDefault(), "B站助手");
+                HOUR_WINDOW_SECONDS, SALT_BILIBILI, ZoneId.systemDefault(), "bilibili", "B站助手");
     }
 
     public static void cancelBilibiliAlarm(Context context) {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) return;
         cancelAlarm(context, alarmManager, BILIBILI_RECEIVER, ACTION_BILIBILI_SIGN, REQUEST_BILIBILI);
+        LOG_DEDUPER.forgetByPrefix("bilibili");
     }
 
     public static void scheduleHeyboxAlarm(Context context) {
@@ -295,7 +317,7 @@ public class AlarmScheduler {
             cancelHeyboxAlarm(context);
             return;
         }
-        if (!ensureExactAlarmPermission(context, "小黑盒签到")) {
+        if (!ensureExactAlarmPermission(context)) {
             return;
         }
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
@@ -303,13 +325,14 @@ public class AlarmScheduler {
 
         scheduleDailyAlarm(context, alarmManager, HEYBOX_RECEIVER, ACTION_HEYBOX_SIGN,
                 REQUEST_HEYBOX, System.currentTimeMillis(), HEYBOX_START_HOUR,
-                HOUR_WINDOW_SECONDS, SALT_HEYBOX, ZoneId.systemDefault(), "小黑盒自动签到");
+                HOUR_WINDOW_SECONDS, SALT_HEYBOX, ZoneId.systemDefault(), "heybox", "小黑盒自动签到");
     }
 
     public static void cancelHeyboxAlarm(Context context) {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) return;
         cancelAlarm(context, alarmManager, HEYBOX_RECEIVER, ACTION_HEYBOX_SIGN, REQUEST_HEYBOX);
+        LOG_DEDUPER.forgetByPrefix("heybox");
     }
 
     public static void cancelAllAlarms(Context context) {
@@ -331,11 +354,13 @@ public class AlarmScheduler {
             cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MAKEUP,
                     REQUEST_MAKEUP_BASE + i);
         }
+        LOG_DEDUPER.forgetByPrefix("checkin");
     }
 
     public static void cancelTiebaAlarm(Context context) {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) return;
         cancelAlarm(context, alarmManager, TIEBA_RECEIVER, ACTION_TIEBA_SIGN, REQUEST_TIEBA);
+        LOG_DEDUPER.forgetByPrefix("tieba");
     }
 }
