@@ -41,6 +41,3 @@ captures/
 *.tmp
 *.log
 *.ps1
-
-# Project specific
-CHANGELOG.md
