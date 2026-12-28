@@ -60,10 +60,10 @@ public class BilibiliSignFragment extends BaseLogFragment {
     private TextView tvVipStatus;
     private ImageView ivVipCrown;
     private TextView tvDailyCount;
-    private TextView tvTaskLogin;
-    private TextView tvTaskWatch;
-    private TextView tvTaskCoin;
-    private TextView tvTaskShare;
+    private View layoutTaskLogin;
+    private View layoutTaskWatch;
+    private View layoutTaskCoin;
+    private View layoutTaskShare;
     private boolean hasUserInfo;
 
     @Nullable
@@ -110,10 +110,10 @@ public class BilibiliSignFragment extends BaseLogFragment {
         tvVipStatus = view.findViewById(R.id.tv_vip_status);
         ivVipCrown = view.findViewById(R.id.iv_vip_crown);
         tvDailyCount = view.findViewById(R.id.tv_daily_count);
-        tvTaskLogin = view.findViewById(R.id.tv_task_login);
-        tvTaskWatch = view.findViewById(R.id.tv_task_watch);
-        tvTaskCoin = view.findViewById(R.id.tv_task_coin);
-        tvTaskShare = view.findViewById(R.id.tv_task_share);
+        layoutTaskLogin = view.findViewById(R.id.layout_task_login);
+        layoutTaskWatch = view.findViewById(R.id.layout_task_watch);
+        layoutTaskCoin = view.findViewById(R.id.layout_task_coin);
+        layoutTaskShare = view.findViewById(R.id.layout_task_share);
 
         btnRefreshInfo.setOnClickListener(v -> loadUserInfo());
         showEmptyResults();
@@ -180,10 +180,10 @@ public class BilibiliSignFragment extends BaseLogFragment {
         tvVipStatus.setTextColor(requireContext().getColor(com.puch.autopunchapp.core.R.color.mist_muted));
         ivVipCrown.setVisibility(View.GONE);
         pbExp.setProgress(0);
-        updateTaskStatus(tvTaskLogin, false);
-        updateTaskStatus(tvTaskWatch, false);
-        updateTaskStatus(tvTaskCoin, false);
-        updateTaskStatus(tvTaskShare, false);
+        updateTaskStatus(layoutTaskLogin, false);
+        updateTaskStatus(layoutTaskWatch, false);
+        updateTaskStatus(layoutTaskCoin, false);
+        updateTaskStatus(layoutTaskShare, false);
         updateDailyCount(0);
     }
 
@@ -222,15 +222,15 @@ public class BilibiliSignFragment extends BaseLogFragment {
         boolean watch = reward != null && reward.watch;
         boolean coins = reward != null && reward.coins;
         boolean share = reward != null && reward.share;
-        updateTaskStatus(tvTaskLogin, login);
-        updateTaskStatus(tvTaskWatch, watch);
-        updateTaskStatus(tvTaskCoin, coins);
-        updateTaskStatus(tvTaskShare, share);
+        updateTaskStatus(layoutTaskLogin, login);
+        updateTaskStatus(layoutTaskWatch, watch);
+        updateTaskStatus(layoutTaskCoin, coins);
+        updateTaskStatus(layoutTaskShare, share);
         updateDailyCount((login ? 1 : 0) + (watch ? 1 : 0) + (coins ? 1 : 0) + (share ? 1 : 0));
     }
 
-    private void updateTaskStatus(TextView tv, boolean completed) {
-        tv.setSelected(completed);
+    private void updateTaskStatus(View taskView, boolean completed) {
+        taskView.setSelected(completed);
     }
 
     private void updateDailyCount(int completed) {
