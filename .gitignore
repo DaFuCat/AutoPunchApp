@@ -41,3 +41,6 @@ captures/
 *.tmp
 *.log
 *.ps1
+
+# Local design previews (not part of the application source)
+/ui-review/
