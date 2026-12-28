@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>AutoPunch · 主界面视觉方向提案</title>
+  <style>
+    :root {
+      --ink: #172b2b;
+      --muted: #657a78;
+      --primary: #0f6b61;
+      --line: rgba(16, 76, 68, 0.13);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 2400px;
+      height: 1800px;
+      overflow: hidden;
+    }
+
+    body {
+      color: var(--ink);
+      background: #edf3f0;
+      font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    .board {
+      position: relative;
+      width: 2400px;
+      height: 1800px;
+      overflow: hidden;
+      padding: 64px 84px 58px;
+      background:
+        radial-gradient(circle at 92% 0%, rgba(42, 150, 133, 0.16), transparent 31%),
+        linear-gradient(135deg, #f8faf9 0%, #edf3f0 100%);
+    }
+
+    .board::before {
+      position: absolute;
+      top: -310px;
+      right: -160px;
+      width: 710px;
+      height: 710px;
+      border: 2px solid rgba(15, 107, 97, 0.08);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 88px rgba(15, 107, 97, 0.025),
+        0 0 0 176px rgba(15, 107, 97, 0.018);
+      content: "";
+    }
+
+    .board::after {
+      position: absolute;
+      right: 158px;
+      bottom: 84px;
+      width: 270px;
+      height: 270px;
+      border: 2px solid rgba(15, 107, 97, 0.055);
+      border-radius: 50%;
+      content: "";
+    }
+
+    header,
+    .phones,
+    footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: #37645e;
+      font-size: 22px;
+      font-weight: 650;
+      line-height: 28px;
+      letter-spacing: 3.2px;
+    }
+
+    .topline .mark {
+      width: 20px;
+      height: 20px;
+      border-radius: 7px;
+      background: var(--primary);
+      box-shadow: 0 0 0 6px rgba(15, 107, 97, 0.09);
+    }
+
+    .topline .divider {
+      width: 1px;
+      height: 22px;
+      background: rgba(15, 107, 97, 0.28);
+    }
+
+    .top-right {
+      position: absolute;
+      top: 4px;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 24px;
+      border: 1px solid rgba(15, 107, 97, 0.16);
+      border-radius: 999px;
+      color: #43645f;
+      background: rgba(255, 255, 255, 0.5);
+      font-size: 21px;
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+
+    .top-right i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #24927f;
+    }
+
+    h1 {
+      margin-top: 30px;
+      color: var(--ink);
+      font-size: 86px;
+      font-weight: 720;
+      line-height: 112px;
+      letter-spacing: -2.4px;
+    }
+
+    h1 em {
+      color: var(--primary);
+      font-style: normal;
+    }
+
+    .subtitle {
+      margin-top: 13px;
+      color: var(--muted);
+      font-size: 28px;
+      font-weight: 450;
+      line-height: 42px;
+      letter-spacing: 0.1px;
+    }
+
+    .phones {
+      display: grid;
+      grid-template-columns: repeat(4, 522px);
+      gap: 48px;
+      margin-top: 41px;
+    }
+
+    .item {
+      width: 522px;
+    }
+
+    .phone {
+      width: 522px;
+      height: 1160px;
+      overflow: hidden;
+      border: 1px solid rgba(16, 67, 59, 0.1);
+      border-radius: 35px;
+      background: #f3f6f6;
+      box-shadow:
+        0 36px 72px rgba(13, 55, 49, 0.14),
+        0 9px 24px rgba(13, 55, 49, 0.08);
+    }
+
+    .phone img {
+      display: block;
+      width: 522px;
+      height: 1160px;
+      object-fit: cover;
+    }
+
+    .caption {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin-top: 23px;
+      line-height: 1.2;
+    }
+
+    .caption .num {
+      color: var(--primary);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+    }
+
+    .caption h2 {
+      color: var(--ink);
+      font-size: 31px;
+      font-weight: 680;
+      letter-spacing: -0.35px;
+    }
+
+    .item p {
+      margin-top: 9px;
+      color: #637976;
+      font-size: 24px;
+      font-weight: 450;
+      line-height: 36px;
+      letter-spacing: 0.05px;
+    }
+
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 31px;
+      padding-top: 29px;
+      border-top: 1px solid var(--line);
+    }
+
+    .keywords {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .keywords .label {
+      margin-right: 4px;
+      color: #58726e;
+      font-size: 23px;
+      font-weight: 550;
+      letter-spacing: 1px;
+    }
+
+    .chip {
+      padding: 10px 22px;
+      border: 1px solid rgba(15, 107, 97, 0.15);
+      border-radius: 999px;
+      color: #285b54;
+      background: rgba(255, 255, 255, 0.54);
+      font-size: 22px;
+      font-weight: 500;
+      line-height: 29px;
+    }
+
+    .spec {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      color: #5e7472;
+      font-size: 22px;
+      font-weight: 450;
+    }
+
+    .spec b {
+      color: #284440;
+      font-weight: 600;
+    }
+
+    .spec .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #7c9a95;
+    }
+
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 26px;
+      padding-left: 25px;
+      border-left: 1px solid var(--line);
+    }
+
+    .swatch {
+      width: 25px;
+      height: 25px;
+      border: 1px solid rgba(17, 57, 50, 0.1);
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <header>
+      <div class="topline">
+        <span class="mark"></span>
+        <span>AUTOPUNCH</span>
+        <span class="divider"></span>
+        <span>UI DIRECTION / 01</span>
+      </div>
+      <div class="top-right"><i></i>概念稿 · 界面内为示例数据</div>
+      <h1>让自动化，<em>安静而清晰。</em></h1>
+      <p class="subtitle">保留设置页的克制，把主界面整理成一套有秩序、可信赖的日常工具。</p>
+    </header>
+
+    <section class="phones">
+      <article class="item">
+        <div class="phone"><img src="checkin.png" alt="自动打卡界面概念稿"></div>
+        <div class="caption"><span class="num">01</span><h2>自动打卡</h2></div>
+        <p>一个主操作，其余自动让路</p>
+      </article>
+      <article class="item">
+        <div class="phone"><img src="tieba.png" alt="贴吧签到界面概念稿"></div>
+        <div class="caption"><span class="num">02</span><h2>贴吧签到</h2></div>
+        <p>结果从空白框变成签到清单</p>
+      </article>
+      <article class="item">
+        <div class="phone"><img src="bilibili.png" alt="B站助手界面概念稿"></div>
+        <div class="caption"><span class="num">03</span><h2>B站助手</h2></div>
+        <p>账户、任务与结果分层呈现</p>
+      </article>
+      <article class="item">
+        <div class="phone"><img src="heybox.png" alt="小黑盒界面概念稿"></div>
+        <div class="caption"><span class="num">04</span><h2>小黑盒</h2></div>
+        <p>同一套任务语言，克制统一</p>
+      </article>
+    </section>
+
+    <footer>
+      <div class="keywords">
+        <span class="label">视觉基调</span>
+        <span class="chip">单一雾青主色</span>
+        <span class="chip">低噪声留白</span>
+        <span class="chip">状态先行</span>
+        <span class="chip">大触达面积</span>
+      </div>
+      <div class="spec">
+        <span><b>28 dp</b> 页面标题</span>
+        <i class="dot"></i>
+        <span><b>52 dp</b> 主按钮</span>
+        <i class="dot"></i>
+        <span><b>20 dp</b> 卡片圆角</span>
+        <span class="swatches" aria-label="配色：雾青、墨色、月白、浅雾、暖金、警示红">
+          <i class="swatch" style="background:#0f6b61"></i>
+          <i class="swatch" style="background:#18242d"></i>
+          <i class="swatch" style="background:#ffffff"></i>
+          <i class="swatch" style="background:#e4f2ee"></i>
+          <i class="swatch" style="background:#9a641e"></i>
+          <i class="swatch" style="background:#b25c5c"></i>
+        </span>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

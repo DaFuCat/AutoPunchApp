@@ -141,7 +141,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         menu.add(Menu.NONE, NAV_ID_SETTINGS, 999, "设置")
-                .setIcon(android.R.drawable.ic_menu_preferences);
+                .setIcon(com.puch.autopunchapp.core.R.drawable.ic_mist_settings);
 
         bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
@@ -222,7 +222,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         menu.add(Menu.NONE, NAV_ID_SETTINGS, 999, "设置")
-                .setIcon(android.R.drawable.ic_menu_preferences);
+                .setIcon(com.puch.autopunchapp.core.R.drawable.ic_mist_settings);
 
         if (!featureFragments.isEmpty()) {
             String firstId = featureFragments.keySet().iterator().next();

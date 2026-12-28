@@ -33,7 +33,7 @@ public class TiebaFeature implements AutoFeature {
 
     @Override
     public int getNavIconResId() {
-        return android.R.drawable.ic_menu_edit;
+        return com.puch.autopunchapp.core.R.drawable.ic_mist_chat;
     }
 
     @Override

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="4dp"
+    android:paddingBottom="3dp">
+
+    <ImageView
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:background="@drawable/bg_mist_empty_icon"
+        android:contentDescription="@null"
+        android:padding="9dp"
+        android:src="@drawable/ic_mist_list"
+        android:tint="@color/mist_muted" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_empty_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:lineSpacingMultiplier="1.12"
+            android:text="还没有任务结果"
+            android:textColor="#FF344C56"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tv_empty_sub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:lineSpacingMultiplier="1.12"
+            android:text="点击上方按钮开始，完成状态会汇总在这里"
+            android:textColor="@color/mist_faint"
+            android:textSize="11sp" />
+    </LinearLayout>
+</LinearLayout>

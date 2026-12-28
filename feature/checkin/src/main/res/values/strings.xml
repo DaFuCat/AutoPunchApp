@@ -50,4 +50,23 @@
     <string name="out_of_range">范围外</string>
     <string name="common_device">常用</string>
     <string name="uncommon_device">非常用</string>
+
+    <!-- 雾青主界面 -->
+    <string name="checkin_auto_tasks_enabled">自动任务已开启</string>
+    <string name="checkin_current_time_label">当前时间</string>
+    <string name="checkin_today_done">今日已打卡</string>
+    <string name="checkin_today_none">今日暂无记录</string>
+    <string name="checkin_current_location_label">当前打卡地点</string>
+    <string name="checkin_current_address">湖南省长沙市岳麓区金星中路469号湖南省药品监督管理局</string>
+    <string name="checkin_today_records">今日记录</string>
+    <string name="checkin_refresh">刷新</string>
+    <string name="checkin_tools_label">工具</string>
+    <string name="checkin_export_log_title">导出运行日志</string>
+    <string name="checkin_clear_login_title">清除登录</string>
+    <string name="checkin_record_title">打卡记录</string>
+    <string name="checkin_empty_title">今天还没有打卡记录</string>
+    <string name="checkin_empty_hint">到点会自动打卡，也可以随时手动打卡</string>
+    <string name="checkin_range_badge_out">范围外</string>
+    <string name="common_device_full">常用设备</string>
+    <string name="uncommon_device_full">非常用设备</string>
 </resources>

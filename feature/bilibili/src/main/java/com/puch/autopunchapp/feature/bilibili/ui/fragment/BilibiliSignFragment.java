@@ -1,10 +1,9 @@
 package com.puch.autopunchapp.feature.bilibili.ui.fragment;
 
-import com.puch.autopunchapp.feature.bilibili.R;
 import com.puch.autopunchapp.core.base.BaseLogFragment;
-import com.puch.autopunchapp.core.base.TaskResult;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
+import com.puch.autopunchapp.feature.bilibili.R;
 import com.puch.autopunchapp.feature.bilibili.api.BilibiliApiClient;
 import com.puch.autopunchapp.feature.bilibili.config.BilibiliConstants;
 import com.puch.autopunchapp.feature.bilibili.model.DailyRewardInfo;
@@ -17,13 +16,17 @@ import com.puch.autopunchapp.feature.bilibili.task.BilibiliMangaTask;
 import com.puch.autopunchapp.feature.bilibili.task.BilibiliVipBigPointTask;
 import com.puch.autopunchapp.feature.bilibili.task.BilibiliVipTask;
 
-import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Bundle;
-import android.view.Gravity;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -44,8 +47,9 @@ public class BilibiliSignFragment extends BaseLogFragment {
     private Button btnBigPointTask;
     private Button btnAllTasks;
     private LinearLayout llResults;
+    private TextView tvResultsBadge, tvResultsMeta;
 
-    // 用户面板视图
+    private TextView tvAvatar;
     private TextView tvUserName;
     private TextView tvUserLevel;
     private TextView btnRefreshInfo;
@@ -54,10 +58,13 @@ public class BilibiliSignFragment extends BaseLogFragment {
     private TextView tvCoins;
     private TextView tvBcoin;
     private TextView tvVipStatus;
+    private ImageView ivVipCrown;
+    private TextView tvDailyCount;
     private TextView tvTaskLogin;
     private TextView tvTaskWatch;
     private TextView tvTaskCoin;
     private TextView tvTaskShare;
+    private boolean hasUserInfo;
 
     @Nullable
     @Override
@@ -79,6 +86,8 @@ public class BilibiliSignFragment extends BaseLogFragment {
         btnBigPointTask = view.findViewById(R.id.btn_bigpoint_task);
         btnAllTasks = view.findViewById(R.id.btn_all_tasks);
         llResults = view.findViewById(R.id.ll_results);
+        tvResultsBadge = view.findViewById(R.id.tv_results_badge);
+        tvResultsMeta = view.findViewById(R.id.tv_results_meta);
 
         btnDailyTask.setOnClickListener(v -> runSingleTask("daily"));
         btnLiveTask.setOnClickListener(v -> runSingleTask("live"));
@@ -87,9 +96,10 @@ public class BilibiliSignFragment extends BaseLogFragment {
         btnBigPointTask.setOnClickListener(v -> runSingleTask("bigpoint"));
         btnAllTasks.setOnClickListener(v -> runAllTasks());
 
-        initLogViewsIfEnabled(view, R.id.sv_logs, R.id.tv_logs, R.id.card_logs);
+        initLogViewsIfEnabled(view, R.id.sv_logs, R.id.tv_logs, R.id.card_logs,
+                R.id.layout_log_header, R.id.layout_log_body, R.id.iv_log_chevron);
 
-        // 初始化用户面板视图
+        tvAvatar = view.findViewById(R.id.tv_avatar);
         tvUserName = view.findViewById(R.id.tv_user_name);
         tvUserLevel = view.findViewById(R.id.tv_user_level);
         btnRefreshInfo = view.findViewById(R.id.btn_refresh_info);
@@ -98,13 +108,15 @@ public class BilibiliSignFragment extends BaseLogFragment {
         tvCoins = view.findViewById(R.id.tv_coins);
         tvBcoin = view.findViewById(R.id.tv_bcoin);
         tvVipStatus = view.findViewById(R.id.tv_vip_status);
+        ivVipCrown = view.findViewById(R.id.iv_vip_crown);
+        tvDailyCount = view.findViewById(R.id.tv_daily_count);
         tvTaskLogin = view.findViewById(R.id.tv_task_login);
         tvTaskWatch = view.findViewById(R.id.tv_task_watch);
         tvTaskCoin = view.findViewById(R.id.tv_task_coin);
         tvTaskShare = view.findViewById(R.id.tv_task_share);
 
         btnRefreshInfo.setOnClickListener(v -> loadUserInfo());
-
+        showEmptyResults();
         loadUserInfo();
     }
 
@@ -112,66 +124,133 @@ public class BilibiliSignFragment extends BaseLogFragment {
         AppSettings settings = new AppSettings(requireContext());
         String cookie = settings.getBilibiliCookie();
         if (cookie == null || cookie.isEmpty()) {
-            tvUserName.setText("未配置Cookie");
+            hasUserInfo = false;
+            renderUnavailable(getString(R.string.bili_account_missing), getString(R.string.bili_exp_hint));
+            btnRefreshInfo.setEnabled(true);
             return;
         }
 
         btnRefreshInfo.setEnabled(false);
-        btnRefreshInfo.setText("刷新中...");
 
         new Thread(() -> {
             try {
                 BilibiliApiClient client = new BilibiliApiClient();
                 UserInfo userInfo = client.getUserInfo(cookie);
                 DailyRewardInfo rewardInfo = client.getDailyRewardInfo(cookie);
+                if (!isAdded()) {
+                    return;
+                }
                 requireActivity().runOnUiThread(() -> {
-                    updateUserInfoPanel(userInfo, rewardInfo);
+                    if (userInfo == null) {
+                        handleUserInfoFailure();
+                    } else {
+                        hasUserInfo = true;
+                        updateUserInfoPanel(userInfo, rewardInfo);
+                    }
                     btnRefreshInfo.setEnabled(true);
-                    btnRefreshInfo.setText("刷新");
                 });
             } catch (Exception e) {
+                AppLogger.log("获取B站用户信息失败: " + e.getMessage());
+                if (!isAdded()) {
+                    return;
+                }
                 requireActivity().runOnUiThread(() -> {
-                    AppLogger.log("获取B站用户信息失败: " + e.getMessage());
+                    handleUserInfoFailure();
                     btnRefreshInfo.setEnabled(true);
-                    btnRefreshInfo.setText("刷新");
                 });
             }
         }).start();
     }
 
-    private void updateUserInfoPanel(UserInfo info, DailyRewardInfo reward) {
-        if (info == null) return;
+    private void handleUserInfoFailure() {
+        if (!hasUserInfo) {
+            renderUnavailable(getString(R.string.bili_account_unavailable), getString(R.string.bili_exp_retry_hint));
+        }
+    }
 
-        tvUserName.setText(info.uname.isEmpty() ? "未知用户" : info.uname);
+    private void renderUnavailable(String name, String expHint) {
+        tvAvatar.setText("B");
+        tvUserName.setText(name);
+        tvUserLevel.setVisibility(View.GONE);
+        tvExp.setText(expHint);
+        tvExp.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0);
+        tvCoins.setText("—");
+        tvBcoin.setText("—");
+        tvVipStatus.setText("—");
+        tvVipStatus.setTextColor(requireContext().getColor(com.puch.autopunchapp.core.R.color.mist_muted));
+        ivVipCrown.setVisibility(View.GONE);
+        pbExp.setProgress(0);
+        updateTaskStatus(tvTaskLogin, false);
+        updateTaskStatus(tvTaskWatch, false);
+        updateTaskStatus(tvTaskCoin, false);
+        updateTaskStatus(tvTaskShare, false);
+        updateDailyCount(0);
+    }
+
+    private void updateUserInfoPanel(UserInfo info, DailyRewardInfo reward) {
+        if (info == null) {
+            return;
+        }
+        String name = info.uname == null || info.uname.isEmpty() ? "未知用户" : info.uname;
+        tvAvatar.setText(initialOf(name, "B"));
+        tvUserName.setText(name);
         tvUserLevel.setText("LV" + info.level);
+        tvUserLevel.setVisibility(View.VISIBLE);
         tvCoins.setText(String.valueOf(info.coins));
         tvBcoin.setText(String.valueOf(info.bcoin));
         tvVipStatus.setText(info.getVipText());
-        tvVipStatus.setTextColor(info.isVip() ? Color.parseColor("#FB7299") : Color.parseColor("#666666"));
+        boolean vip = info.isVip();
+        tvVipStatus.setTextColor(requireContext().getColor(vip
+                ? com.puch.autopunchapp.core.R.color.mist_amber_text
+                : com.puch.autopunchapp.core.R.color.mist_muted));
+        ivVipCrown.setVisibility(vip ? View.VISIBLE : View.GONE);
 
+        tvExp.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                com.puch.autopunchapp.core.R.drawable.ic_mist_star_small, 0, 0, 0);
         if (info.nextExp > 0) {
             pbExp.setProgress(info.getExpProgress());
-            tvExp.setText("经验: " + info.currentExp + " / " + info.nextExp);
+            tvExp.setText("经验 " + info.currentExp + " / " + info.nextExp);
         } else if (info.level >= 6) {
             pbExp.setProgress(100);
-            tvExp.setText("经验: " + info.currentExp + " (已满级)");
+            tvExp.setText("经验 " + info.currentExp + " · 已满级");
         } else {
             pbExp.setProgress(0);
-            tvExp.setText("经验: - / -");
+            tvExp.setText(R.string.bili_exp_unknown);
         }
 
-        updateTaskStatus(tvTaskLogin, reward != null && reward.login);
-        updateTaskStatus(tvTaskWatch, reward != null && reward.watch);
-        updateTaskStatus(tvTaskCoin, reward != null && reward.coins);
-        updateTaskStatus(tvTaskShare, reward != null && reward.share);
+        boolean login = reward != null && reward.login;
+        boolean watch = reward != null && reward.watch;
+        boolean coins = reward != null && reward.coins;
+        boolean share = reward != null && reward.share;
+        updateTaskStatus(tvTaskLogin, login);
+        updateTaskStatus(tvTaskWatch, watch);
+        updateTaskStatus(tvTaskCoin, coins);
+        updateTaskStatus(tvTaskShare, share);
+        updateDailyCount((login ? 1 : 0) + (watch ? 1 : 0) + (coins ? 1 : 0) + (share ? 1 : 0));
     }
 
     private void updateTaskStatus(TextView tv, boolean completed) {
-        tv.setText(completed ? tv.getText().toString().replace("○ ", "✓ ") : tv.getText().toString().replace("✓ ", "○ "));
-        if (!tv.getText().toString().startsWith("✓") && !tv.getText().toString().startsWith("○")) {
-            tv.setText((completed ? "✓ " : "○ ") + tv.getText().toString());
+        tv.setSelected(completed);
+    }
+
+    private void updateDailyCount(int completed) {
+        SpannableStringBuilder count = new SpannableStringBuilder();
+        String number = String.valueOf(completed);
+        count.append(number);
+        count.setSpan(new ForegroundColorSpan(requireContext().getColor(
+                com.puch.autopunchapp.core.R.color.mist_primary)), 0, number.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        count.setSpan(new StyleSpan(Typeface.BOLD), 0, number.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        count.append(getString(R.string.bili_daily_count, 4));
+        tvDailyCount.setText(count);
+    }
+
+    private String initialOf(String name, String fallback) {
+        if (name == null || name.trim().isEmpty()) {
+            return fallback;
         }
-        tv.setTextColor(completed ? Color.parseColor("#4CAF50") : Color.parseColor("#999999"));
+        String trimmed = name.trim();
+        return new String(Character.toChars(trimmed.codePointAt(0))).toUpperCase();
     }
 
     private boolean checkCookie() {
@@ -194,6 +273,13 @@ public class BilibiliSignFragment extends BaseLogFragment {
         btnAllTasks.setEnabled(enabled);
     }
 
+    private void prepareForRun() {
+        llResults.removeAllViews();
+        tvResultsBadge.setVisibility(View.GONE);
+        tvResultsMeta.setText(R.string.bili_result_running);
+        tvResultsMeta.setVisibility(View.VISIBLE);
+    }
+
     private void runSingleTask(String taskType) {
         if (!checkCookie()) return;
 
@@ -203,7 +289,7 @@ public class BilibiliSignFragment extends BaseLogFragment {
         boolean enableCharge = settings.isEnableBilibiliCharge();
 
         setButtonsEnabled(false);
-        llResults.removeAllViews();
+        prepareForRun();
 
         new Thread(() -> {
             List<TaskRecord> records = new ArrayList<>();
@@ -239,12 +325,17 @@ public class BilibiliSignFragment extends BaseLogFragment {
                         bigPointTask.execute();
                         records.add(new TaskRecord(BilibiliConstants.TASK_NAME_BIG_POINT, bigPointTask.getResult() != null && bigPointTask.getResult().isSuccess(), "完成"));
                         break;
+                    default:
+                        break;
                 }
             } catch (Exception e) {
                 AppLogger.log("任务执行异常: " + e.getMessage());
                 records.add(new TaskRecord("任务", false, "异常: " + e.getMessage()));
             }
 
+            if (!isAdded()) {
+                return;
+            }
             requireActivity().runOnUiThread(() -> {
                 displayResults(records);
                 setButtonsEnabled(true);
@@ -262,11 +353,14 @@ public class BilibiliSignFragment extends BaseLogFragment {
         boolean enableCharge = settings.isEnableBilibiliCharge();
 
         setButtonsEnabled(false);
-        llResults.removeAllViews();
+        prepareForRun();
 
         new Thread(() -> {
             BilibiliSignEngine engine = new BilibiliSignEngine(cookie, chargeUpId, enableCharge, false, settings);
             List<TaskRecord> records = engine.executeAll();
+            if (!isAdded()) {
+                return;
+            }
             requireActivity().runOnUiThread(() -> {
                 displayResults(records);
                 setButtonsEnabled(true);
@@ -275,99 +369,76 @@ public class BilibiliSignFragment extends BaseLogFragment {
         }).start();
     }
 
+    private void showEmptyResults() {
+        llResults.removeAllViews();
+        View empty = LayoutInflater.from(requireContext()).inflate(
+                com.puch.autopunchapp.core.R.layout.item_mist_empty_state, llResults, false);
+        ((TextView) empty.findViewById(com.puch.autopunchapp.core.R.id.tv_empty_title))
+                .setText(R.string.bili_result_empty_title);
+        ((TextView) empty.findViewById(com.puch.autopunchapp.core.R.id.tv_empty_sub))
+                .setText(R.string.bili_result_empty_hint);
+        llResults.addView(empty);
+    }
+
     private void displayResults(List<TaskRecord> records) {
         llResults.removeAllViews();
-        if (records.isEmpty()) {
-            TextView tv = new TextView(requireContext());
-            tv.setText(BilibiliConstants.TABLE_EMPTY_MESSAGE);
-            tv.setTextSize(BilibiliConstants.TEXT_SIZE_EMPTY);
-            tv.setPadding(0, BilibiliConstants.PADDING_EMPTY_VERTICAL, 0, BilibiliConstants.PADDING_EMPTY_VERTICAL);
-            llResults.addView(tv);
+        if (records == null || records.isEmpty()) {
+            tvResultsMeta.setText(R.string.bili_result_none);
+            tvResultsMeta.setVisibility(View.VISIBLE);
+            tvResultsBadge.setVisibility(View.GONE);
+            showEmptyResults();
             return;
         }
 
-        addResultHeader();
+        int successCount = 0;
         for (TaskRecord record : records) {
-            addResultRow(record);
+            if (record.success) {
+                successCount++;
+            }
+        }
+        updateResultsBadge(successCount, records.size());
+        for (int i = 0; i < records.size(); i++) {
+            addResultRow(records.get(i), i == records.size() - 1);
         }
     }
 
-    private void addResultHeader() {
-        LinearLayout row = new LinearLayout(requireContext());
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(0, BilibiliConstants.PADDING_ROW_VERTICAL, 0, BilibiliConstants.PADDING_ROW_VERTICAL);
-        row.setBackgroundColor(BilibiliConstants.COLOR_HEADER_BG);
-
-        TextView tvName = new TextView(requireContext());
-        tvName.setText(BilibiliConstants.TABLE_HEADER_NAME);
-        tvName.setTextSize(BilibiliConstants.TEXT_SIZE_HEADER);
-        tvName.setTypeface(null, android.graphics.Typeface.BOLD);
-        tvName.setTextColor(BilibiliConstants.COLOR_HEADER_TEXT);
-        tvName.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, BilibiliConstants.WEIGHT_COLUMN_NAME));
-        tvName.setPadding(BilibiliConstants.PADDING_ROW_HORIZONTAL, 0, 0, 0);
-
-        TextView tvStatus = new TextView(requireContext());
-        tvStatus.setText(BilibiliConstants.TABLE_HEADER_STATUS);
-        tvStatus.setTextSize(BilibiliConstants.TEXT_SIZE_HEADER);
-        tvStatus.setTypeface(null, android.graphics.Typeface.BOLD);
-        tvStatus.setTextColor(BilibiliConstants.COLOR_HEADER_TEXT);
-        tvStatus.setGravity(Gravity.CENTER);
-        tvStatus.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, BilibiliConstants.WEIGHT_COLUMN_STATUS));
-
-        TextView tvMsg = new TextView(requireContext());
-        tvMsg.setText(BilibiliConstants.TABLE_HEADER_MESSAGE);
-        tvMsg.setTextSize(BilibiliConstants.TEXT_SIZE_HEADER);
-        tvMsg.setTypeface(null, android.graphics.Typeface.BOLD);
-        tvMsg.setTextColor(BilibiliConstants.COLOR_HEADER_TEXT);
-        tvMsg.setGravity(Gravity.CENTER);
-        tvMsg.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, BilibiliConstants.WEIGHT_COLUMN_MESSAGE));
-
-        row.addView(tvName);
-        row.addView(tvStatus);
-        row.addView(tvMsg);
-        llResults.addView(row);
-
-        addDivider();
+    private void updateResultsBadge(int successCount, int total) {
+        tvResultsMeta.setVisibility(View.GONE);
+        tvResultsBadge.setVisibility(View.VISIBLE);
+        if (successCount == total) {
+            tvResultsBadge.setText(R.string.bili_result_all_success);
+            tvResultsBadge.setBackgroundResource(com.puch.autopunchapp.core.R.drawable.bg_mist_badge_success);
+            tvResultsBadge.setTextColor(requireContext().getColor(com.puch.autopunchapp.core.R.color.mist_primary));
+            tvResultsBadge.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    com.puch.autopunchapp.core.R.drawable.ic_mist_check_small, 0, 0, 0);
+        } else {
+            tvResultsBadge.setText(successCount == 0
+                    ? getString(R.string.bili_result_failed)
+                    : getString(R.string.bili_result_partial, successCount, total));
+            tvResultsBadge.setBackgroundResource(com.puch.autopunchapp.core.R.drawable.bg_mist_badge_danger);
+            tvResultsBadge.setTextColor(requireContext().getColor(com.puch.autopunchapp.core.R.color.mist_rose_dark));
+            tvResultsBadge.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    com.puch.autopunchapp.core.R.drawable.ic_mist_warning_small, 0, 0, 0);
+        }
     }
 
-    private void addResultRow(TaskRecord record) {
-        LinearLayout row = new LinearLayout(requireContext());
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(0, BilibiliConstants.PADDING_ROW_VERTICAL, 0, BilibiliConstants.PADDING_ROW_VERTICAL);
-
-        TextView tvName = new TextView(requireContext());
-        tvName.setText(record.taskName);
-        tvName.setTextSize(BilibiliConstants.TEXT_SIZE_ROW);
-        tvName.setTextColor(BilibiliConstants.COLOR_ROW_TEXT);
-        tvName.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, BilibiliConstants.WEIGHT_COLUMN_NAME));
-        tvName.setPadding(BilibiliConstants.PADDING_ROW_HORIZONTAL, 0, 0, 0);
-
-        TextView tvStatus = new TextView(requireContext());
-        tvStatus.setText(record.success ? BilibiliConstants.TABLE_STATUS_SUCCESS : BilibiliConstants.TABLE_STATUS_FAILURE);
-        tvStatus.setTextSize(BilibiliConstants.TEXT_SIZE_ROW);
-        tvStatus.setTextColor(record.success ? BilibiliConstants.COLOR_STATUS_SUCCESS : BilibiliConstants.COLOR_STATUS_FAILURE);
-        tvStatus.setGravity(Gravity.CENTER);
-        tvStatus.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, BilibiliConstants.WEIGHT_COLUMN_STATUS));
-
-        TextView tvMsg = new TextView(requireContext());
-        tvMsg.setText(record.message);
-        tvMsg.setTextSize(BilibiliConstants.TEXT_SIZE_ROW);
-        tvMsg.setTextColor(BilibiliConstants.COLOR_MESSAGE_TEXT);
-        tvMsg.setGravity(Gravity.CENTER);
-        tvMsg.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, BilibiliConstants.WEIGHT_COLUMN_MESSAGE));
-
-        row.addView(tvName);
-        row.addView(tvStatus);
-        row.addView(tvMsg);
+    private void addResultRow(TaskRecord record, boolean isLast) {
+        View row = LayoutInflater.from(requireContext()).inflate(
+                com.puch.autopunchapp.core.R.layout.item_mist_task_result, llResults, false);
+        TextView title = row.findViewById(com.puch.autopunchapp.core.R.id.tv_task_result_title);
+        TextView message = row.findViewById(com.puch.autopunchapp.core.R.id.tv_task_result_message);
+        TextView status = row.findViewById(com.puch.autopunchapp.core.R.id.tv_task_result_status);
+        title.setText(record.taskName == null || record.taskName.isEmpty() ? "任务" : record.taskName);
+        message.setText(record.message == null || record.message.isEmpty() ? "—" : record.message);
+        status.setText(record.success ? R.string.bili_result_status_success : R.string.bili_result_status_failure);
+        status.setBackgroundResource(record.success
+                ? com.puch.autopunchapp.core.R.drawable.bg_mist_badge_success
+                : com.puch.autopunchapp.core.R.drawable.bg_mist_badge_danger);
+        status.setTextColor(requireContext().getColor(record.success
+                ? com.puch.autopunchapp.core.R.color.mist_primary
+                : com.puch.autopunchapp.core.R.color.mist_rose_dark));
+        row.findViewById(com.puch.autopunchapp.core.R.id.view_task_result_divider)
+                .setVisibility(isLast ? View.GONE : View.VISIBLE);
         llResults.addView(row);
-
-        addDivider();
-    }
-
-    private void addDivider() {
-        View divider = new View(requireContext());
-        divider.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, BilibiliConstants.DIVIDER_HEIGHT));
-        divider.setBackgroundColor(BilibiliConstants.COLOR_DIVIDER);
-        llResults.addView(divider);
     }
 }

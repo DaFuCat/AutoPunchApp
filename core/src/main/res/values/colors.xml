@@ -16,4 +16,32 @@
 
     <!-- 分割线 -->
     <color name="divider">#FFEEEEEE</color>
+
+    <!-- 雾青主界面视觉系统：仅供主页面与共用底栏使用，不覆盖设置页既有配色 -->
+    <color name="mist_ink">#FF18242D</color>
+    <color name="mist_text">#FF2D3E49</color>
+    <color name="mist_muted">#FF5F727E</color>
+    <color name="mist_faint">#FF647984</color>
+    <color name="mist_page">#FFF3F6F6</color>
+    <color name="mist_card">#FFFFFFFF</color>
+    <color name="mist_line">#FFE7ECEE</color>
+    <color name="mist_line_soft">#FFE9EEF0</color>
+    <color name="mist_divider">#FFEDF1F3</color>
+    <color name="mist_primary">#FF0F6B61</color>
+    <color name="mist_primary_deep">#FF0B5D54</color>
+    <color name="mist_primary_soft">#FFE4F2EE</color>
+    <color name="mist_primary_softer">#FFEDF7F4</color>
+    <color name="mist_surface_muted">#FFF4F7F8</color>
+    <color name="mist_surface_soft">#FFF6F8F9</color>
+    <color name="mist_amber">#FF9A641E</color>
+    <color name="mist_amber_text">#FF8A5A16</color>
+    <color name="mist_amber_soft">#FFFFF0DD</color>
+    <color name="mist_amber_line">#FFF0E3D2</color>
+    <color name="mist_error_bg">#FFFFFDF9</color>
+    <color name="mist_rose">#FFB25C5C</color>
+    <color name="mist_rose_dark">#FFA14F4F</color>
+    <color name="mist_rose_soft">#FFFAECEC</color>
+    <color name="mist_button_disabled">#FFB7C8C5</color>
+    <color name="mist_button_ripple">#33FFFFFF</color>
+    <color name="mist_ripple_soft">#1F0F6B61</color>
 </resources>

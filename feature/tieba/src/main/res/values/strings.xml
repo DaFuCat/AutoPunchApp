@@ -7,4 +7,17 @@
     <string name="forum_name_header">贴吧名称</string>
     <string name="status_header">状态</string>
     <string name="bonus_header">经验</string>
+
+    <!-- 雾青主界面 -->
+    <string name="tieba_batch_title">批量签到</string>
+    <string name="tieba_batch_desc">为已关注的贴吧一键签到</string>
+    <string name="tieba_result_title">签到结果</string>
+    <string name="tieba_result_idle">尚未执行</string>
+    <string name="tieba_result_none">暂无记录</string>
+    <string name="tieba_result_empty_title">还没有签到结果</string>
+    <string name="tieba_result_empty_hint">点击上方按钮，开始为已关注的贴吧签到</string>
+    <string name="tieba_result_all_success">全部成功</string>
+    <string name="tieba_result_failed">签到失败</string>
+    <string name="tieba_result_partial">成功 %1$d / %2$d</string>
+    <string name="tieba_points_format">+%1$d 积分</string>
 </resources>

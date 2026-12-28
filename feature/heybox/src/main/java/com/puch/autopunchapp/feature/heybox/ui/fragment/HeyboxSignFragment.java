@@ -1,19 +1,22 @@
 package com.puch.autopunchapp.feature.heybox.ui.fragment;
 
-import com.puch.autopunchapp.feature.heybox.R;
 import com.puch.autopunchapp.core.base.BaseLogFragment;
 import com.puch.autopunchapp.core.base.TaskResult;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
+import com.puch.autopunchapp.feature.heybox.R;
 import com.puch.autopunchapp.feature.heybox.api.HeyboxApiClient;
 import com.puch.autopunchapp.feature.heybox.config.HeyboxConstants;
 import com.puch.autopunchapp.feature.heybox.manager.HeyboxLoginManager;
 import com.puch.autopunchapp.feature.heybox.model.HeyboxUserInfo;
 import com.puch.autopunchapp.feature.heybox.task.HeyboxSignTask;
-import android.content.Intent;
-import android.graphics.Color;
+
+import android.graphics.Typeface;
 import android.os.Bundle;
-import android.view.Gravity;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -28,15 +31,19 @@ import androidx.annotation.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class HeyboxSignFragment extends BaseLogFragment {
 
     private Button btnSign;
     private Button btnShareTasks;
     private Button btnAllTasks;
+    private Button btnRetryInfo;
     private LinearLayout llResults;
+    private TextView tvResultsBadge, tvResultsMeta;
 
-    // 用户面板视图
+    private View cardUserInfo, cardAccountError;
+    private TextView tvAvatar;
     private TextView tvUserName;
     private TextView tvUserLevel;
     private TextView btnRefreshInfo;
@@ -44,6 +51,8 @@ public class HeyboxSignFragment extends BaseLogFragment {
     private TextView tvContinuousDays;
     private TextView tvExpValue;
     private ProgressBar progressExp;
+    private TextView tvErrorTitle, tvErrorDesc;
+    private boolean hasUserInfo;
 
     @Nullable
     @Override
@@ -61,15 +70,21 @@ public class HeyboxSignFragment extends BaseLogFragment {
         btnSign = view.findViewById(R.id.btn_sign);
         btnShareTasks = view.findViewById(R.id.btn_share_tasks);
         btnAllTasks = view.findViewById(R.id.btn_all_tasks);
+        btnRetryInfo = view.findViewById(R.id.btn_retry_info);
         llResults = view.findViewById(R.id.ll_results);
+        tvResultsBadge = view.findViewById(R.id.tv_results_badge);
+        tvResultsMeta = view.findViewById(R.id.tv_results_meta);
 
         btnSign.setOnClickListener(v -> runSingleTask("sign"));
         btnShareTasks.setOnClickListener(v -> runSingleTask("share"));
         btnAllTasks.setOnClickListener(v -> runAllTasks());
 
-        initLogViewsIfEnabled(view, R.id.sv_logs, R.id.tv_logs, R.id.card_logs);
+        initLogViewsIfEnabled(view, R.id.sv_logs, R.id.tv_logs, R.id.card_logs,
+                R.id.layout_log_header, R.id.layout_log_body, R.id.iv_log_chevron);
 
-        // 初始化用户面板视图
+        cardUserInfo = view.findViewById(R.id.card_user_info);
+        cardAccountError = view.findViewById(R.id.card_account_error);
+        tvAvatar = view.findViewById(R.id.tv_avatar);
         tvUserName = view.findViewById(R.id.tv_user_name);
         tvUserLevel = view.findViewById(R.id.tv_user_level);
         btnRefreshInfo = view.findViewById(R.id.btn_refresh_info);
@@ -77,9 +92,12 @@ public class HeyboxSignFragment extends BaseLogFragment {
         tvContinuousDays = view.findViewById(R.id.tv_continuous_days);
         tvExpValue = view.findViewById(R.id.tv_exp_value);
         progressExp = view.findViewById(R.id.progress_exp);
+        tvErrorTitle = view.findViewById(R.id.tv_error_title);
+        tvErrorDesc = view.findViewById(R.id.tv_error_desc);
 
         btnRefreshInfo.setOnClickListener(v -> loadUserInfo());
-
+        btnRetryInfo.setOnClickListener(v -> loadUserInfo());
+        showEmptyResults();
         loadUserInfo();
     }
 
@@ -87,13 +105,14 @@ public class HeyboxSignFragment extends BaseLogFragment {
         AppSettings settings = new AppSettings(requireContext());
         String cookie = settings.getHeyboxCookie();
         if (cookie == null || cookie.isEmpty()) {
-            tvUserName.setText("未配置Cookie");
+            hasUserInfo = false;
+            showAccountError(getString(R.string.heybox_account_missing_title),
+                    getString(R.string.heybox_account_missing_desc), false);
             return;
         }
 
         btnRefreshInfo.setEnabled(false);
-        btnRefreshInfo.setText("刷新中...");
-
+        showLoadingIfNeeded();
         new Thread(() -> {
             try {
                 AppSettings s = new AppSettings(requireContext());
@@ -104,41 +123,104 @@ public class HeyboxSignFragment extends BaseLogFragment {
                     AppLogger.log("HeyboxSignFragment: 获取连续签到天数=" + days);
                     userInfo.continuousDays = days;
                 }
+                if (!isAdded()) {
+                    return;
+                }
                 requireActivity().runOnUiThread(() -> {
                     if (userInfo == null) {
-                        tvUserName.setText("获取失败");
+                        handleUserInfoFailure();
                     } else {
+                        hasUserInfo = true;
+                        cardAccountError.setVisibility(View.GONE);
+                        cardUserInfo.setVisibility(View.VISIBLE);
                         updateUserInfoPanel(userInfo);
                     }
                     btnRefreshInfo.setEnabled(true);
-                    btnRefreshInfo.setText("刷新");
                 });
             } catch (Exception e) {
+                AppLogger.log("获取小黑盒用户信息失败: " + e.getMessage());
+                if (!isAdded()) {
+                    return;
+                }
                 requireActivity().runOnUiThread(() -> {
-                    AppLogger.log("获取小黑盒用户信息失败: " + e.getMessage());
-                    tvUserName.setText("获取失败");
+                    handleUserInfoFailure();
                     btnRefreshInfo.setEnabled(true);
-                    btnRefreshInfo.setText("刷新");
                 });
             }
         }).start();
     }
 
+    private void showLoadingIfNeeded() {
+        if (hasUserInfo) {
+            return;
+        }
+        cardAccountError.setVisibility(View.GONE);
+        cardUserInfo.setVisibility(View.VISIBLE);
+        tvAvatar.setText("盒");
+        tvUserName.setText(R.string.heybox_account_syncing);
+        tvUserLevel.setVisibility(View.GONE);
+        tvHcoin.setText("—");
+        tvContinuousDays.setText("—");
+        tvExpValue.setText("—");
+        progressExp.setProgress(0);
+    }
+
+    private void handleUserInfoFailure() {
+        if (!hasUserInfo) {
+            showAccountError(getString(R.string.heybox_account_failed_title),
+                    getString(R.string.heybox_account_failed_desc), true);
+        }
+    }
+
+    private void showAccountError(String title, String desc, boolean canRetry) {
+        cardUserInfo.setVisibility(View.GONE);
+        cardAccountError.setVisibility(View.VISIBLE);
+        tvErrorTitle.setText(title);
+        tvErrorDesc.setText(desc);
+        btnRetryInfo.setVisibility(canRetry ? View.VISIBLE : View.GONE);
+        btnRetryInfo.setEnabled(canRetry);
+    }
+
     private void updateUserInfoPanel(HeyboxUserInfo info) {
         if (info == null) return;
-
-        tvUserName.setText(info.username.isEmpty() ? "未知用户" : info.username);
+        String name = info.username == null || info.username.isEmpty() ? "未知用户" : info.username;
+        tvAvatar.setText(initialOf(name, "盒"));
+        tvUserName.setText(name);
         tvUserLevel.setText("LV" + info.level);
+        tvUserLevel.setVisibility(View.VISIBLE);
         tvHcoin.setText(String.valueOf(info.hCoin));
         tvContinuousDays.setText(info.continuousDays + "天");
         if (info.maxExp > 0) {
             int progress = Math.min(100, (int) ((long) info.exp * 100 / info.maxExp));
             progressExp.setProgress(progress);
-            tvExpValue.setText(info.exp + "/" + info.maxExp);
+            setExpValue(info.exp, info.maxExp);
         } else {
             progressExp.setProgress(0);
-            tvExpValue.setText(info.exp + "/-");
+            setExpValue(info.exp, -1);
         }
+    }
+
+    private void setExpValue(int exp, int maxExp) {
+        SpannableStringBuilder value = new SpannableStringBuilder();
+        String current = String.valueOf(exp);
+        value.append(current);
+        value.setSpan(new StyleSpan(Typeface.BOLD), 0, current.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        value.setSpan(new ForegroundColorSpan(requireContext().getColor(
+                com.puch.autopunchapp.core.R.color.mist_text)), 0, current.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        value.append(" / ");
+        int tailStart = value.length();
+        value.append(maxExp > 0 ? String.valueOf(maxExp) : "—");
+        value.setSpan(new ForegroundColorSpan(requireContext().getColor(
+                com.puch.autopunchapp.core.R.color.mist_faint)), tailStart, value.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        tvExpValue.setText(value);
+    }
+
+    private String initialOf(String name, String fallback) {
+        if (name == null || name.trim().isEmpty()) {
+            return fallback;
+        }
+        String trimmed = name.trim();
+        return new String(Character.toChars(trimmed.codePointAt(0))).toUpperCase(Locale.getDefault());
     }
 
     private boolean checkCookie() {
@@ -156,15 +238,22 @@ public class HeyboxSignFragment extends BaseLogFragment {
         btnAllTasks.setEnabled(enabled);
     }
 
+    private void prepareForRun() {
+        llResults.removeAllViews();
+        tvResultsBadge.setVisibility(View.GONE);
+        tvResultsMeta.setText(R.string.heybox_result_running);
+        tvResultsMeta.setVisibility(View.VISIBLE);
+    }
+
     private void runSingleTask(String taskType) {
         if (!checkCookie()) return;
 
         AppSettings settings = new AppSettings(requireContext());
         String cookie = settings.getHeyboxCookie();
-        
+
         setButtonsEnabled(false);
-        llResults.removeAllViews();
-        
+        prepareForRun();
+
         new Thread(() -> {
             List<TaskRecord> records = new ArrayList<>();
             try {
@@ -188,12 +277,17 @@ public class HeyboxSignFragment extends BaseLogFragment {
                         records.add(new TaskRecord(HeyboxConstants.TASK_NAME_SHARE_GAME, shareGame, shareGame ? "完成" : "失败"));
                         records.add(new TaskRecord(HeyboxConstants.TASK_NAME_SHARE_REVIEW, shareReview, shareReview ? "完成" : "失败"));
                         break;
+                    default:
+                        break;
                 }
             } catch (Exception e) {
                 AppLogger.log("任务执行异常: " + e.getMessage());
                 records.add(new TaskRecord("任务", false, "异常: " + e.getMessage()));
             }
-        
+
+            if (!isAdded()) {
+                return;
+            }
             requireActivity().runOnUiThread(() -> {
                 displayResults(records);
                 setButtonsEnabled(true);
@@ -206,7 +300,7 @@ public class HeyboxSignFragment extends BaseLogFragment {
         if (!checkCookie()) return;
 
         setButtonsEnabled(false);
-        llResults.removeAllViews();
+        prepareForRun();
 
         new Thread(() -> {
             AppSettings settings = new AppSettings(requireContext());
@@ -217,6 +311,9 @@ public class HeyboxSignFragment extends BaseLogFragment {
             List<TaskRecord> records = new ArrayList<>();
             records.add(new TaskRecord(HeyboxConstants.TASK_NAME_ALL, result != null && result.isSuccess(), result != null ? result.getMessage() : "未知"));
 
+            if (!isAdded()) {
+                return;
+            }
             requireActivity().runOnUiThread(() -> {
                 displayResults(records);
                 setButtonsEnabled(true);
@@ -225,100 +322,77 @@ public class HeyboxSignFragment extends BaseLogFragment {
         }).start();
     }
 
+    private void showEmptyResults() {
+        llResults.removeAllViews();
+        View empty = LayoutInflater.from(requireContext()).inflate(
+                com.puch.autopunchapp.core.R.layout.item_mist_empty_state, llResults, false);
+        ((TextView) empty.findViewById(com.puch.autopunchapp.core.R.id.tv_empty_title))
+                .setText(R.string.heybox_result_empty_title);
+        ((TextView) empty.findViewById(com.puch.autopunchapp.core.R.id.tv_empty_sub))
+                .setText(R.string.heybox_result_empty_hint);
+        llResults.addView(empty);
+    }
+
     private void displayResults(List<TaskRecord> records) {
         llResults.removeAllViews();
-        if (records.isEmpty()) {
-            TextView tv = new TextView(requireContext());
-            tv.setText(HeyboxConstants.TABLE_EMPTY_MESSAGE);
-            tv.setTextSize(HeyboxConstants.TEXT_SIZE_EMPTY);
-            tv.setPadding(0, HeyboxConstants.PADDING_EMPTY_VERTICAL, 0, HeyboxConstants.PADDING_EMPTY_VERTICAL);
-            llResults.addView(tv);
+        if (records == null || records.isEmpty()) {
+            tvResultsMeta.setText(R.string.heybox_result_none);
+            tvResultsMeta.setVisibility(View.VISIBLE);
+            tvResultsBadge.setVisibility(View.GONE);
+            showEmptyResults();
             return;
         }
 
-        addResultHeader();
+        int successCount = 0;
         for (TaskRecord record : records) {
-            addResultRow(record);
+            if (record.success) {
+                successCount++;
+            }
+        }
+        updateResultsBadge(successCount, records.size());
+        for (int i = 0; i < records.size(); i++) {
+            addResultRow(records.get(i), i == records.size() - 1);
         }
     }
 
-    private void addResultHeader() {
-        LinearLayout row = new LinearLayout(requireContext());
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(0, HeyboxConstants.PADDING_ROW_VERTICAL, 0, HeyboxConstants.PADDING_ROW_VERTICAL);
-        row.setBackgroundColor(HeyboxConstants.COLOR_HEADER_BG);
-
-        TextView tvName = new TextView(requireContext());
-        tvName.setText(HeyboxConstants.TABLE_HEADER_NAME);
-        tvName.setTextSize(HeyboxConstants.TEXT_SIZE_HEADER);
-        tvName.setTypeface(null, android.graphics.Typeface.BOLD);
-        tvName.setTextColor(HeyboxConstants.COLOR_HEADER_TEXT);
-        tvName.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, HeyboxConstants.WEIGHT_COLUMN_NAME));
-        tvName.setPadding(HeyboxConstants.PADDING_ROW_HORIZONTAL, 0, 0, 0);
-
-        TextView tvStatus = new TextView(requireContext());
-        tvStatus.setText(HeyboxConstants.TABLE_HEADER_STATUS);
-        tvStatus.setTextSize(HeyboxConstants.TEXT_SIZE_HEADER);
-        tvStatus.setTypeface(null, android.graphics.Typeface.BOLD);
-        tvStatus.setTextColor(HeyboxConstants.COLOR_HEADER_TEXT);
-        tvStatus.setGravity(Gravity.CENTER);
-        tvStatus.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, HeyboxConstants.WEIGHT_COLUMN_STATUS));
-
-        TextView tvMsg = new TextView(requireContext());
-        tvMsg.setText(HeyboxConstants.TABLE_HEADER_MESSAGE);
-        tvMsg.setTextSize(HeyboxConstants.TEXT_SIZE_HEADER);
-        tvMsg.setTypeface(null, android.graphics.Typeface.BOLD);
-        tvMsg.setTextColor(HeyboxConstants.COLOR_HEADER_TEXT);
-        tvMsg.setGravity(Gravity.CENTER);
-        tvMsg.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, HeyboxConstants.WEIGHT_COLUMN_MESSAGE));
-
-        row.addView(tvName);
-        row.addView(tvStatus);
-        row.addView(tvMsg);
-        llResults.addView(row);
-
-        addDivider();
+    private void updateResultsBadge(int successCount, int total) {
+        tvResultsMeta.setVisibility(View.GONE);
+        tvResultsBadge.setVisibility(View.VISIBLE);
+        if (successCount == total) {
+            tvResultsBadge.setText(R.string.heybox_result_all_success);
+            tvResultsBadge.setBackgroundResource(com.puch.autopunchapp.core.R.drawable.bg_mist_badge_success);
+            tvResultsBadge.setTextColor(requireContext().getColor(com.puch.autopunchapp.core.R.color.mist_primary));
+            tvResultsBadge.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    com.puch.autopunchapp.core.R.drawable.ic_mist_check_small, 0, 0, 0);
+        } else {
+            tvResultsBadge.setText(successCount == 0
+                    ? getString(R.string.heybox_result_failed)
+                    : getString(R.string.heybox_result_partial, successCount, total));
+            tvResultsBadge.setBackgroundResource(com.puch.autopunchapp.core.R.drawable.bg_mist_badge_danger);
+            tvResultsBadge.setTextColor(requireContext().getColor(com.puch.autopunchapp.core.R.color.mist_rose_dark));
+            tvResultsBadge.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    com.puch.autopunchapp.core.R.drawable.ic_mist_warning_small, 0, 0, 0);
+        }
     }
 
-    private void addResultRow(TaskRecord record) {
-        LinearLayout row = new LinearLayout(requireContext());
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(0, HeyboxConstants.PADDING_ROW_VERTICAL, 0, HeyboxConstants.PADDING_ROW_VERTICAL);
-
-        TextView tvName = new TextView(requireContext());
-        tvName.setText(record.taskName);
-        tvName.setTextSize(HeyboxConstants.TEXT_SIZE_ROW);
-        tvName.setTextColor(HeyboxConstants.COLOR_ROW_TEXT);
-        tvName.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, HeyboxConstants.WEIGHT_COLUMN_NAME));
-        tvName.setPadding(HeyboxConstants.PADDING_ROW_HORIZONTAL, 0, 0, 0);
-
-        TextView tvStatus = new TextView(requireContext());
-        tvStatus.setText(record.success ? HeyboxConstants.TABLE_STATUS_SUCCESS : HeyboxConstants.TABLE_STATUS_FAILURE);
-        tvStatus.setTextSize(HeyboxConstants.TEXT_SIZE_ROW);
-        tvStatus.setTextColor(record.success ? HeyboxConstants.COLOR_STATUS_SUCCESS : HeyboxConstants.COLOR_STATUS_FAILURE);
-        tvStatus.setGravity(Gravity.CENTER);
-        tvStatus.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, HeyboxConstants.WEIGHT_COLUMN_STATUS));
-
-        TextView tvMsg = new TextView(requireContext());
-        tvMsg.setText(record.message);
-        tvMsg.setTextSize(HeyboxConstants.TEXT_SIZE_ROW);
-        tvMsg.setTextColor(HeyboxConstants.COLOR_MESSAGE_TEXT);
-        tvMsg.setGravity(Gravity.CENTER);
-        tvMsg.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, HeyboxConstants.WEIGHT_COLUMN_MESSAGE));
-
-        row.addView(tvName);
-        row.addView(tvStatus);
-        row.addView(tvMsg);
+    private void addResultRow(TaskRecord record, boolean isLast) {
+        View row = LayoutInflater.from(requireContext()).inflate(
+                com.puch.autopunchapp.core.R.layout.item_mist_task_result, llResults, false);
+        TextView title = row.findViewById(com.puch.autopunchapp.core.R.id.tv_task_result_title);
+        TextView message = row.findViewById(com.puch.autopunchapp.core.R.id.tv_task_result_message);
+        TextView status = row.findViewById(com.puch.autopunchapp.core.R.id.tv_task_result_status);
+        title.setText(record.taskName == null || record.taskName.isEmpty() ? "任务" : record.taskName);
+        message.setText(record.message == null || record.message.isEmpty() ? "—" : record.message);
+        status.setText(record.success ? R.string.heybox_result_status_success : R.string.heybox_result_status_failure);
+        status.setBackgroundResource(record.success
+                ? com.puch.autopunchapp.core.R.drawable.bg_mist_badge_success
+                : com.puch.autopunchapp.core.R.drawable.bg_mist_badge_danger);
+        status.setTextColor(requireContext().getColor(record.success
+                ? com.puch.autopunchapp.core.R.color.mist_primary
+                : com.puch.autopunchapp.core.R.color.mist_rose_dark));
+        row.findViewById(com.puch.autopunchapp.core.R.id.view_task_result_divider)
+                .setVisibility(isLast ? View.GONE : View.VISIBLE);
         llResults.addView(row);
-
-        addDivider();
-    }
-
-    private void addDivider() {
-        View divider = new View(requireContext());
-        divider.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, HeyboxConstants.DIVIDER_HEIGHT));
-        divider.setBackgroundColor(HeyboxConstants.COLOR_DIVIDER);
-        llResults.addView(divider);
     }
 
     /**

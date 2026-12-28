@@ -3,4 +3,43 @@
     <string name="bilibili_module_desc">哔哩哔哩自动化助手</string>
     <string name="bilibili_sign_result">签到结果</string>
     <string name="realtime_logs">实时日志</string>
+
+    <!-- 雾青主界面 -->
+    <string name="bili_refresh_account">刷新账号信息</string>
+    <string name="bili_refresh">刷新</string>
+    <string name="bili_account_syncing">正在同步</string>
+    <string name="bili_account_missing">未配置Cookie</string>
+    <string name="bili_account_unavailable">获取失败</string>
+    <string name="bili_exp_unknown">经验 —</string>
+    <string name="bili_exp_hint">完成账号配置后即可同步</string>
+    <string name="bili_exp_retry_hint">请稍后点击刷新重试</string>
+    <string name="bili_daily_title">每日任务</string>
+    <string name="bili_daily_count"> / %1$d 已完成</string>
+    <string name="bili_daily_login">登录</string>
+    <string name="bili_daily_watch">观看</string>
+    <string name="bili_daily_coin">投币</string>
+    <string name="bili_daily_share">分享</string>
+    <string name="bili_vip_label">大会员</string>
+    <string name="bili_stat_coins">硬币</string>
+    <string name="bili_stat_bcoin">B币</string>
+    <string name="bili_all_tasks">执行全部任务</string>
+    <string name="bili_single_tasks">单项任务</string>
+    <string name="bili_run_as_needed">按需执行</string>
+    <string name="bili_task_daily">每日经验</string>
+    <string name="bili_task_live">直播签到</string>
+    <string name="bili_task_manga">漫画签到</string>
+    <string name="bili_task_vip">大会员权益</string>
+    <string name="bili_task_bigpoint">大会员大积分</string>
+    <string name="bili_result_idle">尚未执行</string>
+    <string name="bili_result_none">暂无记录</string>
+    <string name="bili_result_running">执行中…</string>
+    <string name="bili_result_empty_title">还没有任务结果</string>
+    <string name="bili_result_empty_hint">点击上方按钮开始，完成状态会汇总在这里</string>
+    <string name="bili_result_all_success">全部成功</string>
+    <string name="bili_result_failed">执行失败</string>
+    <string name="bili_result_partial">成功 %1$d / %2$d</string>
+    <string name="bili_result_status_success">成功</string>
+    <string name="bili_result_status_failure">失败</string>
+    <string name="bili_logs_title">运行日志</string>
+    <string name="bili_logs_recent">最近一次运行</string>
 </resources>

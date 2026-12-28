@@ -33,7 +33,7 @@ public class BilibiliFeature implements AutoFeature {
 
     @Override
     public int getNavIconResId() {
-        return android.R.drawable.ic_menu_slideshow;
+        return com.puch.autopunchapp.core.R.drawable.ic_mist_play_box;
     }
 
     @Override

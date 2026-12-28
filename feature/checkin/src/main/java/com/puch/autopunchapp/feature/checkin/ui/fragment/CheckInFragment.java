@@ -1,18 +1,17 @@
 package com.puch.autopunchapp.feature.checkin.ui.fragment;
 
-import com.puch.autopunchapp.feature.checkin.R;
 import com.puch.autopunchapp.core.base.BaseLogFragment;
-import com.puch.autopunchapp.feature.checkin.manager.CheckInManager;
-import com.puch.autopunchapp.feature.checkin.model.CheckInRecord;
+import com.puch.autopunchapp.core.util.AlarmScheduler;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
 import com.puch.autopunchapp.core.util.LogExporter;
+import com.puch.autopunchapp.feature.checkin.R;
+import com.puch.autopunchapp.feature.checkin.manager.CheckInManager;
+import com.puch.autopunchapp.feature.checkin.model.CheckInRecord;
 
 import android.Manifest;
-import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -26,12 +25,16 @@ import androidx.annotation.Nullable;
 
 import java.util.Calendar;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class CheckInFragment extends BaseLogFragment {
     private static final int REQUEST_CODE_EXPORT_LOG = 100;
+    private static final Pattern TIME_PATTERN = Pattern.compile("(\\d{2}:\\d{2})");
 
-    private Button btnRefresh, btnClearAuth;
-    private TextView btnCheckIn;
+    private Button btnRefresh;
+    private TextView btnCheckIn, tvClock, tvTodayStatus;
+    private View layoutAutoStatus;
     private LinearLayout llRecords;
 
     @Nullable
@@ -47,18 +50,31 @@ public class CheckInFragment extends BaseLogFragment {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        updateAutoStatus();
+        if (!isHidden()) {
+            refreshRecords();
+        }
+    }
+
+    @Override
     public void onHiddenChanged(boolean hidden) {
         super.onHiddenChanged(hidden);
         if (!hidden) {
+            updateAutoStatus();
             refreshRecords();
         }
     }
 
     private void initViews(View view) {
         btnCheckIn = view.findViewById(R.id.btn_check_in);
+        tvClock = view.findViewById(R.id.tv_checkin_clock);
+        tvTodayStatus = view.findViewById(R.id.tv_today_status);
+        layoutAutoStatus = view.findViewById(R.id.layout_auto_status);
         btnRefresh = view.findViewById(R.id.btn_refresh);
-        btnClearAuth = view.findViewById(R.id.btn_clear_auth);
-        Button btnExportLog = view.findViewById(R.id.btn_export_log);
+        View btnClearAuth = view.findViewById(R.id.btn_clear_auth);
+        View btnExportLog = view.findViewById(R.id.btn_export_log);
         llRecords = view.findViewById(R.id.ll_records);
 
         btnCheckIn.setOnClickListener(v -> performManualCheckIn());
@@ -66,8 +82,37 @@ public class CheckInFragment extends BaseLogFragment {
         btnClearAuth.setOnClickListener(v -> clearAuthorization());
         btnExportLog.setOnClickListener(v -> exportLogs());
 
-        initLogViewsIfEnabled(view, R.id.sv_logs, R.id.tv_logs, R.id.card_logs);
-        startTimeUpdater(btnCheckIn, getString(R.string.manual_checkin));
+        updateAutoStatus();
+        updateTodayStatus(false);
+        initLogViewsIfEnabled(view, R.id.sv_logs, R.id.tv_logs, R.id.card_logs,
+                R.id.layout_log_header, R.id.layout_log_body, R.id.iv_log_chevron);
+        startClockUpdater(tvClock);
+    }
+
+    private void updateAutoStatus() {
+        if (layoutAutoStatus == null || getContext() == null) {
+            return;
+        }
+        layoutAutoStatus.setVisibility(AlarmScheduler.hasEnabledAutoTasks(requireContext())
+                ? View.VISIBLE : View.GONE);
+    }
+
+    private void updateTodayStatus(boolean hasRecords) {
+        if (tvTodayStatus == null || getContext() == null) {
+            return;
+        }
+        tvTodayStatus.setBackgroundResource(hasRecords
+                ? com.puch.autopunchapp.core.R.drawable.bg_mist_badge_success
+                : com.puch.autopunchapp.core.R.drawable.bg_mist_badge_neutral);
+        tvTodayStatus.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                hasRecords
+                        ? com.puch.autopunchapp.core.R.drawable.ic_mist_check_small
+                        : com.puch.autopunchapp.core.R.drawable.ic_mist_circle_small,
+                0, 0, 0);
+        tvTodayStatus.setText(hasRecords ? R.string.checkin_today_done : R.string.checkin_today_none);
+        tvTodayStatus.setTextColor(requireContext().getColor(hasRecords
+                ? com.puch.autopunchapp.core.R.color.mist_primary
+                : com.puch.autopunchapp.core.R.color.mist_muted));
     }
 
     private void performManualCheckIn() {
@@ -129,107 +174,76 @@ public class CheckInFragment extends BaseLogFragment {
         new Thread(() -> {
             CheckInManager manager = new CheckInManager(requireContext());
             List<CheckInRecord> records = manager.fetchTodayRecords();
+            if (!isAdded()) {
+                return;
+            }
             requireActivity().runOnUiThread(() -> {
+                if (llRecords == null) {
+                    return;
+                }
                 llRecords.removeAllViews();
+                updateTodayStatus(!records.isEmpty());
                 if (records.isEmpty()) {
                     AppLogger.log("今日暂无打卡记录");
-                    TextView tv = new TextView(requireContext());
-                    tv.setText(R.string.no_checkin_records_today);
-                    tv.setTextSize(14);
-                    tv.setPadding(0, 8, 0, 8);
-                    llRecords.addView(tv);
+                    addEmptyState();
                 } else {
                     AppLogger.log("查询成功，今日打卡记录: " + records.size() + " 条");
-                    addTableHeader();
-                    for (CheckInRecord record : records) {
-                        addTableRow(record);
+                    for (int i = 0; i < records.size(); i++) {
+                        addRecordRow(records.get(i), i == records.size() - 1);
                     }
                 }
             });
         }).start();
     }
 
-    private void addTableHeader() {
-        LinearLayout row = new LinearLayout(requireContext());
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(0, 10, 0, 10);
-        row.setBackgroundColor(Color.parseColor("#E8F0FE"));
+    private void addEmptyState() {
+        View empty = LayoutInflater.from(requireContext()).inflate(
+                com.puch.autopunchapp.core.R.layout.item_mist_empty_state, llRecords, false);
+        ((TextView) empty.findViewById(com.puch.autopunchapp.core.R.id.tv_empty_title))
+                .setText(R.string.checkin_empty_title);
+        ((TextView) empty.findViewById(com.puch.autopunchapp.core.R.id.tv_empty_sub))
+                .setText(R.string.checkin_empty_hint);
+        llRecords.addView(empty);
+    }
 
-        TextView tvTime = new TextView(requireContext());
-        tvTime.setText(R.string.checkin_time_header);
-        tvTime.setTextSize(13);
-        tvTime.setTypeface(null, android.graphics.Typeface.BOLD);
-        tvTime.setTextColor(Color.parseColor("#2E5AAC"));
-        tvTime.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 2));
-        tvTime.setPadding(8, 0, 0, 0);
+    private void addRecordRow(CheckInRecord record, boolean isLast) {
+        View row = LayoutInflater.from(requireContext()).inflate(R.layout.item_checkin_record, llRecords, false);
+        ((TextView) row.findViewById(R.id.tv_record_time)).setText(formatPunchTime(record.punchTime));
 
-        TextView tvLocation = new TextView(requireContext());
-        tvLocation.setText(R.string.checkin_location_header);
-        tvLocation.setTextSize(13);
-        tvLocation.setTypeface(null, android.graphics.Typeface.BOLD);
-        tvLocation.setTextColor(Color.parseColor("#2E5AAC"));
-        tvLocation.setGravity(Gravity.CENTER);
-        tvLocation.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        TextView range = row.findViewById(R.id.tv_record_range);
+        range.setText(record.inRange ? R.string.in_range : R.string.checkin_range_badge_out);
+        range.setBackgroundResource(record.inRange
+                ? com.puch.autopunchapp.core.R.drawable.bg_mist_mini_success
+                : com.puch.autopunchapp.core.R.drawable.bg_mist_mini_danger);
+        range.setTextColor(requireContext().getColor(record.inRange
+                ? com.puch.autopunchapp.core.R.color.mist_primary
+                : com.puch.autopunchapp.core.R.color.mist_rose_dark));
+        range.setCompoundDrawablesRelativeWithIntrinsicBounds(record.inRange
+                ? com.puch.autopunchapp.core.R.drawable.ic_mist_check_small
+                : com.puch.autopunchapp.core.R.drawable.ic_mist_warning_small, 0, 0, 0);
 
-        TextView tvDevice = new TextView(requireContext());
-        tvDevice.setText(R.string.checkin_device_header);
-        tvDevice.setTextSize(13);
-        tvDevice.setTypeface(null, android.graphics.Typeface.BOLD);
-        tvDevice.setTextColor(Color.parseColor("#2E5AAC"));
-        tvDevice.setGravity(Gravity.CENTER);
-        tvDevice.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        TextView device = row.findViewById(R.id.tv_record_device);
+        device.setText(record.commonDevice ? R.string.common_device_full : R.string.uncommon_device_full);
+        device.setBackgroundResource(record.commonDevice
+                ? com.puch.autopunchapp.core.R.drawable.bg_mist_mini_neutral
+                : com.puch.autopunchapp.core.R.drawable.bg_mist_mini_danger);
+        device.setTextColor(requireContext().getColor(record.commonDevice
+                ? com.puch.autopunchapp.core.R.color.mist_muted
+                : com.puch.autopunchapp.core.R.color.mist_rose_dark));
+        if (!record.commonDevice) {
+            device.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    com.puch.autopunchapp.core.R.drawable.ic_mist_warning_small, 0, 0, 0);
+        }
 
-        row.addView(tvTime);
-        row.addView(tvLocation);
-        row.addView(tvDevice);
+        row.findViewById(R.id.view_record_divider).setVisibility(isLast ? View.GONE : View.VISIBLE);
         llRecords.addView(row);
-
-        addDivider();
     }
 
-    private void addTableRow(CheckInRecord record) {
-        LinearLayout row = new LinearLayout(requireContext());
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(0, 10, 0, 10);
-
-        TextView tvTime = new TextView(requireContext());
-        tvTime.setText(record.punchTime);
-        tvTime.setTextSize(13);
-        tvTime.setTextColor(Color.parseColor("#4A90E2"));
-        tvTime.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 2));
-        tvTime.setPadding(8, 0, 0, 0);
-
-        String rangeText = record.inRange ? getString(R.string.in_range) : getString(R.string.out_of_range);
-        int rangeColor = record.inRange ? Color.parseColor("#4A90E2") : Color.parseColor("#E53935");
-        TextView tvLocation = new TextView(requireContext());
-        tvLocation.setText(rangeText);
-        tvLocation.setTextSize(13);
-        tvLocation.setTextColor(rangeColor);
-        tvLocation.setGravity(Gravity.CENTER);
-        tvLocation.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-
-        String deviceText = record.commonDevice ? getString(R.string.common_device) : getString(R.string.uncommon_device);
-        int deviceColor = record.commonDevice ? Color.parseColor("#4A90E2") : Color.parseColor("#E53935");
-        TextView tvDevice = new TextView(requireContext());
-        tvDevice.setText(deviceText);
-        tvDevice.setTextSize(13);
-        tvDevice.setTextColor(deviceColor);
-        tvDevice.setGravity(Gravity.CENTER);
-        tvDevice.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-
-        row.addView(tvTime);
-        row.addView(tvLocation);
-        row.addView(tvDevice);
-        llRecords.addView(row);
-
-        addDivider();
+    private String formatPunchTime(String raw) {
+        if (raw == null) {
+            return "--:--";
+        }
+        Matcher matcher = TIME_PATTERN.matcher(raw);
+        return matcher.find() ? matcher.group(1) : raw;
     }
-
-    private void addDivider() {
-        View divider = new View(requireContext());
-        divider.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1));
-        divider.setBackgroundColor(Color.parseColor("#EEEEEE"));
-        llRecords.addView(divider);
-    }
-
 }

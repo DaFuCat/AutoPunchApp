@@ -33,7 +33,7 @@ public class HeyboxFeature implements AutoFeature {
 
     @Override
     public int getNavIconResId() {
-        return android.R.drawable.ic_menu_compass;
+        return com.puch.autopunchapp.core.R.drawable.ic_mist_box;
     }
 
     @Override
