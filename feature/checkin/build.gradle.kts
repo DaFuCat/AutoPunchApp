@@ -30,4 +30,6 @@ dependencies {
 
     // OkHttp for network requests
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
+    testImplementation(libs.junit)
 }

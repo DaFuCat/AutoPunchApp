@@ -7,10 +7,12 @@ import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
 import com.puch.autopunchapp.feature.checkin.model.CheckInAddress;
 import com.puch.autopunchapp.feature.checkin.util.CheckInSettings;
+import com.puch.autopunchapp.feature.checkin.util.MakeUpPolicy;
 import com.puch.autopunchapp.feature.checkin.util.VpnHelper;
 
 import android.content.Context;
 
+import java.time.LocalDate;
 import java.util.Random;
 
 import okhttp3.Request;
@@ -26,6 +28,8 @@ public class CheckInService {
     private final AppSettings settings;
     private final AuthService authService;
     private final DeviceBindService deviceBindService;
+    private final RecordService recordService;
+    private final CheckInSettings checkInSettings;
     private final Random random;
 
     public CheckInService(Context context, ApiClient apiClient, AppSettings settings,
@@ -35,6 +39,8 @@ public class CheckInService {
         this.settings = settings;
         this.authService = authService;
         this.deviceBindService = deviceBindService;
+        this.recordService = new RecordService(this.context, apiClient, settings, authService);
+        this.checkInSettings = new CheckInSettings(this.context);
         this.random = new Random();
     }
 
@@ -141,19 +147,51 @@ public class CheckInService {
             AppLogger.log("登录失败，无法执行下班打卡");
             return;
         }
-        doCheckIn("下班");
+        if (doCheckIn("下班")) {
+            markEveningCompleted();
+        }
     }
 
     /**
-     * 下班补卡
+     * 下班补卡检查。
+     *
+     * <p>只有工作日、开启下班打卡、本地没有完成记录、并且考勤接口确认今日没有下班记录时才补卡。
+     * 查询失败时跳过本次，等待下一个整点闹钟再次检查，避免误判导致重复打卡。</p>
      */
     public void doEveningMakeUpCheck(int hour) {
         AppLogger.log("执行 " + hour + " 点下班补卡检查");
+        LocalDate today = LocalDate.now();
+        boolean completedToday = today.toString().equals(checkInSettings.getLastEveningCheckDate());
+        MakeUpPolicy.Decision precheck = MakeUpPolicy.precheck(
+                today.getDayOfWeek(), settings.isEnableEvening(), completedToday);
+        if (precheck != MakeUpPolicy.Decision.NEEDS_QUERY) {
+            logMakeUpSkip(precheck);
+            return;
+        }
+
         if (!authService.ensureLoggedIn()) {
             AppLogger.log("登录失败，无法执行补卡");
             return;
         }
-        doCheckIn("下班补卡");
+
+        MakeUpPolicy.Decision decision = MakeUpPolicy.afterQuery(recordService.hasEveningCheckInToday());
+        switch (decision) {
+            case SKIP_QUERY_FAILED:
+                AppLogger.log("无法确认今日是否已有下班打卡记录，为避免重复打卡，本次补卡跳过");
+                break;
+            case SKIP_ALREADY_CHECKED_IN:
+                AppLogger.log("今日已有下班打卡记录，跳过补卡");
+                checkInSettings.setLastEveningCheckDate(today.toString());
+                break;
+            case EXECUTE:
+                if (doCheckIn("下班补卡")) {
+                    markEveningCompleted();
+                }
+                break;
+            default:
+                AppLogger.log("当前状态无需补卡: " + decision);
+                break;
+        }
     }
 
     /**
@@ -164,7 +202,11 @@ public class CheckInService {
             return false;
         }
         String label = isMorning ? "上班" : "下班";
-        return doCheckIn(label);
+        boolean success = doCheckIn(label);
+        if (success && !isMorning) {
+            markEveningCompleted();
+        }
+        return success;
     }
 
     /**
@@ -186,11 +228,34 @@ public class CheckInService {
             AppLogger.log("登录失败，无法手动下班打卡");
             return;
         }
-        doCheckIn("手动下班");
+        if (doCheckIn("手动下班")) {
+            markEveningCompleted();
+        }
+    }
+
+    private void markEveningCompleted() {
+        checkInSettings.setLastEveningCheckDate(LocalDate.now().toString());
+    }
+
+    private void logMakeUpSkip(MakeUpPolicy.Decision decision) {
+        switch (decision) {
+            case SKIP_DISABLED:
+                AppLogger.log("已关闭下班打卡，跳过补卡");
+                break;
+            case SKIP_WEEKEND:
+                AppLogger.log("今天是周末，跳过下班补卡");
+                break;
+            case SKIP_LOCAL_SUCCESS:
+                AppLogger.log("今日已完成下班打卡，跳过补卡");
+                break;
+            default:
+                AppLogger.log("当前状态无需补卡: " + decision);
+                break;
+        }
     }
 
     private String buildCheckInUrl() {
-        CheckInAddress selected = new CheckInSettings(context).getSelectedAddress();
+        CheckInAddress selected = checkInSettings.getSelectedAddress();
 
         double baseLng, baseLat;
         String addr;

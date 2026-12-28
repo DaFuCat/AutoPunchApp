@@ -157,13 +157,22 @@ public class AlarmScheduler {
             LOG_DEDUPER.forget("checkin:evening");
         }
 
-        for (int i = 0; i < MAKEUP_HOURS.length; i++) {
-            int hour = MAKEUP_HOURS[i];
-            long trigger = AlarmTimeCalculator.nextDailyTrigger(now, hour, 1,
-                    SALT_MAKEUP + hour, zone);
-            scheduleAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MAKEUP,
-                    trigger, REQUEST_MAKEUP_BASE + i, hour,
-                    "checkin:makeup:" + hour, "下班补卡(" + hour + "点)");
+        if (settings.isEnableEvening()) {
+            for (int i = 0; i < MAKEUP_HOURS.length; i++) {
+                int hour = MAKEUP_HOURS[i];
+                long trigger = AlarmTimeCalculator.nextDailyTrigger(now, hour, 1,
+                        SALT_MAKEUP + hour, zone);
+                scheduleAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MAKEUP,
+                        trigger, REQUEST_MAKEUP_BASE + i, hour,
+                        "checkin:makeup:" + hour, "下班补卡(" + hour + "点)");
+            }
+        } else {
+            // 关闭下班打卡时同步取消补卡计划，避免仍然在晚间自动提交下班打卡。
+            for (int i = 0; i < MAKEUP_HOURS.length; i++) {
+                cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MAKEUP,
+                        REQUEST_MAKEUP_BASE + i);
+            }
+            LOG_DEDUPER.forgetByPrefix("checkin:makeup");
         }
 
         long keepAliveTrigger = AlarmTimeCalculator.nextIntervalTrigger(now, KEEP_ALIVE_INTERVAL_MILLIS);

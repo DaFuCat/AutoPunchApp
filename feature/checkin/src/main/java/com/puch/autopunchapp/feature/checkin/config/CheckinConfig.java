@@ -29,4 +29,10 @@ public final class CheckinConfig {
     public static final int RETRY_DELAY_MS = 3000;
     public static final int MAX_CAPTCHA_RETRIES = 10;
     public static final int CAPTCHA_RETRY_DELAY_MS = 2000;
+
+    // ==================== 晚间补卡判定 ====================
+    /**
+     * 中午 12 点及之后的打卡记录视为下班打卡（与手动打卡的上午/下午划分一致）。
+     */
+    public static final int EVENING_RECORD_START_HOUR = 12;
 }

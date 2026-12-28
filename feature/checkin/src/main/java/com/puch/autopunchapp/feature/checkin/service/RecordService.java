@@ -5,6 +5,7 @@ import com.puch.autopunchapp.core.network.ApiClient;
 import com.puch.autopunchapp.feature.checkin.config.CheckinConfig;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
+import com.puch.autopunchapp.feature.checkin.util.MakeUpPolicy;
 import com.puch.autopunchapp.feature.checkin.util.VpnHelper;
 import com.puch.autopunchapp.feature.checkin.model.CheckInRecord;
 
@@ -13,6 +14,8 @@ import android.content.Context;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -73,41 +76,36 @@ public class RecordService {
     }
 
     /**
-     * 判断今日是否在指定时间段内已打卡
+     * 查询今日是否已有下班打卡记录。
+     *
+     * @return {@link Boolean#TRUE} 已有下班记录；{@link Boolean#FALSE} 查询成功但没有下班记录；
+     *         {@code null} 查询失败或登录态无效，无法确认
      */
-    public boolean hasCheckedInToday(int startHour, int startMin, int endHour, int endMin) {
+    public Boolean hasEveningCheckInToday() {
         String authorization = settings.getAuthorization();
         if (authorization.isEmpty()) {
-            return false;
+            return null;
         }
         try {
             JSONArray data = fetchRecordsRaw();
-            String todayStr = DateUtil.today();
-            java.time.LocalDateTime start = LocalDateTimeUtil.parse(
-                    todayStr + " " + String.format("%02d:%02d:00", startHour, startMin),
-                    "yyyy-MM-dd HH:mm:ss");
-            java.time.LocalDateTime end = LocalDateTimeUtil.parse(
-                    todayStr + " " + String.format("%02d:%02d:00", endHour, endMin),
-                    "yyyy-MM-dd HH:mm:ss");
+            LocalDate today = LocalDate.now();
 
             for (int i = 0; i < data.length(); i++) {
                 JSONObject record = data.getJSONObject(i);
                 String punchStr = record.optString("punch", "");
                 if (punchStr.isEmpty()) continue;
 
-                java.time.LocalDateTime punchTime = parsePunchTime(punchStr);
+                LocalDateTime punchTime = parsePunchTime(punchStr);
                 if (punchTime == null) continue;
 
-                if (DateUtil.isSameDay(DateUtil.date(punchTime), DateUtil.parseDate(todayStr))) {
-                    if (DateUtil.isIn(DateUtil.date(punchTime), DateUtil.date(start), DateUtil.date(end))) {
-                        return true;
-                    }
+                if (MakeUpPolicy.isEveningPunch(punchTime, today)) {
+                    return Boolean.TRUE;
                 }
             }
-            return false;
+            return Boolean.FALSE;
         } catch (Exception e) {
-            AppLogger.log("查询打卡记录异常: " + e.getMessage());
-            return false;
+            AppLogger.log("查询今日下班打卡记录失败: " + e.getMessage());
+            return null;
         }
     }
 
@@ -208,17 +206,17 @@ public class RecordService {
                 code = ApiClient.parseBusinessCode(body);
             } else {
                 AppLogger.log("自动登录失败，无法查询打卡记录");
-                return new JSONArray();
+                throw new IllegalStateException("Authorization 已过期且自动登录失败");
             }
         }
 
         if (code != 200) {
             AppLogger.log("查询打卡记录失败，code=" + code);
-            return new JSONArray();
+            throw new IllegalStateException("查询打卡记录失败，code=" + code);
         }
 
         JSONObject json = new JSONObject(body);
-        if (!json.has("data")) {
+        if (!json.has("data") || json.isNull("data")) {
             return new JSONArray();
         }
         return json.getJSONArray("data");
