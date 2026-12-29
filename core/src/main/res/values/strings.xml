@@ -29,4 +29,14 @@
     <string name="automation_permission_dialog_message">自动任务缺少以下权限：%1$s\n\n精确闹钟用于按计划触发每日任务；通知权限用于显示前台运行状态。\n\n授权后会自动重新预约已开启的任务。</string>
     <string name="automation_permission_dialog_positive">去设置</string>
     <string name="automation_permission_dialog_negative">稍后</string>
+
+    <!-- 运行日志查看面板 -->
+    <string name="log_viewer_title">运行日志</string>
+    <string name="log_viewer_close">关闭运行日志</string>
+    <string name="log_viewer_open">打开运行日志</string>
+    <string name="log_viewer_loading">正在读取日志…</string>
+    <string name="log_viewer_count">共 %1$d 条 · 实时更新</string>
+    <string name="log_viewer_empty">暂无运行日志</string>
+    <string name="log_viewer_hint">实时刷新 · 可上下滑动查看</string>
+    <string name="log_viewer_jump_bottom">回到底部</string>
 </resources>

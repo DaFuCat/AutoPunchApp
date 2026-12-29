@@ -96,8 +96,7 @@ public class BilibiliSignFragment extends BaseLogFragment {
         btnBigPointTask.setOnClickListener(v -> runSingleTask("bigpoint"));
         btnAllTasks.setOnClickListener(v -> runAllTasks());
 
-        initLogViewsIfEnabled(view, R.id.sv_logs, R.id.tv_logs, R.id.card_logs,
-                R.id.layout_log_header, R.id.layout_log_body, R.id.iv_log_chevron);
+        initLogViewsIfEnabled(view, R.id.card_logs, R.id.layout_log_header);
 
         tvAvatar = view.findViewById(R.id.tv_avatar);
         tvUserName = view.findViewById(R.id.tv_user_name);

@@ -46,8 +46,7 @@ public class TiebaSignFragment extends BaseLogFragment {
 
         btnSignAll.setOnClickListener(v -> performSignAll());
 
-        initLogViewsIfEnabled(view, R.id.sv_logs, R.id.tv_logs, R.id.card_logs,
-                R.id.layout_log_header, R.id.layout_log_body, R.id.iv_log_chevron);
+        initLogViewsIfEnabled(view, R.id.card_logs, R.id.layout_log_header);
         showEmptyResults();
     }
 
