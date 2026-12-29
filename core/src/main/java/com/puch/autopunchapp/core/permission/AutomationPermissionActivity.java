@@ -12,7 +12,8 @@ import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AppCompatActivity;
+import com.puch.autopunchapp.core.ui.ThemedActivity;
+import com.puch.autopunchapp.core.theme.ThemeColors;
 
 import com.puch.autopunchapp.core.R;
 import com.puch.autopunchapp.core.util.AlarmScheduler;
@@ -21,12 +22,9 @@ import com.puch.autopunchapp.core.util.AppLogger;
 /**
  * 自动任务权限引导页：集中展示并申请精确闹钟、通知权限。
  */
-public class AutomationPermissionActivity extends AppCompatActivity {
+public class AutomationPermissionActivity extends ThemedActivity {
 
     private static final String TAG = "AutomationPermissionActivity";
-    private static final int COLOR_READY = Color.parseColor("#2E7D32");
-    private static final int COLOR_MISSING = Color.parseColor("#D32F2F");
-
     private TextView tvSummary;
     private TextView tvExactStatus;
     private TextView tvNotificationStatus;
@@ -108,41 +106,43 @@ public class AutomationPermissionActivity extends AppCompatActivity {
     private void refreshPermissionState() {
         boolean exactAlarmGranted = TaskPermissionHelper.canScheduleExactAlarms(this);
         boolean notificationGranted = TaskPermissionHelper.hasNotificationPermission(this);
+        int colorReady = ThemeColors.resolve(this, R.attr.themeAccent);
+        int colorMissing = ThemeColors.resolve(this, R.attr.themeError);
 
         if (exactAlarmGranted && notificationGranted) {
             tvSummary.setText(R.string.automation_permission_summary_ready);
-            tvSummary.setTextColor(COLOR_READY);
+            tvSummary.setTextColor(colorReady);
         } else {
             tvSummary.setText(getString(R.string.automation_permission_summary_missing,
                     TaskPermissionHelper.getMissingPermissionText(this)));
-            tvSummary.setTextColor(COLOR_MISSING);
+            tvSummary.setTextColor(colorMissing);
         }
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             tvExactStatus.setText(R.string.automation_permission_status_not_required);
-            tvExactStatus.setTextColor(COLOR_READY);
+            tvExactStatus.setTextColor(colorReady);
             btnExactAlarm.setText(R.string.automation_permission_action_no_need);
             btnExactAlarm.setEnabled(false);
         } else if (exactAlarmGranted) {
             tvExactStatus.setText(R.string.automation_permission_status_granted);
-            tvExactStatus.setTextColor(COLOR_READY);
+            tvExactStatus.setTextColor(colorReady);
             btnExactAlarm.setText(R.string.automation_permission_status_granted);
             btnExactAlarm.setEnabled(false);
         } else {
             tvExactStatus.setText(R.string.automation_permission_status_denied);
-            tvExactStatus.setTextColor(COLOR_MISSING);
+            tvExactStatus.setTextColor(colorMissing);
             btnExactAlarm.setText(R.string.automation_permission_action_grant);
             btnExactAlarm.setEnabled(true);
         }
 
         if (notificationGranted) {
             tvNotificationStatus.setText(R.string.automation_permission_status_notifications_on);
-            tvNotificationStatus.setTextColor(COLOR_READY);
+            tvNotificationStatus.setTextColor(colorReady);
             btnNotification.setText(R.string.automation_permission_status_notifications_on);
             btnNotification.setEnabled(false);
         } else {
             tvNotificationStatus.setText(R.string.automation_permission_status_notifications_off);
-            tvNotificationStatus.setTextColor(COLOR_MISSING);
+            tvNotificationStatus.setTextColor(colorMissing);
             btnNotification.setText(TaskPermissionHelper.needsNotificationRuntimePermission(this)
                     ? R.string.automation_permission_action_enable_notifications
                     : R.string.automation_permission_action_open_settings);

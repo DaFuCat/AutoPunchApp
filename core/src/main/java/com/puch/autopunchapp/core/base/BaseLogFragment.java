@@ -1,6 +1,7 @@
 package com.puch.autopunchapp.core.base;
 
 import com.puch.autopunchapp.core.R;
+import com.puch.autopunchapp.core.theme.ThemeColors;
 import com.puch.autopunchapp.core.ui.LogViewerBottomSheet;
 import com.puch.autopunchapp.core.util.AppSettings;
 
@@ -104,7 +105,7 @@ public abstract class BaseLogFragment extends Fragment {
         if (timeRunnable != null) {
             timeHandler.removeCallbacks(timeRunnable);
         }
-        final int secondsColor = targetView.getContext().getColor(R.color.mist_muted);
+        final int secondsColor = ThemeColors.resolve(targetView.getContext(), R.attr.themeTextSecondary);
         SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
         timeRunnable = new Runnable() {
             @Override

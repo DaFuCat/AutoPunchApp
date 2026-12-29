@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_page"
+    android:background="?attr/themeSurfacePage"
     android:fillViewport="true"
     android:fitsSystemWindows="true">
 
@@ -30,7 +30,7 @@
             android:layout_marginStart="24dp"
             android:layout_marginTop="16dp"
             android:text="B站任务选项"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/themeTextPrimary"
             android:textSize="28sp"
             android:textStyle="bold" />
 
@@ -40,10 +40,10 @@
             android:layout_marginHorizontal="16dp"
             android:layout_marginTop="24dp"
             android:layout_marginBottom="16dp"
-            app:cardBackgroundColor="@color/white"
+            app:cardBackgroundColor="?attr/themeSurfaceCard"
             app:cardCornerRadius="16dp"
             app:cardElevation="4dp"
-            app:strokeColor="#FFE8E8E8"
+            app:strokeColor="?attr/themeOutline"
             app:strokeWidth="0.5dp">
 
             <LinearLayout
@@ -57,7 +57,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
                     android:text="每日任务"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/themeTextPrimary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -100,14 +100,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="8dp"
-                    android:background="@color/divider" />
+                    android:background="?attr/themeDivider" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
                     android:text="高级选项"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/themeTextPrimary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -136,7 +136,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="月底自动充电"
-                            android:textColor="@color/text_primary"
+                            android:textColor="?attr/themeTextPrimary"
                             android:textSize="16sp" />
 
                         <TextView
@@ -144,7 +144,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:text="使用B币券在月底给UP主充电"
-                            android:textColor="@color/text_hint"
+                            android:textColor="?attr/themeTextTertiary"
                             android:textSize="12sp" />
                     </LinearLayout>
 

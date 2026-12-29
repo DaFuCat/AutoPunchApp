@@ -12,9 +12,9 @@ import android.widget.ImageButton;
 import android.widget.Switch;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import com.puch.autopunchapp.core.ui.ThemedActivity;
 
-public class TiebaOptionsActivity extends AppCompatActivity {
+public class TiebaOptionsActivity extends ThemedActivity {
 
     private CheckBox cbTiebaAuto;
     private Switch swTiebaService;

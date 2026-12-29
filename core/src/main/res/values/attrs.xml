@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 可随预设主题变化的强调色 -->
+    <attr name="themeAccent" format="color" />
+    <attr name="themeAccentText" format="color" />
+    <attr name="themeOnAccent" format="color" />
+    <attr name="themeAccentSoft" format="color" />
+    <attr name="themeAccentSofter" format="color" />
+    <attr name="themeAccentDisabled" format="color" />
+    <attr name="themeAccentRipple" format="color" />
+    <attr name="themeRippleSoft" format="color" />
+    <attr name="themeAvatarStart" format="color" />
+    <attr name="themeAvatarEnd" format="color" />
+
+    <!-- 页面、卡片与文字 -->
+    <attr name="themeSurfacePage" format="color" />
+    <attr name="themeSurfaceCard" format="color" />
+    <attr name="themeSurfaceMuted" format="color" />
+    <attr name="themeSurfaceSoft" format="color" />
+    <attr name="themeSurfaceDisabled" format="color" />
+    <attr name="themeOutline" format="color" />
+    <attr name="themeOutlineSoft" format="color" />
+    <attr name="themeDivider" format="color" />
+    <attr name="themeProgressTrack" format="color" />
+    <attr name="themeTextPrimary" format="color" />
+    <attr name="themeTextBody" format="color" />
+    <attr name="themeTextSecondary" format="color" />
+    <attr name="themeTextTertiary" format="color" />
+    <attr name="themeTextDisabled" format="color" />
+
+    <!-- 固定语义色也提供暗色版本，保证暗黑主题下的对比度 -->
+    <attr name="themeWarning" format="color" />
+    <attr name="themeWarningText" format="color" />
+    <attr name="themeWarningSoft" format="color" />
+    <attr name="themeWarningLine" format="color" />
+    <attr name="themeWarningBannerBg" format="color" />
+    <attr name="themeWarningBannerText" format="color" />
+    <attr name="themeError" format="color" />
+    <attr name="themeErrorDeep" format="color" />
+    <attr name="themeErrorSoft" format="color" />
+    <attr name="themeErrorSurface" format="color" />
+</resources>

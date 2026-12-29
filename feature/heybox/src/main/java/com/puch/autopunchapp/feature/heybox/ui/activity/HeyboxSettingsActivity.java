@@ -7,9 +7,9 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageButton;
 
-import androidx.appcompat.app.AppCompatActivity;
+import com.puch.autopunchapp.core.ui.ThemedActivity;
 
-public class HeyboxSettingsActivity extends AppCompatActivity {
+public class HeyboxSettingsActivity extends ThemedActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

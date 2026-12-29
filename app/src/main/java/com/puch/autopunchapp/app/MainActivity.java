@@ -28,7 +28,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import com.puch.autopunchapp.core.ui.ThemedActivity;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -42,9 +42,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends ThemedActivity {
     private static final String TAG = "MainActivity";
-    private static final int NAV_ID_SETTINGS = 9001;
+    public static final int NAV_ID_SETTINGS = 9001;
+    public static final String EXTRA_START_TAB = "extra_start_tab";
 
     private SettingsFragment settingsFragment;
     private Fragment activeFragment;
@@ -64,6 +65,7 @@ public class MainActivity extends AppCompatActivity {
         initFragments();
         android.util.Log.d(TAG, "initFragments done, activeFragment=" + (activeFragment != null ? activeFragment.getClass().getSimpleName() : "null"));
         initBottomNavigation();
+        openRequestedStartTab();
         android.util.Log.d(TAG, "initBottomNavigation done");
         checkForUpdate();
         android.util.Log.d(TAG, "onCreate end");
@@ -177,6 +179,14 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }
             }
+        }
+    }
+
+    private void openRequestedStartTab() {
+        int requestedTab = getIntent().getIntExtra(EXTRA_START_TAB, -1);
+        if (requestedTab == NAV_ID_SETTINGS) {
+            BottomNavigationView bottomNav = findViewById(R.id.bottom_nav);
+            bottomNav.setSelectedItemId(NAV_ID_SETTINGS);
         }
     }
 

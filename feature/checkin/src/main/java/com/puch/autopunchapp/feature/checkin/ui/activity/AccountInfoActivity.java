@@ -13,9 +13,9 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import com.puch.autopunchapp.core.ui.ThemedActivity;
 
-public class AccountInfoActivity extends AppCompatActivity {
+public class AccountInfoActivity extends ThemedActivity {
 
     private EditText etUsername, etPassword, etBaiduApiKey, etBaiduSecretKey, etDeviceId;
     private Button btnFetchDeviceId;

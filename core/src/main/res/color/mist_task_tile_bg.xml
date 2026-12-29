@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="@color/mist_surface_soft" android:state_enabled="true" />
-    <item android:color="#FFEFF3F3" />
+    <item android:color="?attr/themeSurfaceSoft" android:state_enabled="true" />
+    <item android:color="?attr/themeSurfaceDisabled" />
 </selector>

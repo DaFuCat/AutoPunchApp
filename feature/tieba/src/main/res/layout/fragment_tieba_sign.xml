@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mist_page"
+    android:background="?attr/themeSurfacePage"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
@@ -68,7 +68,7 @@
                             android:contentDescription="@null"
                             android:padding="10dp"
                             android:src="@drawable/ic_mist_chat"
-                            android:tint="@color/mist_primary" />
+                            android:tint="?attr/themeAccent" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -88,7 +88,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="1dp"
                                 android:text="@string/tieba_batch_desc"
-                                android:textColor="@color/mist_muted"
+                                android:textColor="?attr/themeTextSecondary"
                                 android:textSize="11.5sp" />
                         </LinearLayout>
                     </LinearLayout>
@@ -138,7 +138,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/tieba_result_idle"
-                            android:textColor="@color/mist_faint"
+                            android:textColor="?attr/themeTextTertiary"
                             android:textSize="11sp" />
 
                         <TextView
@@ -151,7 +151,7 @@
                             android:gravity="center"
                             android:paddingStart="9dp"
                             android:paddingEnd="10dp"
-                            android:textColor="@color/mist_primary"
+                            android:textColor="?attr/themeAccent"
                             android:textSize="10.5sp"
                             android:visibility="gone" />
                     </LinearLayout>
@@ -196,7 +196,7 @@
                             android:contentDescription="@null"
                             android:padding="7dp"
                             android:src="@drawable/ic_mist_doc"
-                            android:tint="@color/mist_muted" />
+                            android:tint="?attr/themeTextSecondary" />
 
                         <TextView
                             android:layout_width="0dp"
@@ -205,7 +205,7 @@
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-medium"
                             android:text="运行日志"
-                            android:textColor="@color/mist_text"
+                            android:textColor="?attr/themeTextBody"
                             android:textSize="13sp" />
 
                         <TextView
@@ -213,7 +213,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="5dp"
                             android:text="最近一次运行"
-                            android:textColor="@color/mist_faint"
+                            android:textColor="?attr/themeTextTertiary"
                             android:textSize="10.5sp" />
 
                         <ImageView
@@ -222,7 +222,7 @@
                             android:layout_height="16dp"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_mist_chevron"
-                            android:tint="#FFA1ADB5" />
+                            android:tint="?attr/themeTextDisabled" />
                     </LinearLayout>
 
                 </LinearLayout>

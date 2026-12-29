@@ -1,27 +1,6 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.AutoPunchApp" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">true</item>
-    </style>
-
-    <style name="Theme.AutoPunchApp" parent="Base.Theme.AutoPunchApp" />
-
-    <style name="Theme.AutoPunchApp.ActionBar" parent="Theme.Material3.DayNight">
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="actionBarStyle">@style/Widget.AutoPunchApp.ActionBar</item>
-    </style>
-
-    <style name="Widget.AutoPunchApp.ActionBar" parent="Widget.Material3.ActionBar.Solid">
-        <item name="background">@color/bg_page</item>
-        <item name="elevation">0dp</item>
-    </style>
-
-    <style name="Theme.AutoPunchApp.Dialog" parent="Theme.Material3.DayNight.Dialog">
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-    </style>
+<resources>
+    <!-- 默认（雾青）主题；实际界面由 ThemedActivity 根据用户预设动态应用。
+         Dialog 变体用于验证码等浮动 Activity。 -->
+    <style name="Theme.AutoPunchApp" parent="Theme.AutoPunchApp.Mist" />
+    <style name="Theme.AutoPunchApp.Dialog" parent="Theme.AutoPunchApp.Dialog.Mist" />
 </resources>

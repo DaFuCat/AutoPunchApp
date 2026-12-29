@@ -1,6 +1,7 @@
 package com.puch.autopunchapp.feature.bilibili.ui.fragment;
 
 import com.puch.autopunchapp.core.base.BaseLogFragment;
+import com.puch.autopunchapp.core.theme.ThemeColors;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
 import com.puch.autopunchapp.feature.bilibili.R;
@@ -176,7 +177,8 @@ public class BilibiliSignFragment extends BaseLogFragment {
         tvCoins.setText("—");
         tvBcoin.setText("—");
         tvVipStatus.setText("—");
-        tvVipStatus.setTextColor(requireContext().getColor(com.puch.autopunchapp.core.R.color.mist_muted));
+        tvVipStatus.setTextColor(ThemeColors.resolve(requireContext(),
+                com.puch.autopunchapp.core.R.attr.themeTextSecondary));
         ivVipCrown.setVisibility(View.GONE);
         pbExp.setProgress(0);
         updateTaskStatus(layoutTaskLogin, false);
@@ -199,9 +201,9 @@ public class BilibiliSignFragment extends BaseLogFragment {
         tvBcoin.setText(String.valueOf(info.bcoin));
         tvVipStatus.setText(info.getVipText());
         boolean vip = info.isVip();
-        tvVipStatus.setTextColor(requireContext().getColor(vip
-                ? com.puch.autopunchapp.core.R.color.mist_amber_text
-                : com.puch.autopunchapp.core.R.color.mist_muted));
+        tvVipStatus.setTextColor(ThemeColors.resolve(requireContext(), vip
+                ? com.puch.autopunchapp.core.R.attr.themeWarningText
+                : com.puch.autopunchapp.core.R.attr.themeTextSecondary));
         ivVipCrown.setVisibility(vip ? View.VISIBLE : View.GONE);
 
         tvExp.setCompoundDrawablesRelativeWithIntrinsicBounds(
@@ -236,8 +238,8 @@ public class BilibiliSignFragment extends BaseLogFragment {
         SpannableStringBuilder count = new SpannableStringBuilder();
         String number = String.valueOf(completed);
         count.append(number);
-        count.setSpan(new ForegroundColorSpan(requireContext().getColor(
-                com.puch.autopunchapp.core.R.color.mist_primary)), 0, number.length(),
+        count.setSpan(new ForegroundColorSpan(ThemeColors.resolve(requireContext(),
+                com.puch.autopunchapp.core.R.attr.themeAccentText)), 0, number.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         count.setSpan(new StyleSpan(Typeface.BOLD), 0, number.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         count.append(getString(R.string.bili_daily_count, 4));
@@ -407,7 +409,8 @@ public class BilibiliSignFragment extends BaseLogFragment {
         if (successCount == total) {
             tvResultsBadge.setText(R.string.bili_result_all_success);
             tvResultsBadge.setBackgroundResource(com.puch.autopunchapp.core.R.drawable.bg_mist_badge_success);
-            tvResultsBadge.setTextColor(requireContext().getColor(com.puch.autopunchapp.core.R.color.mist_primary));
+            tvResultsBadge.setTextColor(ThemeColors.resolve(requireContext(),
+                    com.puch.autopunchapp.core.R.attr.themeAccentText));
             tvResultsBadge.setCompoundDrawablesRelativeWithIntrinsicBounds(
                     com.puch.autopunchapp.core.R.drawable.ic_mist_check_small, 0, 0, 0);
         } else {
@@ -415,7 +418,8 @@ public class BilibiliSignFragment extends BaseLogFragment {
                     ? getString(R.string.bili_result_failed)
                     : getString(R.string.bili_result_partial, successCount, total));
             tvResultsBadge.setBackgroundResource(com.puch.autopunchapp.core.R.drawable.bg_mist_badge_danger);
-            tvResultsBadge.setTextColor(requireContext().getColor(com.puch.autopunchapp.core.R.color.mist_rose_dark));
+            tvResultsBadge.setTextColor(ThemeColors.resolve(requireContext(),
+                    com.puch.autopunchapp.core.R.attr.themeErrorDeep));
             tvResultsBadge.setCompoundDrawablesRelativeWithIntrinsicBounds(
                     com.puch.autopunchapp.core.R.drawable.ic_mist_warning_small, 0, 0, 0);
         }
@@ -433,9 +437,9 @@ public class BilibiliSignFragment extends BaseLogFragment {
         status.setBackgroundResource(record.success
                 ? com.puch.autopunchapp.core.R.drawable.bg_mist_badge_success
                 : com.puch.autopunchapp.core.R.drawable.bg_mist_badge_danger);
-        status.setTextColor(requireContext().getColor(record.success
-                ? com.puch.autopunchapp.core.R.color.mist_primary
-                : com.puch.autopunchapp.core.R.color.mist_rose_dark));
+        status.setTextColor(ThemeColors.resolve(requireContext(), record.success
+                ? com.puch.autopunchapp.core.R.attr.themeAccentText
+                : com.puch.autopunchapp.core.R.attr.themeErrorDeep));
         row.findViewById(com.puch.autopunchapp.core.R.id.view_task_result_divider)
                 .setVisibility(isLast ? View.GONE : View.VISIBLE);
         llResults.addView(row);

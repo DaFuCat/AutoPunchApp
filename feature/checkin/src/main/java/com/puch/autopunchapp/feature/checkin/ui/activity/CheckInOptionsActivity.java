@@ -12,9 +12,9 @@ import android.widget.ImageButton;
 import android.widget.Switch;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import com.puch.autopunchapp.core.ui.ThemedActivity;
 
-public class CheckInOptionsActivity extends AppCompatActivity {
+public class CheckInOptionsActivity extends ThemedActivity {
 
     private CheckBox cbMorning, cbEvening;
     private Switch swService;

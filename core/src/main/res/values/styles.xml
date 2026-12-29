@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="TextAppearance.AutoPunchApp.PageTitle" parent="">
-        <item name="android:textColor">@color/mist_ink</item>
+        <item name="android:textColor">?attr/themeTextPrimary</item>
         <item name="android:textSize">28sp</item>
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:textStyle">bold</item>
@@ -9,14 +9,14 @@
     </style>
 
     <style name="TextAppearance.AutoPunchApp.CardTitle" parent="">
-        <item name="android:textColor">@color/mist_ink</item>
+        <item name="android:textColor">?attr/themeTextPrimary</item>
         <item name="android:textSize">16sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="TextAppearance.AutoPunchApp.ActionTitle" parent="">
-        <item name="android:textColor">@color/mist_ink</item>
+        <item name="android:textColor">?attr/themeTextPrimary</item>
         <item name="android:textSize">15.5sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textStyle">bold</item>
@@ -46,15 +46,15 @@
     <style name="Widget.AutoPunchApp.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:width">48dp</item>
         <item name="android:height">28dp</item>
-        <item name="android:color">@color/mist_primary_soft</item>
+        <item name="android:color">?attr/themeAccentSoft</item>
         <item name="shapeAppearance">@style/ShapeAppearance.AutoPunchApp.Pill</item>
     </style>
 
     <style name="Widget.AutoPunchApp.Card" parent="Widget.Material3.CardView.Elevated">
-        <item name="cardBackgroundColor">@color/mist_card</item>
+        <item name="cardBackgroundColor">?attr/themeSurfaceCard</item>
         <item name="cardCornerRadius">20dp</item>
         <item name="cardElevation">0dp</item>
-        <item name="strokeColor">@color/mist_line</item>
+        <item name="strokeColor">?attr/themeOutline</item>
         <item name="strokeWidth">1dp</item>
         <item name="android:stateListAnimator">@null</item>
     </style>
@@ -71,7 +71,7 @@
         <item name="android:paddingTop">0dp</item>
         <item name="android:paddingBottom">0dp</item>
         <item name="android:textSize">15.5sp</item>
-        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textColor">?attr/themeOnAccent</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0.01</item>
@@ -80,8 +80,8 @@
         <item name="backgroundTint">@color/mist_button_tint</item>
         <item name="cornerRadius">15dp</item>
         <item name="elevation">0dp</item>
-        <item name="rippleColor">@color/mist_button_ripple</item>
-        <item name="iconTint">@android:color/white</item>
+        <item name="rippleColor">?attr/themeAccentRipple</item>
+        <item name="iconTint">?attr/themeOnAccent</item>
         <item name="iconSize">20dp</item>
         <item name="iconPadding">8dp</item>
         <item name="iconGravity">textStart</item>
@@ -107,12 +107,12 @@
         <item name="android:stateListAnimator">@null</item>
         <item name="textAllCaps">false</item>
         <item name="backgroundTint">@color/mist_task_tile_bg</item>
-        <item name="strokeColor">@color/mist_line_soft</item>
+        <item name="strokeColor">?attr/themeOutlineSoft</item>
         <item name="strokeWidth">1dp</item>
         <item name="cornerRadius">12dp</item>
         <item name="elevation">0dp</item>
-        <item name="rippleColor">@color/mist_ripple_soft</item>
-        <item name="iconTint">@color/mist_primary</item>
+        <item name="rippleColor">?attr/themeRippleSoft</item>
+        <item name="iconTint">?attr/themeAccent</item>
         <item name="iconSize">18dp</item>
         <item name="iconPadding">6dp</item>
         <item name="iconGravity">textStart</item>
@@ -133,11 +133,11 @@
         <item name="android:stateListAnimator">@null</item>
         <item name="textAllCaps">false</item>
         <item name="backgroundTint">@color/mist_icon_button_bg</item>
-        <item name="strokeColor">@color/mist_line_soft</item>
+        <item name="strokeColor">?attr/themeOutlineSoft</item>
         <item name="strokeWidth">1dp</item>
         <item name="cornerRadius">12dp</item>
         <item name="elevation">0dp</item>
-        <item name="rippleColor">@color/mist_ripple_soft</item>
+        <item name="rippleColor">?attr/themeRippleSoft</item>
         <item name="iconTint">@color/mist_icon_button_icon</item>
         <item name="iconSize">16dp</item>
         <item name="iconPadding">0dp</item>
@@ -156,7 +156,7 @@
         <item name="android:paddingTop">0dp</item>
         <item name="android:paddingBottom">0dp</item>
         <item name="android:textSize">11.5sp</item>
-        <item name="android:textColor">@color/mist_primary</item>
+        <item name="android:textColor">?attr/themeAccent</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textStyle">normal</item>
         <item name="android:letterSpacing">0</item>
@@ -166,8 +166,8 @@
         <item name="backgroundTint">@android:color/transparent</item>
         <item name="cornerRadius">12dp</item>
         <item name="elevation">0dp</item>
-        <item name="rippleColor">@color/mist_ripple_soft</item>
-        <item name="iconTint">@color/mist_primary</item>
+        <item name="rippleColor">?attr/themeRippleSoft</item>
+        <item name="iconTint">?attr/themeAccent</item>
         <item name="iconSize">14dp</item>
         <item name="iconPadding">4dp</item>
         <item name="iconGravity">textStart</item>
@@ -185,20 +185,20 @@
         <item name="android:paddingTop">0dp</item>
         <item name="android:paddingBottom">0dp</item>
         <item name="android:textSize">11.5sp</item>
-        <item name="android:textColor">@color/mist_amber_text</item>
+        <item name="android:textColor">?attr/themeWarningText</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textStyle">normal</item>
         <item name="android:letterSpacing">0</item>
         <item name="android:gravity">center</item>
         <item name="android:stateListAnimator">@null</item>
         <item name="textAllCaps">false</item>
-        <item name="backgroundTint">@color/mist_card</item>
-        <item name="strokeColor">@color/mist_amber_line</item>
+        <item name="backgroundTint">?attr/themeSurfaceCard</item>
+        <item name="strokeColor">?attr/themeWarningLine</item>
         <item name="strokeWidth">1dp</item>
         <item name="cornerRadius">10dp</item>
         <item name="elevation">0dp</item>
-        <item name="rippleColor">@color/mist_ripple_soft</item>
-        <item name="iconTint">@color/mist_amber</item>
+        <item name="rippleColor">?attr/themeRippleSoft</item>
+        <item name="iconTint">?attr/themeWarning</item>
         <item name="iconSize">14dp</item>
         <item name="iconPadding">3dp</item>
         <item name="iconGravity">textStart</item>

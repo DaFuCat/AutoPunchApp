@@ -14,7 +14,7 @@
         android:contentDescription="@null"
         android:padding="9dp"
         android:src="@drawable/ic_mist_list"
-        android:tint="@color/mist_muted" />
+        android:tint="?attr/themeTextSecondary" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -30,7 +30,7 @@
             android:fontFamily="sans-serif-medium"
             android:lineSpacingMultiplier="1.12"
             android:text="还没有任务结果"
-            android:textColor="#FF344C56"
+            android:textColor="?attr/themeTextBody"
             android:textSize="13sp" />
 
         <TextView
@@ -40,7 +40,7 @@
             android:layout_marginTop="1dp"
             android:lineSpacingMultiplier="1.12"
             android:text="点击上方按钮开始，完成状态会汇总在这里"
-            android:textColor="@color/mist_faint"
+            android:textColor="?attr/themeTextTertiary"
             android:textSize="11sp" />
     </LinearLayout>
 </LinearLayout>

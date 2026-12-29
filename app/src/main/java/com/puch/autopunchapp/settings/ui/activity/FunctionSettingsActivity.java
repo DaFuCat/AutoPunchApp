@@ -13,14 +13,15 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
+import com.puch.autopunchapp.core.ui.ThemedActivity;
+import com.puch.autopunchapp.core.theme.ThemeColors;
 
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class FunctionSettingsActivity extends AppCompatActivity {
+public class FunctionSettingsActivity extends ThemedActivity {
 
     private static final int ICON_SIZE_DP = 36;
     private static final int ICON_PADDING_DP = 8;
@@ -73,12 +74,11 @@ public class FunctionSettingsActivity extends AppCompatActivity {
             label.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
             label.setText(feature.getFeatureTitle());
             label.setTextSize(16);
-            label.setTextColor(getColor(com.puch.autopunchapp.core.R.color.text_primary));
+            label.setTextColor(ThemeColors.resolve(this, com.puch.autopunchapp.core.R.attr.themeTextPrimary));
 
             // Switch
             MaterialSwitch sw = new MaterialSwitch(this);
             sw.setChecked(feature.isEnabled(this));
-            setupSwitchColors(sw);
             sw.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 feature.setEnabled(this, isChecked);
                 if (isChecked) {
@@ -97,7 +97,7 @@ public class FunctionSettingsActivity extends AppCompatActivity {
             if (i < features.size() - 1) {
                 View divider = new View(this);
                 divider.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1));
-                divider.setBackgroundColor(getColor(com.puch.autopunchapp.core.R.color.divider));
+                divider.setBackgroundColor(ThemeColors.resolve(this, com.puch.autopunchapp.core.R.attr.themeDivider));
                 int margin = (int) (20 * density);
                 LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) divider.getLayoutParams();
                 params.setMargins(margin, 0, margin, 0);
@@ -122,20 +122,4 @@ public class FunctionSettingsActivity extends AppCompatActivity {
         }
     }
 
-    private void setupSwitchColors(MaterialSwitch sw) {
-        int[][] states = new int[][] {
-            new int[] { android.R.attr.state_checked },
-            new int[] {}
-        };
-        int[] trackColors = new int[] {
-            Color.parseColor("#34C759"),
-            Color.parseColor("#E5E5EA")
-        };
-        int[] thumbColors = new int[] {
-            Color.WHITE,
-            Color.WHITE
-        };
-        sw.setTrackTintList(new ColorStateList(states, trackColors));
-        sw.setThumbTintList(new ColorStateList(states, thumbColors));
-    }
 }

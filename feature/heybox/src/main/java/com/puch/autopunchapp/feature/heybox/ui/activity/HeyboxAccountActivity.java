@@ -12,13 +12,13 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import com.puch.autopunchapp.core.ui.ThemedActivity;
 
 /**
  * 小黑盒账号信息配置页面
  * 用户需从小黑盒 App 抓包获取 pkey / x_xhh_tokenid / heybox_id / device_id 后填入
  */
-public class HeyboxAccountActivity extends AppCompatActivity {
+public class HeyboxAccountActivity extends ThemedActivity {
 
     private EditText etPkey;
     private EditText etToken;

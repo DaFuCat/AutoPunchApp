@@ -21,7 +21,7 @@
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
             android:includeFontPadding="false"
-            android:textColor="@color/mist_primary"
+            android:textColor="?attr/themeAccent"
             android:textSize="12sp" />
 
         <LinearLayout
@@ -38,7 +38,7 @@
                 android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
-                android:textColor="@color/mist_text"
+                android:textColor="?attr/themeTextBody"
                 android:textSize="13sp" />
 
             <TextView
@@ -68,5 +68,5 @@
         android:id="@+id/view_forum_divider"
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/mist_divider" />
+        android:background="?attr/themeDivider" />
 </LinearLayout>

@@ -2,6 +2,7 @@ package com.puch.autopunchapp.feature.heybox.ui.fragment;
 
 import com.puch.autopunchapp.core.base.BaseLogFragment;
 import com.puch.autopunchapp.core.base.TaskResult;
+import com.puch.autopunchapp.core.theme.ThemeColors;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
 import com.puch.autopunchapp.feature.heybox.R;
@@ -204,13 +205,13 @@ public class HeyboxSignFragment extends BaseLogFragment {
         String current = String.valueOf(exp);
         value.append(current);
         value.setSpan(new StyleSpan(Typeface.BOLD), 0, current.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        value.setSpan(new ForegroundColorSpan(requireContext().getColor(
-                com.puch.autopunchapp.core.R.color.mist_text)), 0, current.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        value.setSpan(new ForegroundColorSpan(ThemeColors.resolve(requireContext(),
+                com.puch.autopunchapp.core.R.attr.themeTextBody)), 0, current.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         value.append(" / ");
         int tailStart = value.length();
         value.append(maxExp > 0 ? String.valueOf(maxExp) : "—");
-        value.setSpan(new ForegroundColorSpan(requireContext().getColor(
-                com.puch.autopunchapp.core.R.color.mist_faint)), tailStart, value.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        value.setSpan(new ForegroundColorSpan(ThemeColors.resolve(requireContext(),
+                com.puch.autopunchapp.core.R.attr.themeTextTertiary)), tailStart, value.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         tvExpValue.setText(value);
     }
 
@@ -360,7 +361,8 @@ public class HeyboxSignFragment extends BaseLogFragment {
         if (successCount == total) {
             tvResultsBadge.setText(R.string.heybox_result_all_success);
             tvResultsBadge.setBackgroundResource(com.puch.autopunchapp.core.R.drawable.bg_mist_badge_success);
-            tvResultsBadge.setTextColor(requireContext().getColor(com.puch.autopunchapp.core.R.color.mist_primary));
+            tvResultsBadge.setTextColor(ThemeColors.resolve(requireContext(),
+                    com.puch.autopunchapp.core.R.attr.themeAccentText));
             tvResultsBadge.setCompoundDrawablesRelativeWithIntrinsicBounds(
                     com.puch.autopunchapp.core.R.drawable.ic_mist_check_small, 0, 0, 0);
         } else {
@@ -368,7 +370,8 @@ public class HeyboxSignFragment extends BaseLogFragment {
                     ? getString(R.string.heybox_result_failed)
                     : getString(R.string.heybox_result_partial, successCount, total));
             tvResultsBadge.setBackgroundResource(com.puch.autopunchapp.core.R.drawable.bg_mist_badge_danger);
-            tvResultsBadge.setTextColor(requireContext().getColor(com.puch.autopunchapp.core.R.color.mist_rose_dark));
+            tvResultsBadge.setTextColor(ThemeColors.resolve(requireContext(),
+                    com.puch.autopunchapp.core.R.attr.themeErrorDeep));
             tvResultsBadge.setCompoundDrawablesRelativeWithIntrinsicBounds(
                     com.puch.autopunchapp.core.R.drawable.ic_mist_warning_small, 0, 0, 0);
         }
@@ -386,9 +389,9 @@ public class HeyboxSignFragment extends BaseLogFragment {
         status.setBackgroundResource(record.success
                 ? com.puch.autopunchapp.core.R.drawable.bg_mist_badge_success
                 : com.puch.autopunchapp.core.R.drawable.bg_mist_badge_danger);
-        status.setTextColor(requireContext().getColor(record.success
-                ? com.puch.autopunchapp.core.R.color.mist_primary
-                : com.puch.autopunchapp.core.R.color.mist_rose_dark));
+        status.setTextColor(ThemeColors.resolve(requireContext(), record.success
+                ? com.puch.autopunchapp.core.R.attr.themeAccentText
+                : com.puch.autopunchapp.core.R.attr.themeErrorDeep));
         row.findViewById(com.puch.autopunchapp.core.R.id.view_task_result_divider)
                 .setVisibility(isLast ? View.GONE : View.VISIBLE);
         llResults.addView(row);

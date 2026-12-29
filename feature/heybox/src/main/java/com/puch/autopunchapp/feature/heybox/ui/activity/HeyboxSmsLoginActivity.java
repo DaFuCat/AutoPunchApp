@@ -16,7 +16,7 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import com.puch.autopunchapp.core.ui.ThemedActivity;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * 小黑盒短信验证码登录页面
  * 流程：获取设备令牌 → 输入手机号 → 发送验证码 → 输入验证码 → 完成登录
  */
-public class HeyboxSmsLoginActivity extends AppCompatActivity {
+public class HeyboxSmsLoginActivity extends ThemedActivity {
 
     private EditText etPhone;
     private EditText etCode;

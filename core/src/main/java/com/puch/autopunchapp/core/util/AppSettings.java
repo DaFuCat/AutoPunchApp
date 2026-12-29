@@ -1,5 +1,7 @@
 package com.puch.autopunchapp.core.util;
 
+import com.puch.autopunchapp.core.theme.AppTheme;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 
@@ -46,6 +48,7 @@ public class AppSettings {
     private static final String KEY_ENABLE_BILIBILI_VIP_TASK = "enable_bilibili_vip_task";
     private static final String KEY_ENABLE_BILIBILI_BIGPOINT_TASK = "enable_bilibili_bigpoint_task";
     private static final String KEY_SHOW_LOG_PANEL = "show_log_panel";
+    private static final String KEY_THEME_ID = "theme_id";
 
     private final SharedPreferences prefs;
 
@@ -394,5 +397,13 @@ public class AppSettings {
 
     public void setShowLogPanel(boolean show) {
         prefs.edit().putBoolean(KEY_SHOW_LOG_PANEL, show).apply();
+    }
+
+    public String getThemeId() {
+        return prefs.getString(KEY_THEME_ID, AppTheme.MIST.getId());
+    }
+
+    public void setThemeId(String themeId) {
+        prefs.edit().putString(KEY_THEME_ID, themeId).apply();
     }
 }

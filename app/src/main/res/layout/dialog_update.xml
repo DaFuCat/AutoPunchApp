@@ -13,7 +13,7 @@
         android:text="发现新版本"
         android:textSize="18sp"
         android:textStyle="bold"
-        android:textColor="@color/text_primary" />
+        android:textColor="?attr/themeTextPrimary" />
 
     <TextView
         android:id="@+id/tv_update_version"
@@ -22,7 +22,7 @@
         android:layout_marginTop="8dp"
         android:text="新版本: v0.0"
         android:textSize="14sp"
-        android:textColor="@color/text_secondary" />
+        android:textColor="?attr/themeTextSecondary" />
 
     <TextView
         android:layout_width="wrap_content"
@@ -31,7 +31,7 @@
         android:text="更新内容:"
         android:textSize="14sp"
         android:textStyle="bold"
-        android:textColor="@color/text_primary" />
+        android:textColor="?attr/themeTextPrimary" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -45,7 +45,7 @@
             android:layout_height="wrap_content"
             android:text="暂无更新说明"
             android:textSize="13sp"
-            android:textColor="@color/text_secondary_dark"
+            android:textColor="?attr/themeTextBody"
             android:lineSpacingMultiplier="1.2" />
     </ScrollView>
 
@@ -62,7 +62,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="稍后再说"
-            android:textColor="@color/text_hint"
+            android:textColor="?attr/themeTextTertiary"
             android:textSize="14sp" />
 
         <Button
@@ -72,7 +72,7 @@
             android:layout_marginStart="12dp"
             android:background="@drawable/bg_round_blue"
             android:text="立即更新"
-            android:textColor="@color/white"
+            android:textColor="?attr/themeOnAccent"
             android:textSize="14sp" />
     </LinearLayout>
 

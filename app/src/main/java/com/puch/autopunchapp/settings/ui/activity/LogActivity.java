@@ -17,11 +17,11 @@ import android.widget.Toast;
 import androidx.core.widget.NestedScrollView;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
+import com.puch.autopunchapp.core.ui.ThemedActivity;
 
 import java.util.List;
 
-public class LogActivity extends AppCompatActivity {
+public class LogActivity extends ThemedActivity {
 
     private static final int REQUEST_CODE_EXPORT_LOG = 100;
 

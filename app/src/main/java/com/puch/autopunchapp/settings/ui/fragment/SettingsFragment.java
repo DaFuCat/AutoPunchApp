@@ -1,8 +1,11 @@
 package com.puch.autopunchapp.settings.ui.fragment;
 
 import com.puch.autopunchapp.R;
+import com.puch.autopunchapp.app.MainActivity;
 import com.puch.autopunchapp.core.permission.AutomationPermissionActivity;
 import com.puch.autopunchapp.core.permission.TaskPermissionHelper;
+import com.puch.autopunchapp.core.theme.AppTheme;
+import com.puch.autopunchapp.core.theme.ThemeColors;
 import com.puch.autopunchapp.core.util.AppSettings;
 import com.puch.autopunchapp.feature.bilibili.ui.activity.BilibiliSettingsActivity;
 import com.puch.autopunchapp.feature.checkin.ui.activity.CheckInSettingsActivity;
@@ -11,13 +14,16 @@ import com.puch.autopunchapp.settings.ui.activity.LogActivity;
 import com.puch.autopunchapp.feature.heybox.ui.activity.HeyboxSettingsActivity;
 import com.puch.autopunchapp.feature.tieba.ui.activity.TiebaSettingsActivity;
 
+import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -35,6 +41,9 @@ public class SettingsFragment extends Fragment {
     private View cardViewLogs;
     private View cardAutomationPermissions;
     private TextView tvPermissionStatus;
+    private TextView tvThemeSummary;
+    private View viewThemeCurrent;
+    private LinearLayout layoutThemeOptions;
     private MaterialSwitch swShowLogPanel;
 
     @Nullable
@@ -56,6 +65,9 @@ public class SettingsFragment extends Fragment {
         cardAutomationPermissions = view.findViewById(R.id.card_automation_permissions);
         tvPermissionStatus = view.findViewById(R.id.tv_permission_status);
         swShowLogPanel = view.findViewById(R.id.sw_show_log_panel);
+        tvThemeSummary = view.findViewById(R.id.tv_theme_summary);
+        viewThemeCurrent = view.findViewById(R.id.view_theme_current);
+        layoutThemeOptions = view.findViewById(R.id.layout_theme_options);
 
         AppSettings settings = new AppSettings(requireContext());
         swShowLogPanel.setChecked(settings.isShowLogPanel());
@@ -97,7 +109,56 @@ public class SettingsFragment extends Fragment {
             settings.setShowLogPanel(isChecked);
         });
 
+        bindThemeOptions();
         refreshPermissionStatus();
+    }
+
+    private void bindThemeOptions() {
+        Context context = requireContext();
+        AppTheme selected = AppTheme.fromId(new AppSettings(context).getThemeId());
+        tvThemeSummary.setText(selected.getDisplayName() + " · " + selected.getModeLabel());
+        viewThemeCurrent.setBackgroundTintList(ColorStateList.valueOf(
+                ThemeColors.resolve(context, com.puch.autopunchapp.core.R.attr.themeAccent)));
+
+        layoutThemeOptions.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(context);
+        for (AppTheme theme : AppTheme.values()) {
+            View item = inflater.inflate(R.layout.item_theme_swatch, layoutThemeOptions, false);
+            View ring = item.findViewById(R.id.view_swatch_ring);
+            View color = item.findViewById(R.id.view_swatch_color);
+            ImageView check = item.findViewById(R.id.iv_swatch_check);
+            TextView name = item.findViewById(R.id.tv_swatch_name);
+            int swatchColor = context.getColor(theme.getSwatchColorResId());
+            color.setBackgroundTintList(ColorStateList.valueOf(swatchColor));
+            ring.setBackgroundTintList(ColorStateList.valueOf(swatchColor));
+            check.setImageTintList(ColorStateList.valueOf(
+                    context.getColor(theme.getSwatchCheckColorResId())));
+            boolean isSelected = theme == selected;
+            item.setSelected(isSelected);
+            ring.setVisibility(isSelected ? View.VISIBLE : View.INVISIBLE);
+            check.setVisibility(isSelected ? View.VISIBLE : View.INVISIBLE);
+            name.setText(theme.getDisplayName());
+            name.setTextColor(ThemeColors.resolve(context, isSelected
+                    ? com.puch.autopunchapp.core.R.attr.themeAccentText
+                    : com.puch.autopunchapp.core.R.attr.themeTextSecondary));
+            item.setContentDescription(theme.getDisplayName() + "，" + theme.getModeLabel()
+                    + (isSelected ? "，当前使用" : ""));
+            item.setOnClickListener(v -> selectTheme(theme));
+            layoutThemeOptions.addView(item);
+        }
+    }
+
+    private void selectTheme(AppTheme theme) {
+        AppSettings settings = new AppSettings(requireContext());
+        if (theme.getId().equals(settings.getThemeId())) {
+            return;
+        }
+        settings.setThemeId(theme.getId());
+        Intent intent = new Intent(requireContext(), MainActivity.class);
+        intent.putExtra(MainActivity.EXTRA_START_TAB, MainActivity.NAV_ID_SETTINGS);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        startActivity(intent);
+        requireActivity().finish();
     }
 
     @Override
@@ -120,11 +181,13 @@ public class SettingsFragment extends Fragment {
         }
         if (TaskPermissionHelper.areAllPermissionsGranted(requireContext())) {
             tvPermissionStatus.setText(R.string.automation_permissions_status_ready);
-            tvPermissionStatus.setTextColor(Color.parseColor("#2E7D32"));
+            tvPermissionStatus.setTextColor(ThemeColors.resolve(requireContext(),
+                    com.puch.autopunchapp.core.R.attr.themeAccent));
         } else {
             tvPermissionStatus.setText(getString(R.string.automation_permissions_status_missing,
                     TaskPermissionHelper.getMissingPermissionText(requireContext())));
-            tvPermissionStatus.setTextColor(Color.parseColor("#D32F2F"));
+            tvPermissionStatus.setTextColor(ThemeColors.resolve(requireContext(),
+                    com.puch.autopunchapp.core.R.attr.themeError));
         }
     }
 }

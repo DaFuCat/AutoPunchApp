@@ -2,6 +2,7 @@ package com.puch.autopunchapp.feature.tieba.ui.fragment;
 
 import com.puch.autopunchapp.core.base.BaseLogFragment;
 import com.puch.autopunchapp.core.base.TaskResult;
+import com.puch.autopunchapp.core.theme.ThemeColors;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
 import com.puch.autopunchapp.feature.tieba.R;
@@ -126,7 +127,8 @@ public class TiebaSignFragment extends BaseLogFragment {
         if (successCount == total) {
             tvResultsBadge.setText(R.string.tieba_result_all_success);
             tvResultsBadge.setBackgroundResource(com.puch.autopunchapp.core.R.drawable.bg_mist_badge_success);
-            tvResultsBadge.setTextColor(requireContext().getColor(com.puch.autopunchapp.core.R.color.mist_primary));
+            tvResultsBadge.setTextColor(ThemeColors.resolve(requireContext(),
+                    com.puch.autopunchapp.core.R.attr.themeAccentText));
             tvResultsBadge.setCompoundDrawablesRelativeWithIntrinsicBounds(
                     com.puch.autopunchapp.core.R.drawable.ic_mist_check_small, 0, 0, 0);
         } else {
@@ -134,7 +136,8 @@ public class TiebaSignFragment extends BaseLogFragment {
                     ? getString(R.string.tieba_result_failed)
                     : getString(R.string.tieba_result_partial, successCount, total));
             tvResultsBadge.setBackgroundResource(com.puch.autopunchapp.core.R.drawable.bg_mist_badge_danger);
-            tvResultsBadge.setTextColor(requireContext().getColor(com.puch.autopunchapp.core.R.color.mist_rose_dark));
+            tvResultsBadge.setTextColor(ThemeColors.resolve(requireContext(),
+                    com.puch.autopunchapp.core.R.attr.themeErrorDeep));
             tvResultsBadge.setCompoundDrawablesRelativeWithIntrinsicBounds(
                     com.puch.autopunchapp.core.R.drawable.ic_mist_warning_small, 0, 0, 0);
         }
@@ -149,16 +152,16 @@ public class TiebaSignFragment extends BaseLogFragment {
 
         TextView message = row.findViewById(R.id.tv_forum_message);
         message.setText(record.message == null || record.message.isEmpty() ? "—" : record.message);
-        message.setTextColor(requireContext().getColor(record.success
-                ? com.puch.autopunchapp.core.R.color.mist_primary
-                : com.puch.autopunchapp.core.R.color.mist_rose_dark));
+        message.setTextColor(ThemeColors.resolve(requireContext(), record.success
+                ? com.puch.autopunchapp.core.R.attr.themeAccentText
+                : com.puch.autopunchapp.core.R.attr.themeErrorDeep));
 
         TextView points = row.findViewById(R.id.tv_forum_points);
         boolean hasPoints = record.bonusPoints > 0;
         points.setText(hasPoints ? getString(R.string.tieba_points_format, record.bonusPoints) : "—");
-        points.setTextColor(requireContext().getColor(hasPoints
-                ? com.puch.autopunchapp.core.R.color.mist_primary
-                : com.puch.autopunchapp.core.R.color.mist_muted));
+        points.setTextColor(ThemeColors.resolve(requireContext(), hasPoints
+                ? com.puch.autopunchapp.core.R.attr.themeAccentText
+                : com.puch.autopunchapp.core.R.attr.themeTextSecondary));
         row.findViewById(R.id.view_forum_divider).setVisibility(isLast ? View.GONE : View.VISIBLE);
         llSignResults.addView(row);
     }

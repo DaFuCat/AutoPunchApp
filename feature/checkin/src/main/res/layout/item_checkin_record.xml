@@ -19,7 +19,7 @@
             android:fontFamily="sans-serif"
             android:includeFontPadding="false"
             android:singleLine="true"
-            android:textColor="@color/mist_ink"
+            android:textColor="?attr/themeTextPrimary"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -40,7 +40,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/checkin_record_title"
-                android:textColor="@color/mist_text"
+                android:textColor="?attr/themeTextBody"
                 android:textSize="13.5sp" />
 
             <LinearLayout
@@ -80,5 +80,5 @@
         android:id="@+id/view_record_divider"
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/mist_divider" />
+        android:background="?attr/themeDivider" />
 </LinearLayout>

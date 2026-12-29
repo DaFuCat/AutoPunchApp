@@ -25,14 +25,14 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
+import com.puch.autopunchapp.core.ui.ThemedActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import java.util.List;
 import java.util.UUID;
 
-public class AddressManageActivity extends AppCompatActivity {
+public class AddressManageActivity extends ThemedActivity {
 
     private LinearLayout llAddressContainer;
     private TextView tvAddAddress, tvEmptyAddress;

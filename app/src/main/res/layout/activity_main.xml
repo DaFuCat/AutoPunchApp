@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/mist_page"
+    android:background="?attr/themeSurfacePage"
     android:fitsSystemWindows="true">
 
     <FrameLayout
@@ -17,7 +17,7 @@
         android:id="@+id/layout_permission_warning"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#FFFFF3E0"
+        android:background="?attr/themeWarningBannerBg"
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
@@ -33,7 +33,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/automation_permissions_warning_default"
-            android:textColor="#FFB45309"
+            android:textColor="?attr/themeWarningBannerText"
             android:textSize="13sp" />
 
         <TextView
@@ -41,7 +41,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:text="@string/automation_permissions_go_settings"
-            android:textColor="#FFB45309"
+            android:textColor="?attr/themeWarningBannerText"
             android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -49,18 +49,18 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/mist_line" />
+        android:background="?attr/themeOutline" />
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_nav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/mist_card"
+        android:background="?attr/themeSurfaceCard"
         android:elevation="0dp"
         app:itemActiveIndicatorStyle="@style/Widget.AutoPunchApp.NavIndicator"
         app:itemIconSize="22dp"
         app:itemIconTint="@color/mist_nav_item"
-        app:itemRippleColor="@color/mist_ripple_soft"
+        app:itemRippleColor="?attr/themeRippleSoft"
         app:itemTextAppearanceActive="@style/TextAppearance.AutoPunchApp.Nav.Active"
         app:itemTextAppearanceInactive="@style/TextAppearance.AutoPunchApp.Nav.Inactive"
         app:itemTextColor="@color/mist_nav_item"

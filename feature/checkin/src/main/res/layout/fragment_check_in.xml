@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mist_page"
+    android:background="?attr/themeSurfacePage"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
@@ -49,7 +49,7 @@
                 android:includeFontPadding="false"
                 android:singleLine="true"
                 android:text="@string/checkin_auto_tasks_enabled"
-                android:textColor="#FF0B6257"
+                android:textColor="?attr/themeAccentText"
                 android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>
@@ -100,7 +100,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/checkin_current_time_label"
-                                android:textColor="@color/mist_muted"
+                                android:textColor="?attr/themeTextSecondary"
                                 android:textSize="11.5sp" />
 
                             <TextView
@@ -113,7 +113,7 @@
                                 android:letterSpacing="-0.03"
                                 android:singleLine="true"
                                 android:text="00:00:00"
-                                android:textColor="@color/mist_ink"
+                                android:textColor="?attr/themeTextPrimary"
                                 android:textSize="40sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -131,7 +131,7 @@
                             android:paddingStart="9dp"
                             android:paddingEnd="10dp"
                             android:text="@string/checkin_today_none"
-                            android:textColor="@color/mist_muted"
+                            android:textColor="?attr/themeTextSecondary"
                             android:textSize="10.5sp" />
                     </LinearLayout>
 
@@ -148,7 +148,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginTop="14dp"
-                        android:background="@color/mist_divider" />
+                        android:background="?attr/themeDivider" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -164,7 +164,7 @@
                             android:contentDescription="@null"
                             android:padding="8dp"
                             android:src="@drawable/ic_mist_pin"
-                            android:tint="@color/mist_primary" />
+                            android:tint="?attr/themeAccent" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -177,7 +177,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/checkin_current_location_label"
-                                android:textColor="@color/mist_muted"
+                                android:textColor="?attr/themeTextSecondary"
                                 android:textSize="10.5sp" />
 
                             <TextView
@@ -189,7 +189,7 @@
                                 android:lineSpacingMultiplier="1.1"
                                 android:maxLines="2"
                                 android:text="@string/checkin_current_address"
-                                android:textColor="@color/mist_text"
+                                android:textColor="?attr/themeTextBody"
                                 android:textSize="12.5sp" />
                         </LinearLayout>
                     </LinearLayout>
@@ -249,7 +249,7 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="18dp"
                 android:text="@string/checkin_tools_label"
-                android:textColor="@color/mist_muted"
+                android:textColor="?attr/themeTextSecondary"
                 android:textSize="11.5sp" />
 
             <com.google.android.material.card.MaterialCardView
@@ -283,7 +283,7 @@
                             android:contentDescription="@null"
                             android:padding="7dp"
                             android:src="@drawable/ic_mist_download"
-                            android:tint="@color/mist_primary" />
+                            android:tint="?attr/themeAccent" />
 
                         <TextView
                             android:layout_width="0dp"
@@ -292,7 +292,7 @@
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-medium"
                             android:text="@string/checkin_export_log_title"
-                            android:textColor="@color/mist_text"
+                            android:textColor="?attr/themeTextBody"
                             android:textSize="13.5sp" />
 
                         <ImageView
@@ -300,14 +300,14 @@
                             android:layout_height="16dp"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_mist_chevron"
-                            android:tint="#FFA1ADB5" />
+                            android:tint="?attr/themeTextDisabled" />
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="55dp"
-                        android:background="@color/mist_divider" />
+                        android:background="?attr/themeDivider" />
 
                     <LinearLayout
                         android:id="@+id/btn_clear_auth"
@@ -328,7 +328,7 @@
                             android:contentDescription="@null"
                             android:padding="7dp"
                             android:src="@drawable/ic_mist_logout"
-                            android:tint="@color/mist_rose" />
+                            android:tint="?attr/themeError" />
 
                         <TextView
                             android:layout_width="0dp"
@@ -337,7 +337,7 @@
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-medium"
                             android:text="@string/checkin_clear_login_title"
-                            android:textColor="@color/mist_text"
+                            android:textColor="?attr/themeTextBody"
                             android:textSize="13.5sp" />
 
                         <ImageView
@@ -345,7 +345,7 @@
                             android:layout_height="16dp"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_mist_chevron"
-                            android:tint="#FFA1ADB5" />
+                            android:tint="?attr/themeTextDisabled" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -381,7 +381,7 @@
                             android:contentDescription="@null"
                             android:padding="7dp"
                             android:src="@drawable/ic_mist_doc"
-                            android:tint="@color/mist_muted" />
+                            android:tint="?attr/themeTextSecondary" />
 
                         <TextView
                             android:layout_width="0dp"
@@ -390,7 +390,7 @@
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-medium"
                             android:text="运行日志"
-                            android:textColor="@color/mist_text"
+                            android:textColor="?attr/themeTextBody"
                             android:textSize="13sp" />
 
                         <ImageView
@@ -399,7 +399,7 @@
                             android:layout_height="16dp"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_mist_chevron"
-                            android:tint="#FFA1ADB5" />
+                            android:tint="?attr/themeTextDisabled" />
                     </LinearLayout>
 
                 </LinearLayout>

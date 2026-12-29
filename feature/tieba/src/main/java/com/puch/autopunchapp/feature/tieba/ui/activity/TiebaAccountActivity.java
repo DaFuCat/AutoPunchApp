@@ -8,9 +8,9 @@ import android.view.MotionEvent;
 import android.widget.EditText;
 import android.widget.ImageButton;
 
-import androidx.appcompat.app.AppCompatActivity;
+import com.puch.autopunchapp.core.ui.ThemedActivity;
 
-public class TiebaAccountActivity extends AppCompatActivity {
+public class TiebaAccountActivity extends ThemedActivity {
 
     private EditText etTiebaCookie, etTiebaUserId;
     private AppSettings settings;

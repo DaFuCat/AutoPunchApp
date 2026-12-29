@@ -1,6 +1,7 @@
 package com.puch.autopunchapp.feature.checkin.ui.fragment;
 
 import com.puch.autopunchapp.core.base.BaseLogFragment;
+import com.puch.autopunchapp.core.theme.ThemeColors;
 import com.puch.autopunchapp.core.util.AlarmScheduler;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
@@ -109,9 +110,9 @@ public class CheckInFragment extends BaseLogFragment {
                         : com.puch.autopunchapp.core.R.drawable.ic_mist_circle_small,
                 0, 0, 0);
         tvTodayStatus.setText(hasRecords ? R.string.checkin_today_done : R.string.checkin_today_none);
-        tvTodayStatus.setTextColor(requireContext().getColor(hasRecords
-                ? com.puch.autopunchapp.core.R.color.mist_primary
-                : com.puch.autopunchapp.core.R.color.mist_muted));
+        tvTodayStatus.setTextColor(ThemeColors.resolve(requireContext(), hasRecords
+                ? com.puch.autopunchapp.core.R.attr.themeAccentText
+                : com.puch.autopunchapp.core.R.attr.themeTextSecondary));
     }
 
     private void performManualCheckIn() {
@@ -214,9 +215,9 @@ public class CheckInFragment extends BaseLogFragment {
         range.setBackgroundResource(record.inRange
                 ? com.puch.autopunchapp.core.R.drawable.bg_mist_mini_success
                 : com.puch.autopunchapp.core.R.drawable.bg_mist_mini_danger);
-        range.setTextColor(requireContext().getColor(record.inRange
-                ? com.puch.autopunchapp.core.R.color.mist_primary
-                : com.puch.autopunchapp.core.R.color.mist_rose_dark));
+        range.setTextColor(ThemeColors.resolve(requireContext(), record.inRange
+                ? com.puch.autopunchapp.core.R.attr.themeAccentText
+                : com.puch.autopunchapp.core.R.attr.themeErrorDeep));
         range.setCompoundDrawablesRelativeWithIntrinsicBounds(record.inRange
                 ? com.puch.autopunchapp.core.R.drawable.ic_mist_check_small
                 : com.puch.autopunchapp.core.R.drawable.ic_mist_warning_small, 0, 0, 0);
@@ -226,9 +227,9 @@ public class CheckInFragment extends BaseLogFragment {
         device.setBackgroundResource(record.commonDevice
                 ? com.puch.autopunchapp.core.R.drawable.bg_mist_mini_neutral
                 : com.puch.autopunchapp.core.R.drawable.bg_mist_mini_danger);
-        device.setTextColor(requireContext().getColor(record.commonDevice
-                ? com.puch.autopunchapp.core.R.color.mist_muted
-                : com.puch.autopunchapp.core.R.color.mist_rose_dark));
+        device.setTextColor(ThemeColors.resolve(requireContext(), record.commonDevice
+                ? com.puch.autopunchapp.core.R.attr.themeTextSecondary
+                : com.puch.autopunchapp.core.R.attr.themeErrorDeep));
         if (!record.commonDevice) {
             device.setCompoundDrawablesRelativeWithIntrinsicBounds(
                     com.puch.autopunchapp.core.R.drawable.ic_mist_warning_small, 0, 0, 0);

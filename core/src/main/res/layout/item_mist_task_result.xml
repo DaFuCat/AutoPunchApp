@@ -26,7 +26,7 @@
                 android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
-                android:textColor="@color/mist_text"
+                android:textColor="?attr/themeTextBody"
                 android:textSize="13sp" />
 
             <TextView
@@ -37,7 +37,7 @@
                 android:ellipsize="end"
                 android:lineSpacingMultiplier="1.12"
                 android:maxLines="2"
-                android:textColor="@color/mist_muted"
+                android:textColor="?attr/themeTextSecondary"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -50,7 +50,7 @@
             android:gravity="center"
             android:paddingStart="9dp"
             android:paddingEnd="9dp"
-            android:textColor="@color/mist_primary"
+            android:textColor="?attr/themeAccent"
             android:textSize="10.5sp" />
     </LinearLayout>
 
@@ -58,5 +58,5 @@
         android:id="@+id/view_task_result_divider"
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/mist_divider" />
+        android:background="?attr/themeDivider" />
 </LinearLayout>

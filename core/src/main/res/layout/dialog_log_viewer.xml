@@ -35,7 +35,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
                 android:text="@string/log_viewer_title"
-                android:textColor="@color/mist_ink"
+                android:textColor="?attr/themeTextPrimary"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -57,7 +57,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
                     android:text="@string/log_viewer_loading"
-                    android:textColor="@color/mist_muted"
+                    android:textColor="?attr/themeTextSecondary"
                     android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
@@ -70,13 +70,13 @@
             android:contentDescription="@string/log_viewer_close"
             android:padding="14dp"
             android:src="@drawable/ic_mist_close"
-            android:tint="@color/mist_muted" />
+            android:tint="?attr/themeTextSecondary" />
     </LinearLayout>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/mist_divider" />
+        android:background="?attr/themeDivider" />
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/sv_log_viewer"
@@ -99,7 +99,7 @@
             android:fontFamily="monospace"
             android:lineSpacingMultiplier="1.25"
             android:text="@string/log_viewer_loading"
-            android:textColor="@color/mist_text"
+            android:textColor="?attr/themeTextBody"
             android:textIsSelectable="true"
             android:textSize="12.5sp" />
     </androidx.core.widget.NestedScrollView>
@@ -119,7 +119,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/log_viewer_hint"
-            android:textColor="@color/mist_faint"
+            android:textColor="?attr/themeTextTertiary"
             android:textSize="10.5sp" />
 
         <com.google.android.material.button.MaterialButton

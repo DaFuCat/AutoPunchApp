@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- 浅色主题基础：中性色与雾青默认强调色 -->
+    <style name="Theme.AutoPunchApp.BaseLight" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:windowBackground">@color/palette_light_page</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/palette_light_page</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
+
+        <item name="themeAccent">@color/palette_mist_accent</item>
+        <item name="themeAccentText">@color/palette_mist_accent_text</item>
+        <item name="themeOnAccent">@color/palette_light_on_accent</item>
+        <item name="themeAccentSoft">@color/palette_mist_accent_soft</item>
+        <item name="themeAccentSofter">@color/palette_mist_accent_softer</item>
+        <item name="themeAccentDisabled">@color/palette_mist_accent_disabled</item>
+        <item name="themeAccentRipple">@color/palette_mist_ripple</item>
+        <item name="themeRippleSoft">@color/palette_mist_ripple_soft</item>
+        <item name="themeAvatarStart">@color/palette_mist_avatar_start</item>
+        <item name="themeAvatarEnd">@color/palette_mist_avatar_end</item>
+
+        <item name="themeSurfacePage">@color/palette_light_page</item>
+        <item name="themeSurfaceCard">@color/palette_light_card</item>
+        <item name="themeSurfaceMuted">@color/palette_light_surface_muted</item>
+        <item name="themeSurfaceSoft">@color/palette_light_surface_soft</item>
+        <item name="themeSurfaceDisabled">@color/palette_light_surface_disabled</item>
+        <item name="themeOutline">@color/palette_light_outline</item>
+        <item name="themeOutlineSoft">@color/palette_light_outline_soft</item>
+        <item name="themeDivider">@color/palette_light_divider</item>
+        <item name="themeProgressTrack">@color/palette_light_progress_track</item>
+        <item name="themeTextPrimary">@color/palette_light_text_primary</item>
+        <item name="themeTextBody">@color/palette_light_text_body</item>
+        <item name="themeTextSecondary">@color/palette_light_text_secondary</item>
+        <item name="themeTextTertiary">@color/palette_light_text_tertiary</item>
+        <item name="themeTextDisabled">@color/palette_light_text_disabled</item>
+
+        <item name="themeWarning">@color/palette_light_warning</item>
+        <item name="themeWarningText">@color/palette_light_warning_text</item>
+        <item name="themeWarningSoft">@color/palette_light_warning_soft</item>
+        <item name="themeWarningLine">@color/palette_light_warning_line</item>
+        <item name="themeWarningBannerBg">@color/palette_light_warning_banner_bg</item>
+        <item name="themeWarningBannerText">@color/palette_light_warning_banner_text</item>
+        <item name="themeError">@color/palette_light_error</item>
+        <item name="themeErrorDeep">@color/palette_light_error_deep</item>
+        <item name="themeErrorSoft">@color/palette_light_error_soft</item>
+        <item name="themeErrorSurface">@color/palette_light_error_surface</item>
+
+        <item name="colorPrimary">@color/palette_mist_accent</item>
+        <item name="colorOnPrimary">@color/palette_light_on_accent</item>
+        <item name="colorPrimaryContainer">@color/palette_mist_accent_soft</item>
+        <item name="colorOnPrimaryContainer">@color/palette_mist_accent_text</item>
+        <item name="colorSecondary">@color/palette_mist_accent</item>
+        <item name="colorOnSecondary">@color/palette_light_on_accent</item>
+        <item name="colorSecondaryContainer">@color/palette_mist_accent_soft</item>
+        <item name="colorOnSecondaryContainer">@color/palette_mist_accent_text</item>
+        <item name="colorTertiary">@color/palette_mist_accent</item>
+        <item name="colorOnTertiary">@color/palette_light_on_accent</item>
+        <item name="colorTertiaryContainer">@color/palette_mist_accent_soft</item>
+        <item name="colorOnTertiaryContainer">@color/palette_mist_accent_text</item>
+        <item name="colorSurface">@color/palette_light_card</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="colorOnSurface">@color/palette_light_text_primary</item>
+        <item name="colorSurfaceVariant">@color/palette_light_surface_muted</item>
+        <item name="colorOnSurfaceVariant">@color/palette_light_text_secondary</item>
+        <item name="colorOutline">@color/palette_light_outline</item>
+        <item name="colorOutlineVariant">@color/palette_light_outline_soft</item>
+        <item name="colorSurfaceBright">@color/palette_light_card</item>
+        <item name="colorSurfaceDim">@color/palette_light_page</item>
+        <item name="colorSurfaceContainerLowest">@color/palette_light_card</item>
+        <item name="colorSurfaceContainerLow">@color/palette_light_card</item>
+        <item name="colorSurfaceContainer">@color/palette_light_card</item>
+        <item name="colorSurfaceContainerHigh">@color/palette_light_card</item>
+        <item name="colorSurfaceContainerHighest">@color/palette_light_card</item>
+        <item name="colorError">@color/palette_light_error</item>
+        <item name="colorOnError">@android:color/white</item>
+        <item name="colorErrorContainer">@color/palette_light_error_soft</item>
+        <item name="colorOnErrorContainer">@color/palette_light_error_deep</item>
+        <item name="colorControlNormal">@color/palette_light_text_secondary</item>
+        <item name="colorControlActivated">@color/palette_mist_accent</item>
+        <item name="colorControlHighlight">@color/palette_mist_ripple_soft</item>
+        <item name="android:colorAccent">@color/palette_mist_accent</item>
+        <item name="android:colorBackground">@color/palette_light_page</item>
+        <item name="android:colorForeground">@color/palette_light_text_primary</item>
+    </style>
+
+    <style name="Theme.AutoPunchApp.Mist" parent="Theme.AutoPunchApp.BaseLight" />
+
+    <style name="Theme.AutoPunchApp.Ocean" parent="Theme.AutoPunchApp.BaseLight">
+        <item name="themeAccent">@color/palette_ocean_accent</item>
+        <item name="themeAccentText">@color/palette_ocean_accent_text</item>
+        <item name="themeAccentSoft">@color/palette_ocean_accent_soft</item>
+        <item name="themeAccentSofter">@color/palette_ocean_accent_softer</item>
+        <item name="themeAccentDisabled">@color/palette_ocean_accent_disabled</item>
+        <item name="themeAccentRipple">@color/palette_ocean_ripple</item>
+        <item name="themeRippleSoft">@color/palette_ocean_ripple_soft</item>
+        <item name="themeAvatarStart">@color/palette_ocean_avatar_start</item>
+        <item name="themeAvatarEnd">@color/palette_ocean_avatar_end</item>
+        <item name="colorPrimary">@color/palette_ocean_accent</item>
+        <item name="colorPrimaryContainer">@color/palette_ocean_accent_soft</item>
+        <item name="colorOnPrimaryContainer">@color/palette_ocean_accent_text</item>
+        <item name="colorSecondary">@color/palette_ocean_accent</item>
+        <item name="colorSecondaryContainer">@color/palette_ocean_accent_soft</item>
+        <item name="colorOnSecondaryContainer">@color/palette_ocean_accent_text</item>
+        <item name="colorTertiary">@color/palette_ocean_accent</item>
+        <item name="colorTertiaryContainer">@color/palette_ocean_accent_soft</item>
+        <item name="colorOnTertiaryContainer">@color/palette_ocean_accent_text</item>
+        <item name="colorControlActivated">@color/palette_ocean_accent</item>
+        <item name="colorControlHighlight">@color/palette_ocean_ripple_soft</item>
+        <item name="android:colorAccent">@color/palette_ocean_accent</item>
+    </style>
+
+    <style name="Theme.AutoPunchApp.Indigo" parent="Theme.AutoPunchApp.BaseLight">
+        <item name="themeAccent">@color/palette_indigo_accent</item>
+        <item name="themeAccentText">@color/palette_indigo_accent_text</item>
+        <item name="themeAccentSoft">@color/palette_indigo_accent_soft</item>
+        <item name="themeAccentSofter">@color/palette_indigo_accent_softer</item>
+        <item name="themeAccentDisabled">@color/palette_indigo_accent_disabled</item>
+        <item name="themeAccentRipple">@color/palette_indigo_ripple</item>
+        <item name="themeRippleSoft">@color/palette_indigo_ripple_soft</item>
+        <item name="themeAvatarStart">@color/palette_indigo_avatar_start</item>
+        <item name="themeAvatarEnd">@color/palette_indigo_avatar_end</item>
+        <item name="colorPrimary">@color/palette_indigo_accent</item>
+        <item name="colorPrimaryContainer">@color/palette_indigo_accent_soft</item>
+        <item name="colorOnPrimaryContainer">@color/palette_indigo_accent_text</item>
+        <item name="colorSecondary">@color/palette_indigo_accent</item>
+        <item name="colorSecondaryContainer">@color/palette_indigo_accent_soft</item>
+        <item name="colorOnSecondaryContainer">@color/palette_indigo_accent_text</item>
+        <item name="colorTertiary">@color/palette_indigo_accent</item>
+        <item name="colorTertiaryContainer">@color/palette_indigo_accent_soft</item>
+        <item name="colorOnTertiaryContainer">@color/palette_indigo_accent_text</item>
+        <item name="colorControlActivated">@color/palette_indigo_accent</item>
+        <item name="colorControlHighlight">@color/palette_indigo_ripple_soft</item>
+        <item name="android:colorAccent">@color/palette_indigo_accent</item>
+    </style>
+
+    <style name="Theme.AutoPunchApp.Pine" parent="Theme.AutoPunchApp.BaseLight">
+        <item name="themeAccent">@color/palette_pine_accent</item>
+        <item name="themeAccentText">@color/palette_pine_accent_text</item>
+        <item name="themeAccentSoft">@color/palette_pine_accent_soft</item>
+        <item name="themeAccentSofter">@color/palette_pine_accent_softer</item>
+        <item name="themeAccentDisabled">@color/palette_pine_accent_disabled</item>
+        <item name="themeAccentRipple">@color/palette_pine_ripple</item>
+        <item name="themeRippleSoft">@color/palette_pine_ripple_soft</item>
+        <item name="themeAvatarStart">@color/palette_pine_avatar_start</item>
+        <item name="themeAvatarEnd">@color/palette_pine_avatar_end</item>
+        <item name="colorPrimary">@color/palette_pine_accent</item>
+        <item name="colorPrimaryContainer">@color/palette_pine_accent_soft</item>
+        <item name="colorOnPrimaryContainer">@color/palette_pine_accent_text</item>
+        <item name="colorSecondary">@color/palette_pine_accent</item>
+        <item name="colorSecondaryContainer">@color/palette_pine_accent_soft</item>
+        <item name="colorOnSecondaryContainer">@color/palette_pine_accent_text</item>
+        <item name="colorTertiary">@color/palette_pine_accent</item>
+        <item name="colorTertiaryContainer">@color/palette_pine_accent_soft</item>
+        <item name="colorOnTertiaryContainer">@color/palette_pine_accent_text</item>
+        <item name="colorControlActivated">@color/palette_pine_accent</item>
+        <item name="colorControlHighlight">@color/palette_pine_ripple_soft</item>
+        <item name="android:colorAccent">@color/palette_pine_accent</item>
+    </style>
+
+    <style name="Theme.AutoPunchApp.Amber" parent="Theme.AutoPunchApp.BaseLight">
+        <item name="themeAccent">@color/palette_amber_accent</item>
+        <item name="themeAccentText">@color/palette_amber_accent_text</item>
+        <item name="themeAccentSoft">@color/palette_amber_accent_soft</item>
+        <item name="themeAccentSofter">@color/palette_amber_accent_softer</item>
+        <item name="themeAccentDisabled">@color/palette_amber_accent_disabled</item>
+        <item name="themeAccentRipple">@color/palette_amber_ripple</item>
+        <item name="themeRippleSoft">@color/palette_amber_ripple_soft</item>
+        <item name="themeAvatarStart">@color/palette_amber_avatar_start</item>
+        <item name="themeAvatarEnd">@color/palette_amber_avatar_end</item>
+        <item name="colorPrimary">@color/palette_amber_accent</item>
+        <item name="colorPrimaryContainer">@color/palette_amber_accent_soft</item>
+        <item name="colorOnPrimaryContainer">@color/palette_amber_accent_text</item>
+        <item name="colorSecondary">@color/palette_amber_accent</item>
+        <item name="colorSecondaryContainer">@color/palette_amber_accent_soft</item>
+        <item name="colorOnSecondaryContainer">@color/palette_amber_accent_text</item>
+        <item name="colorTertiary">@color/palette_amber_accent</item>
+        <item name="colorTertiaryContainer">@color/palette_amber_accent_soft</item>
+        <item name="colorOnTertiaryContainer">@color/palette_amber_accent_text</item>
+        <item name="colorControlActivated">@color/palette_amber_accent</item>
+        <item name="colorControlHighlight">@color/palette_amber_ripple_soft</item>
+        <item name="android:colorAccent">@color/palette_amber_accent</item>
+    </style>
+
+    <!-- 完整暗黑主题 -->
+    <style name="Theme.AutoPunchApp.Dark" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/palette_dark_page</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/palette_dark_page</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
+
+        <item name="themeAccent">@color/palette_dark_accent</item>
+        <item name="themeAccentText">@color/palette_dark_accent_text</item>
+        <item name="themeOnAccent">@color/palette_dark_on_accent</item>
+        <item name="themeAccentSoft">@color/palette_dark_accent_soft</item>
+        <item name="themeAccentSofter">@color/palette_dark_accent_softer</item>
+        <item name="themeAccentDisabled">@color/palette_dark_accent_disabled</item>
+        <item name="themeAccentRipple">@color/palette_dark_accent_ripple</item>
+        <item name="themeRippleSoft">@color/palette_dark_ripple_soft</item>
+        <item name="themeAvatarStart">@color/palette_dark_avatar_start</item>
+        <item name="themeAvatarEnd">@color/palette_dark_avatar_end</item>
+
+        <item name="themeSurfacePage">@color/palette_dark_page</item>
+        <item name="themeSurfaceCard">@color/palette_dark_card</item>
+        <item name="themeSurfaceMuted">@color/palette_dark_surface_muted</item>
+        <item name="themeSurfaceSoft">@color/palette_dark_surface_soft</item>
+        <item name="themeSurfaceDisabled">@color/palette_dark_surface_disabled</item>
+        <item name="themeOutline">@color/palette_dark_outline</item>
+        <item name="themeOutlineSoft">@color/palette_dark_outline_soft</item>
+        <item name="themeDivider">@color/palette_dark_divider</item>
+        <item name="themeProgressTrack">@color/palette_dark_progress_track</item>
+        <item name="themeTextPrimary">@color/palette_dark_text_primary</item>
+        <item name="themeTextBody">@color/palette_dark_text_body</item>
+        <item name="themeTextSecondary">@color/palette_dark_text_secondary</item>
+        <item name="themeTextTertiary">@color/palette_dark_text_tertiary</item>
+        <item name="themeTextDisabled">@color/palette_dark_text_disabled</item>
+
+        <item name="themeWarning">@color/palette_dark_warning</item>
+        <item name="themeWarningText">@color/palette_dark_warning_text</item>
+        <item name="themeWarningSoft">@color/palette_dark_warning_soft</item>
+        <item name="themeWarningLine">@color/palette_dark_warning_line</item>
+        <item name="themeWarningBannerBg">@color/palette_dark_warning_banner_bg</item>
+        <item name="themeWarningBannerText">@color/palette_dark_warning_banner_text</item>
+        <item name="themeError">@color/palette_dark_error</item>
+        <item name="themeErrorDeep">@color/palette_dark_error_deep</item>
+        <item name="themeErrorSoft">@color/palette_dark_error_soft</item>
+        <item name="themeErrorSurface">@color/palette_dark_error_surface</item>
+
+        <item name="colorPrimary">@color/palette_dark_accent</item>
+        <item name="colorOnPrimary">@color/palette_dark_on_accent</item>
+        <item name="colorPrimaryContainer">@color/palette_dark_accent_soft</item>
+        <item name="colorOnPrimaryContainer">@color/palette_dark_accent_text</item>
+        <item name="colorSecondary">@color/palette_dark_accent</item>
+        <item name="colorOnSecondary">@color/palette_dark_on_accent</item>
+        <item name="colorSecondaryContainer">@color/palette_dark_accent_soft</item>
+        <item name="colorOnSecondaryContainer">@color/palette_dark_accent_text</item>
+        <item name="colorTertiary">@color/palette_dark_accent</item>
+        <item name="colorOnTertiary">@color/palette_dark_on_accent</item>
+        <item name="colorTertiaryContainer">@color/palette_dark_accent_soft</item>
+        <item name="colorOnTertiaryContainer">@color/palette_dark_accent_text</item>
+        <item name="colorSurface">@color/palette_dark_card</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="colorOnSurface">@color/palette_dark_text_primary</item>
+        <item name="colorSurfaceVariant">@color/palette_dark_surface_muted</item>
+        <item name="colorOnSurfaceVariant">@color/palette_dark_text_secondary</item>
+        <item name="colorOutline">@color/palette_dark_outline</item>
+        <item name="colorOutlineVariant">@color/palette_dark_outline_soft</item>
+        <item name="colorSurfaceBright">@color/palette_dark_surface_muted</item>
+        <item name="colorSurfaceDim">@color/palette_dark_page</item>
+        <item name="colorSurfaceContainerLowest">@color/palette_dark_page</item>
+        <item name="colorSurfaceContainerLow">@color/palette_dark_card</item>
+        <item name="colorSurfaceContainer">@color/palette_dark_card</item>
+        <item name="colorSurfaceContainerHigh">@color/palette_dark_surface_muted</item>
+        <item name="colorSurfaceContainerHighest">@color/palette_dark_surface_muted</item>
+        <item name="colorError">@color/palette_dark_error</item>
+        <item name="colorOnError">@color/palette_dark_on_accent</item>
+        <item name="colorErrorContainer">@color/palette_dark_error_soft</item>
+        <item name="colorOnErrorContainer">@color/palette_dark_error_deep</item>
+        <item name="colorControlNormal">@color/palette_dark_text_secondary</item>
+        <item name="colorControlActivated">@color/palette_dark_accent</item>
+        <item name="colorControlHighlight">@color/palette_dark_ripple_soft</item>
+        <item name="android:colorAccent">@color/palette_dark_accent</item>
+        <item name="android:colorBackground">@color/palette_dark_page</item>
+        <item name="android:colorForeground">@color/palette_dark_text_primary</item>
+    </style>
+
+    <!-- 6 个预设对应的 Dialog 变体，供验证码等浮动 Activity 使用 -->
+    <style name="Theme.AutoPunchApp.Dialog.Mist" parent="Theme.AutoPunchApp.Mist">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowBackground">@color/palette_light_card</item>
+        <item name="android:windowMinWidthMajor">88%</item>
+        <item name="android:windowMinWidthMinor">88%</item>
+    </style>
+    <style name="Theme.AutoPunchApp.Dialog.Ocean" parent="Theme.AutoPunchApp.Ocean">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowBackground">@color/palette_light_card</item>
+        <item name="android:windowMinWidthMajor">88%</item>
+        <item name="android:windowMinWidthMinor">88%</item>
+    </style>
+    <style name="Theme.AutoPunchApp.Dialog.Indigo" parent="Theme.AutoPunchApp.Indigo">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowBackground">@color/palette_light_card</item>
+        <item name="android:windowMinWidthMajor">88%</item>
+        <item name="android:windowMinWidthMinor">88%</item>
+    </style>
+    <style name="Theme.AutoPunchApp.Dialog.Pine" parent="Theme.AutoPunchApp.Pine">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowBackground">@color/palette_light_card</item>
+        <item name="android:windowMinWidthMajor">88%</item>
+        <item name="android:windowMinWidthMinor">88%</item>
+    </style>
+    <style name="Theme.AutoPunchApp.Dialog.Amber" parent="Theme.AutoPunchApp.Amber">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowBackground">@color/palette_light_card</item>
+        <item name="android:windowMinWidthMajor">88%</item>
+        <item name="android:windowMinWidthMinor">88%</item>
+    </style>
+    <style name="Theme.AutoPunchApp.Dialog.Dark" parent="Theme.AutoPunchApp.Dark">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowBackground">@color/palette_dark_card</item>
+        <item name="android:windowMinWidthMajor">88%</item>
+        <item name="android:windowMinWidthMinor">88%</item>
+    </style>
+</resources>

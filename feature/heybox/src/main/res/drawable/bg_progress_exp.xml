@@ -3,14 +3,14 @@
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="3dp" />
-            <solid android:color="#FFE8E8E8" />
+            <solid android:color="?attr/themeOutline" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
         <clip>
             <shape android:shape="rectangle">
                 <corners android:radius="3dp" />
-                <solid android:color="#FF5B8FF9" />
+                <solid android:color="?attr/themeAccent" />
             </shape>
         </clip>
     </item>

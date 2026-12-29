@@ -13,14 +13,19 @@ import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
-import androidx.appcompat.app.AppCompatActivity;
+import com.puch.autopunchapp.core.ui.ThemedActivity;
 
-public class CaptchaInputActivity extends AppCompatActivity {
+public class CaptchaInputActivity extends ThemedActivity {
 
     private ImageView ivCaptcha;
     private EditText etCaptcha;
     private Button btnConfirm;
     private Button btnCancel;
+
+    @Override
+    protected boolean useDialogTheme() {
+        return true;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

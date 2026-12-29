@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 浅色主题共用的中性色 -->
+    <color name="palette_light_page">#FFF3F6F6</color>
+    <color name="palette_light_card">#FFFFFFFF</color>
+    <color name="palette_light_surface_muted">#FFF4F7F8</color>
+    <color name="palette_light_surface_soft">#FFF6F8F9</color>
+    <color name="palette_light_surface_disabled">#FFEFF3F3</color>
+    <color name="palette_light_outline">#FFE7ECEE</color>
+    <color name="palette_light_outline_soft">#FFE9EEF0</color>
+    <color name="palette_light_divider">#FFEDF1F3</color>
+    <color name="palette_light_progress_track">#FFEAF0F0</color>
+    <color name="palette_light_text_primary">#FF18242D</color>
+    <color name="palette_light_text_body">#FF2D3E49</color>
+    <color name="palette_light_text_secondary">#FF5F727E</color>
+    <color name="palette_light_text_tertiary">#FF647984</color>
+    <color name="palette_light_text_disabled">#FFA1ADB5</color>
+    <color name="palette_light_on_accent">#FFFFFFFF</color>
+
+    <!-- 雾青（默认） -->
+    <color name="palette_mist_accent">#FF0F6B61</color>
+    <color name="palette_mist_accent_text">#FF0B6257</color>
+    <color name="palette_mist_accent_soft">#FFE4F2EE</color>
+    <color name="palette_mist_accent_softer">#FFEDF7F4</color>
+    <color name="palette_mist_accent_disabled">#FFB7C8C5</color>
+    <color name="palette_mist_ripple">#33FFFFFF</color>
+    <color name="palette_mist_ripple_soft">#1F0F6B61</color>
+    <color name="palette_mist_avatar_start">#FF1D8074</color>
+    <color name="palette_mist_avatar_end">#FF0D6157</color>
+
+    <!-- 海蓝 -->
+    <color name="palette_ocean_accent">#FF1C6997</color>
+    <color name="palette_ocean_accent_text">#FF15577F</color>
+    <color name="palette_ocean_accent_soft">#FFE4F1F9</color>
+    <color name="palette_ocean_accent_softer">#FFEFF7FC</color>
+    <color name="palette_ocean_accent_disabled">#FFB6CCD9</color>
+    <color name="palette_ocean_ripple">#33FFFFFF</color>
+    <color name="palette_ocean_ripple_soft">#1F1C6997</color>
+    <color name="palette_ocean_avatar_start">#FF2279AC</color>
+    <color name="palette_ocean_avatar_end">#FF165A83</color>
+
+    <!-- 靛紫 -->
+    <color name="palette_indigo_accent">#FF4B52B5</color>
+    <color name="palette_indigo_accent_text">#FF373E99</color>
+    <color name="palette_indigo_accent_soft">#FFEBECFB</color>
+    <color name="palette_indigo_accent_softer">#FFF2F3FD</color>
+    <color name="palette_indigo_accent_disabled">#FFC2C5E3</color>
+    <color name="palette_indigo_ripple">#33FFFFFF</color>
+    <color name="palette_indigo_ripple_soft">#1F4B52B5</color>
+    <color name="palette_indigo_avatar_start">#FF5760C5</color>
+    <color name="palette_indigo_avatar_end">#FF3A419F</color>
+
+    <!-- 松绿 -->
+    <color name="palette_pine_accent">#FF34734B</color>
+    <color name="palette_pine_accent_text">#FF245D39</color>
+    <color name="palette_pine_accent_soft">#FFE6F2EA</color>
+    <color name="palette_pine_accent_softer">#FFF0F8F3</color>
+    <color name="palette_pine_accent_disabled">#FFB8CFC0</color>
+    <color name="palette_pine_ripple">#33FFFFFF</color>
+    <color name="palette_pine_ripple_soft">#1F34734B</color>
+    <color name="palette_pine_avatar_start">#FF3E8259</color>
+    <color name="palette_pine_avatar_end">#FF2B6543</color>
+
+    <!-- 暖棕 -->
+    <color name="palette_amber_accent">#FF8A5729</color>
+    <color name="palette_amber_accent_text">#FF74461E</color>
+    <color name="palette_amber_accent_soft">#FFF7EDE3</color>
+    <color name="palette_amber_accent_softer">#FFFBF5EF</color>
+    <color name="palette_amber_accent_disabled">#FFD3BFAD</color>
+    <color name="palette_amber_ripple">#33FFFFFF</color>
+    <color name="palette_amber_ripple_soft">#1F8A5729</color>
+    <color name="palette_amber_avatar_start">#FF9A6336</color>
+    <color name="palette_amber_avatar_end">#FF74481F</color>
+
+    <!-- 浅色语义色 -->
+    <color name="palette_light_warning">#FF9A641E</color>
+    <color name="palette_light_warning_text">#FF8A5A16</color>
+    <color name="palette_light_warning_soft">#FFFFF0DD</color>
+    <color name="palette_light_warning_line">#FFF0E3D2</color>
+    <color name="palette_light_warning_banner_bg">#FFFFF3E0</color>
+    <color name="palette_light_warning_banner_text">#FFB45309</color>
+    <color name="palette_light_error">#FFB25C5C</color>
+    <color name="palette_light_error_deep">#FFA14F4F</color>
+    <color name="palette_light_error_soft">#FFFAECEC</color>
+    <color name="palette_light_error_surface">#FFFFFDF9</color>
+
+    <!-- 暗黑主题 -->
+    <color name="palette_dark_page">#FF0D1413</color>
+    <color name="palette_dark_card">#FF171F1E</color>
+    <color name="palette_dark_surface_muted">#FF202A28</color>
+    <color name="palette_dark_surface_soft">#FF1B2523</color>
+    <color name="palette_dark_surface_disabled">#FF1D2826</color>
+    <color name="palette_dark_outline">#FF2B3835</color>
+    <color name="palette_dark_outline_soft">#FF263230</color>
+    <color name="palette_dark_divider">#FF24302D</color>
+    <color name="palette_dark_progress_track">#FF263532</color>
+    <color name="palette_dark_text_primary">#FFF1F6F4</color>
+    <color name="palette_dark_text_body">#FFD2DEDA</color>
+    <color name="palette_dark_text_secondary">#FFA2B4AF</color>
+    <color name="palette_dark_text_tertiary">#FF8CA19B</color>
+    <color name="palette_dark_text_disabled">#FF61746E</color>
+    <color name="palette_dark_on_accent">#FF07231E</color>
+    <color name="palette_dark_accent">#FF63D2C0</color>
+    <color name="palette_dark_accent_text">#FF8FE6D6</color>
+    <color name="palette_dark_accent_soft">#FF173A34</color>
+    <color name="palette_dark_accent_softer">#FF142E2A</color>
+    <color name="palette_dark_accent_disabled">#FF2F6158</color>
+    <color name="palette_dark_accent_ripple">#33282828</color>
+    <color name="palette_dark_ripple_soft">#3363D2C0</color>
+    <color name="palette_dark_avatar_start">#FF6AD9C7</color>
+    <color name="palette_dark_avatar_end">#FF3BAF9F</color>
+    <color name="palette_dark_warning">#FFE8B86D</color>
+    <color name="palette_dark_warning_text">#FFF2C879</color>
+    <color name="palette_dark_warning_soft">#FF3A2E1A</color>
+    <color name="palette_dark_warning_line">#FF5A4529</color>
+    <color name="palette_dark_warning_banner_bg">#FF332716</color>
+    <color name="palette_dark_warning_banner_text">#FFF2C879</color>
+    <color name="palette_dark_error">#FFE08989</color>
+    <color name="palette_dark_error_deep">#FFF2A0A0</color>
+    <color name="palette_dark_error_soft">#FF3B2222</color>
+    <color name="palette_dark_error_surface">#FF1D1B19</color>
+</resources>

@@ -10,9 +10,9 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import com.puch.autopunchapp.core.ui.ThemedActivity;
 
-public class BilibiliAccountActivity extends AppCompatActivity {
+public class BilibiliAccountActivity extends ThemedActivity {
 
     private EditText etCookie;
     private EditText etChargeUpId;

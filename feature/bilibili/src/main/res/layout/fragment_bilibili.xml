@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mist_page"
+    android:background="?attr/themeSurfacePage"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
@@ -70,7 +70,7 @@
                             android:gravity="center"
                             android:includeFontPadding="false"
                             android:text="B"
-                            android:textColor="@android:color/white"
+                            android:textColor="?attr/themeOnAccent"
                             android:textSize="16sp" />
 
                         <LinearLayout
@@ -96,7 +96,7 @@
                                     android:maxWidth="170dp"
                                     android:maxLines="1"
                                     android:text="@string/bili_account_syncing"
-                                    android:textColor="@color/mist_ink"
+                                    android:textColor="?attr/themeTextPrimary"
                                     android:textSize="16sp"
                                     android:textStyle="bold" />
 
@@ -112,7 +112,7 @@
                                     android:paddingStart="6dp"
                                     android:paddingEnd="6dp"
                                     android:text="LV0"
-                                    android:textColor="#FF0E655A"
+                                    android:textColor="?attr/themeAccentText"
                                     android:textSize="9.5sp" />
                             </LinearLayout>
 
@@ -128,7 +128,7 @@
                                 android:includeFontPadding="false"
                                 android:maxLines="1"
                                 android:text="@string/bili_exp_unknown"
-                                android:textColor="@color/mist_muted"
+                                android:textColor="?attr/themeTextSecondary"
                                 android:textSize="10.5sp" />
 
                             <ProgressBar
@@ -155,7 +155,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginTop="8dp"
-                        android:background="@color/mist_divider" />
+                        android:background="?attr/themeDivider" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -175,7 +175,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/bili_stat_coins"
-                                android:textColor="@color/mist_muted"
+                                android:textColor="?attr/themeTextSecondary"
                                 android:textSize="10.5sp" />
 
                             <TextView
@@ -184,7 +184,7 @@
                                 android:layout_height="wrap_content"
                                 android:includeFontPadding="false"
                                 android:text="—"
-                                android:textColor="@color/mist_ink"
+                                android:textColor="?attr/themeTextPrimary"
                                 android:textSize="17.5sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -192,7 +192,7 @@
                         <View
                             android:layout_width="1dp"
                             android:layout_height="26dp"
-                            android:background="@color/mist_divider" />
+                            android:background="?attr/themeDivider" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -205,7 +205,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/bili_stat_bcoin"
-                                android:textColor="@color/mist_muted"
+                                android:textColor="?attr/themeTextSecondary"
                                 android:textSize="10.5sp" />
 
                             <TextView
@@ -214,7 +214,7 @@
                                 android:layout_height="wrap_content"
                                 android:includeFontPadding="false"
                                 android:text="—"
-                                android:textColor="@color/mist_ink"
+                                android:textColor="?attr/themeTextPrimary"
                                 android:textSize="17.5sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -222,7 +222,7 @@
                         <View
                             android:layout_width="1dp"
                             android:layout_height="26dp"
-                            android:background="@color/mist_divider" />
+                            android:background="?attr/themeDivider" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -235,7 +235,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/bili_vip_label"
-                                android:textColor="@color/mist_muted"
+                                android:textColor="?attr/themeTextSecondary"
                                 android:textSize="10.5sp" />
 
                             <LinearLayout
@@ -262,7 +262,7 @@
                                     android:includeFontPadding="false"
                                     android:singleLine="true"
                                     android:text="—"
-                                    android:textColor="@color/mist_muted"
+                                    android:textColor="?attr/themeTextSecondary"
                                     android:textSize="13.5sp" />
                             </LinearLayout>
                         </LinearLayout>
@@ -280,7 +280,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/bili_daily_title"
-                            android:textColor="@color/mist_muted"
+                            android:textColor="?attr/themeTextSecondary"
                             android:textSize="11sp" />
 
                         <TextView
@@ -288,7 +288,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0 / 4 已完成"
-                            android:textColor="@color/mist_faint"
+                            android:textColor="?attr/themeTextTertiary"
                             android:textSize="10.5sp" />
                     </LinearLayout>
 
@@ -455,14 +455,14 @@
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-medium"
                             android:text="@string/bili_single_tasks"
-                            android:textColor="#FF344851"
+                            android:textColor="?attr/themeTextBody"
                             android:textSize="12.5sp" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/bili_run_as_needed"
-                            android:textColor="@color/mist_faint"
+                            android:textColor="?attr/themeTextTertiary"
                             android:textSize="10.5sp" />
                     </LinearLayout>
 
@@ -517,7 +517,7 @@
                             android:text="@string/bili_task_vip"
                             app:icon="@drawable/ic_mist_crown_small"
                             app:iconSize="18dp"
-                            app:iconTint="@color/mist_amber" />
+                            app:iconTint="?attr/themeWarning" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -534,7 +534,7 @@
                             android:text="@string/bili_task_bigpoint"
                             app:icon="@drawable/ic_mist_star_small"
                             app:iconSize="18dp"
-                            app:iconTint="@color/mist_amber" />
+                            app:iconTint="?attr/themeWarning" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -573,7 +573,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/bili_result_idle"
-                            android:textColor="@color/mist_faint"
+                            android:textColor="?attr/themeTextTertiary"
                             android:textSize="11sp" />
 
                         <TextView
@@ -586,7 +586,7 @@
                             android:gravity="center"
                             android:paddingStart="9dp"
                             android:paddingEnd="10dp"
-                            android:textColor="@color/mist_primary"
+                            android:textColor="?attr/themeAccent"
                             android:textSize="10.5sp"
                             android:visibility="gone" />
                     </LinearLayout>
@@ -631,7 +631,7 @@
                             android:contentDescription="@null"
                             android:padding="7dp"
                             android:src="@drawable/ic_mist_doc"
-                            android:tint="@color/mist_muted" />
+                            android:tint="?attr/themeTextSecondary" />
 
                         <TextView
                             android:layout_width="0dp"
@@ -640,7 +640,7 @@
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-medium"
                             android:text="@string/bili_logs_title"
-                            android:textColor="@color/mist_text"
+                            android:textColor="?attr/themeTextBody"
                             android:textSize="13sp" />
 
                         <TextView
@@ -648,7 +648,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="5dp"
                             android:text="@string/bili_logs_recent"
-                            android:textColor="@color/mist_faint"
+                            android:textColor="?attr/themeTextTertiary"
                             android:textSize="10.5sp" />
 
                         <ImageView
@@ -657,7 +657,7 @@
                             android:layout_height="16dp"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_mist_chevron"
-                            android:tint="#FFA1ADB5" />
+                            android:tint="?attr/themeTextDisabled" />
                     </LinearLayout>
 
                 </LinearLayout>
