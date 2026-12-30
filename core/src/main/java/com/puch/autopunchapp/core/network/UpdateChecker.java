@@ -10,12 +10,12 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 应用更新检查器
- * 通过 Gitee Release API 获取最新版本信息
+ * 通过 Gitee Releases API 获取发行版，并按更新通道筛选。
  */
 public class UpdateChecker {
 
@@ -31,38 +31,17 @@ public class UpdateChecker {
     }
 
     /**
-     * 从 Gitee tag_name 中提取纯版本号
-     * 支持格式如 AutoPunch-v0.4.1-release、v0.5、0.3 等
-     *
-     * @param tagName Release 的 tag_name
-     * @return 提取后的版本号，如 0.4.1
-     */
-    private static String extractVersionFromTag(String tagName) {
-        if (tagName == null || tagName.isEmpty()) {
-            return "";
-        }
-        Pattern pattern = Pattern.compile("(\\d+(?:\\.\\d+)*)");
-        Matcher matcher = pattern.matcher(tagName);
-        if (matcher.find()) {
-            return matcher.group(1);
-        }
-        if (tagName.startsWith("v")) {
-            return tagName.substring(1);
-        }
-        return tagName;
-    }
-
-    /**
      * 同步检查是否有新版本
      * 建议在后台线程中调用
      *
-     * @param currentVersion 当前版本号
+     * @param currentVersion     当前版本号，如 "0.8.0-alpha.2"
+     * @param includePrereleases 是否接收 alpha、beta、rc 等预览版本
      * @return 有更新时返回 UpdateInfo，无更新或出错返回 null
      */
-    public UpdateInfo checkForUpdate(String currentVersion) {
+    public UpdateInfo checkForUpdate(String currentVersion, boolean includePrereleases) {
         try {
             Request request = new Request.Builder()
-                    .url(AppConfig.UPDATE_API_URL)
+                    .url(AppConfig.RELEASES_API_URL)
                     .header("User-Agent", AppConfig.USER_AGENT)
                     .get()
                     .build();
@@ -78,50 +57,59 @@ public class UpdateChecker {
                     return null;
                 }
 
-                JSONObject release = new JSONObject(body);
-                String tagName = release.optString("tag_name", "");
-                if (tagName.isEmpty()) {
-                    return null;
-                }
-
-                String remoteVersion = extractVersionFromTag(tagName);
-                String changelog = release.optString("body", "暂无更新说明");
-
-                JSONArray assets = release.optJSONArray("assets");
-                if (assets == null || assets.length() == 0) {
-                    AppLogger.log(TAG + ": Release 中未找到附件");
-                    return null;
-                }
-
-                String fileName = null;
-                for (int i = 0; i < assets.length(); i++) {
-                    JSONObject asset = assets.getJSONObject(i);
-                    String name = asset.optString("name", "");
-                    if (name.endsWith(".apk")) {
-                        fileName = name;
-                        break;
+                JSONArray releases = new JSONArray(body);
+                List<UpdateInfo> candidates = new ArrayList<>();
+                for (int releaseIndex = 0; releaseIndex < releases.length(); releaseIndex++) {
+                    JSONObject release = releases.optJSONObject(releaseIndex);
+                    if (release == null) {
+                        continue;
                     }
+                    String tagName = release.optString("tag_name", "");
+                    UpdateVersion remoteVersion = UpdateVersion.parseTag(tagName);
+                    if (remoteVersion == null) {
+                        continue;
+                    }
+                    boolean prerelease = release.optBoolean("prerelease", false)
+                            || remoteVersion.isPrerelease();
+                    if (!includePrereleases && prerelease) {
+                        continue;
+                    }
+
+                    JSONArray assets = release.optJSONArray("assets");
+                    if (assets == null) {
+                        continue;
+                    }
+                    String fileName = null;
+                    for (int i = 0; i < assets.length(); i++) {
+                        JSONObject asset = assets.optJSONObject(i);
+                        if (asset == null) {
+                            continue;
+                        }
+                        String name = asset.optString("name", "");
+                        if (name.endsWith(".apk")) {
+                            fileName = name;
+                            break;
+                        }
+                    }
+                    if (fileName == null) {
+                        continue;
+                    }
+
+                    // 构造直接下载链接，避免 browser_download_url 的页面跳转
+                    String downloadUrl = AppConfig.GITEE_RELEASE_DOWNLOAD_BASE + tagName + "/" + fileName;
+                    candidates.add(new UpdateInfo(remoteVersion.toString(),
+                            release.optString("body", "暂无更新说明"), downloadUrl, fileName));
                 }
 
-                // 构造直接下载链接，避免 browser_download_url 的页面跳转
-                String downloadUrl = fileName != null
-                        ? AppConfig.GITEE_RELEASE_DOWNLOAD_BASE + tagName + "/" + fileName
-                        : null;
-
-                if (downloadUrl == null || downloadUrl.isEmpty()) {
-                    AppLogger.log(TAG + ": Release 中未找到 APK 附件");
-                    return null;
+                UpdateInfo best = ReleaseSelector.selectBest(candidates, currentVersion, includePrereleases);
+                if (best != null) {
+                    AppLogger.log(TAG + ": 发现新版本 v" + best.getVersionName()
+                            + "（" + (includePrereleases ? "预览通道" : "稳定通道") + "）");
+                    return best;
                 }
-
-                UpdateInfo info = new UpdateInfo(remoteVersion, changelog, downloadUrl, fileName);
-                AppLogger.log(TAG + ": 远程版本=" + remoteVersion + ", 当前版本=" + currentVersion);
-                if (info.isNewerThan(currentVersion)) {
-                    AppLogger.log(TAG + ": 发现新版本 v" + remoteVersion);
-                    return info;
-                } else {
-                    AppLogger.log(TAG + ": 当前已是最新版本");
-                    return null;
-                }
+                AppLogger.log(TAG + ": 当前已是最新版本（"
+                        + (includePrereleases ? "预览通道" : "稳定通道") + "）");
+                return null;
             }
         } catch (Exception e) {
             AppLogger.log(TAG + ": 检查更新异常: " + e.getMessage());

@@ -16,4 +16,10 @@
     <string name="automation_permissions_warning">自动任务缺少%1$s权限，点击完成设置</string>
     <string name="automation_permissions_warning_default">自动任务缺少必要权限，点击完成设置</string>
     <string name="automation_permissions_go_settings">去设置 ›</string>
+
+    <!-- 更新通道 -->
+    <string name="update_channel_title">接收预览版更新</string>
+    <string name="update_channel_summary_preview">预览通道 · 接收 alpha、beta、rc 版本</string>
+    <string name="update_channel_summary_stable">稳定通道 · 仅接收正式版本</string>
+    <string name="update_channel_hint">预览版默认开启、正式版默认关闭；修改后将在下次启动检查更新时生效。</string>
 </resources>

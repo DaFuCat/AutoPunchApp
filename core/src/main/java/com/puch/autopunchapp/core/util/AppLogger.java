@@ -61,9 +61,10 @@ public class AppLogger {
      * 若未调用 init()，则仅写入内存。
      */
     public static void log(String message) {
+        String safeMessage = LogSanitizer.sanitize(message);
         String line;
         synchronized (lock) {
-            line = "[" + DATE_FORMAT.format(new Date()) + "] " + message;
+            line = "[" + DATE_FORMAT.format(new Date()) + "] " + safeMessage;
             logs.add(line);
             if (logs.size() > MAX_LINES) {
                 logs.remove(0);
@@ -143,7 +144,7 @@ public class AppLogger {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (!line.trim().isEmpty()) {
-                    fileLines.add(line);
+                    fileLines.add(LogSanitizer.sanitize(line));
                 }
             }
         } catch (IOException e) {

@@ -285,7 +285,8 @@ public class MainActivity extends ThemedActivity {
             try {
                 String currentVersion = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
                 UpdateChecker checker = new UpdateChecker();
-                UpdateInfo info = checker.checkForUpdate(currentVersion);
+                boolean includePrereleases = new AppSettings(this).isReceivePreviewUpdates();
+                UpdateInfo info = checker.checkForUpdate(currentVersion, includePrereleases);
                 if (info != null) {
                     runOnUiThread(() -> showUpdateDialog(info));
                 }

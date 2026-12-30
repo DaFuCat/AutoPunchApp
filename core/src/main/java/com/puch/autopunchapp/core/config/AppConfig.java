@@ -10,7 +10,7 @@ public final class AppConfig {
     }
 
     // ==================== 自动更新配置 ====================
-    public static final String UPDATE_API_URL = "https://gitee.com/api/v5/repos/jayli22/autopunchapp/releases/latest";
+    public static final String RELEASES_API_URL = "https://gitee.com/api/v5/repos/jayli22/autopunchapp/releases?per_page=100";
     public static final String GITEE_RELEASE_DOWNLOAD_BASE = "https://gitee.com/jayli22/autopunchapp/releases/download/";
 
     // ==================== 百度 OCR 配置 ====================

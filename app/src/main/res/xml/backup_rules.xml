@@ -1,13 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older than API 31
-   See https://developer.android.com/about/versions/12/backup-restore
--->
+<?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <!-- 旧版权限文件可能暂时保留尚未迁移的凭据，不能进入备份。 -->
+    <exclude domain="sharedpref" path="AutoPunchPrefs.xml" />
+    <!-- Android Keystore 密钥不会随备份恢复，排除密文避免恢复后无法解密。 -->
+    <exclude domain="sharedpref" path="autopunch_secrets.xml" />
+    <!-- 日志可能包含账号、地址或第三方接口响应，不随备份迁移。 -->
+    <exclude domain="file" path="logs/" />
 </full-backup-content>

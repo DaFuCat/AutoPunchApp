@@ -1,6 +1,8 @@
 package com.puch.autopunchapp.core.util;
 
 import com.puch.autopunchapp.core.theme.AppTheme;
+import com.puch.autopunchapp.core.network.UpdateVersion;
+import com.puch.autopunchapp.core.security.SecretPreferences;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -49,51 +51,81 @@ public class AppSettings {
     private static final String KEY_ENABLE_BILIBILI_BIGPOINT_TASK = "enable_bilibili_bigpoint_task";
     private static final String KEY_SHOW_LOG_PANEL = "show_log_panel";
     private static final String KEY_THEME_ID = "theme_id";
+    private static final String KEY_RECEIVE_PREVIEW_UPDATES = "receive_preview_updates";
+
+    /**
+     * 旧版本以明文存放在 AutoPunchPrefs 的敏感字段。构造时会主动迁移，
+     * 避免用户尚未再次打开对应页面时，明文仍长期留在设备上。
+     */
+    private static final String[] SECRET_KEYS = {
+            KEY_USERNAME, KEY_PASSWORD, KEY_BAIDU_API_KEY, KEY_BAIDU_SECRET_KEY,
+            KEY_AUTHORIZATION, KEY_TIEBA_COOKIE, KEY_TIEBA_USER_ID, KEY_DEVICE_ID,
+            KEY_USER_ID, KEY_HEYBOX_COOKIE, KEY_HEYBOX_ID, KEY_HEYBOX_DEVICE_ID,
+            KEY_BILIBILI_COOKIE, KEY_BILIBILI_USER_ID, KEY_CHECKIN_BASE_LNG,
+            KEY_CHECKIN_BASE_LAT, KEY_CHECKIN_ADDRESS
+    };
 
     private final SharedPreferences prefs;
+    private final SecretPreferences secretPrefs;
+    private final boolean defaultReceivePreviewUpdates;
 
     public AppSettings(Context context) {
-        this.prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        Context appContext = context.getApplicationContext();
+        this.prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        this.secretPrefs = new SecretPreferences(appContext, prefs);
+        this.secretPrefs.migrateAll(SECRET_KEYS);
+        this.defaultReceivePreviewUpdates = isPrereleaseBuild(appContext);
+    }
+
+    private static boolean isPrereleaseBuild(Context context) {
+        try {
+            String versionName = context.getPackageManager()
+                    .getPackageInfo(context.getPackageName(), 0).versionName;
+            UpdateVersion version = UpdateVersion.parseVersion(versionName);
+            return version != null && version.isPrerelease();
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public String getUsername() {
-        return prefs.getString(KEY_USERNAME, "");
+        return secretPrefs.getString(KEY_USERNAME, "");
     }
 
     public void setUsername(String username) {
-        prefs.edit().putString(KEY_USERNAME, username).apply();
+        secretPrefs.putString(KEY_USERNAME, username);
     }
 
     public String getPassword() {
-        return prefs.getString(KEY_PASSWORD, "");
+        return secretPrefs.getString(KEY_PASSWORD, "");
     }
 
     public void setPassword(String password) {
-        prefs.edit().putString(KEY_PASSWORD, password).apply();
+        secretPrefs.putString(KEY_PASSWORD, password);
     }
 
     public String getBaiduApiKey() {
-        return prefs.getString(KEY_BAIDU_API_KEY, "");
+        return secretPrefs.getString(KEY_BAIDU_API_KEY, "");
     }
 
     public void setBaiduApiKey(String key) {
-        prefs.edit().putString(KEY_BAIDU_API_KEY, key).apply();
+        secretPrefs.putString(KEY_BAIDU_API_KEY, key);
     }
 
     public String getBaiduSecretKey() {
-        return prefs.getString(KEY_BAIDU_SECRET_KEY, "");
+        return secretPrefs.getString(KEY_BAIDU_SECRET_KEY, "");
     }
 
     public void setBaiduSecretKey(String key) {
-        prefs.edit().putString(KEY_BAIDU_SECRET_KEY, key).apply();
+        secretPrefs.putString(KEY_BAIDU_SECRET_KEY, key);
     }
 
     public String getAuthorization() {
-        return prefs.getString(KEY_AUTHORIZATION, "");
+        return secretPrefs.getString(KEY_AUTHORIZATION, "");
     }
 
     public void setAuthorization(String authorization) {
-        prefs.edit().putString(KEY_AUTHORIZATION, authorization).apply();
+        secretPrefs.putString(KEY_AUTHORIZATION, authorization);
     }
 
     public boolean isEnableMorning() {
@@ -129,19 +161,19 @@ public class AppSettings {
     }
 
     public String getTiebaCookie() {
-        return prefs.getString(KEY_TIEBA_COOKIE, "");
+        return secretPrefs.getString(KEY_TIEBA_COOKIE, "");
     }
 
     public void setTiebaCookie(String cookie) {
-        prefs.edit().putString(KEY_TIEBA_COOKIE, cookie).apply();
+        secretPrefs.putString(KEY_TIEBA_COOKIE, cookie);
     }
 
     public String getTiebaUserId() {
-        return prefs.getString(KEY_TIEBA_USER_ID, "");
+        return secretPrefs.getString(KEY_TIEBA_USER_ID, "");
     }
 
     public void setTiebaUserId(String userId) {
-        prefs.edit().putString(KEY_TIEBA_USER_ID, userId).apply();
+        secretPrefs.putString(KEY_TIEBA_USER_ID, userId);
     }
 
     public boolean isEnableTiebaAuto() {
@@ -153,19 +185,19 @@ public class AppSettings {
     }
 
     public String getDeviceId() {
-        return prefs.getString(KEY_DEVICE_ID, "");
+        return secretPrefs.getString(KEY_DEVICE_ID, "");
     }
 
     public void setDeviceId(String deviceId) {
-        prefs.edit().putString(KEY_DEVICE_ID, deviceId).apply();
+        secretPrefs.putString(KEY_DEVICE_ID, deviceId);
     }
 
     public String getUserId() {
-        return prefs.getString(KEY_USER_ID, "");
+        return secretPrefs.getString(KEY_USER_ID, "");
     }
 
     public void setUserId(String userId) {
-        prefs.edit().putString(KEY_USER_ID, userId).apply();
+        secretPrefs.putString(KEY_USER_ID, userId);
     }
 
     public String getSelectedAddressId() {
@@ -177,27 +209,27 @@ public class AppSettings {
     }
 
     public String getCheckinBaseLng() {
-        return prefs.getString(KEY_CHECKIN_BASE_LNG, "");
+        return secretPrefs.getString(KEY_CHECKIN_BASE_LNG, "");
     }
 
     public void setCheckinBaseLng(String lng) {
-        prefs.edit().putString(KEY_CHECKIN_BASE_LNG, lng).apply();
+        secretPrefs.putString(KEY_CHECKIN_BASE_LNG, lng);
     }
 
     public String getCheckinBaseLat() {
-        return prefs.getString(KEY_CHECKIN_BASE_LAT, "");
+        return secretPrefs.getString(KEY_CHECKIN_BASE_LAT, "");
     }
 
     public void setCheckinBaseLat(String lat) {
-        prefs.edit().putString(KEY_CHECKIN_BASE_LAT, lat).apply();
+        secretPrefs.putString(KEY_CHECKIN_BASE_LAT, lat);
     }
 
     public String getCheckinAddress() {
-        return prefs.getString(KEY_CHECKIN_ADDRESS, "");
+        return secretPrefs.getString(KEY_CHECKIN_ADDRESS, "");
     }
 
     public void setCheckinAddress(String address) {
-        prefs.edit().putString(KEY_CHECKIN_ADDRESS, address).apply();
+        secretPrefs.putString(KEY_CHECKIN_ADDRESS, address);
     }
 
     public boolean isEnableService() {
@@ -264,27 +296,27 @@ public class AppSettings {
     }
 
     public String getHeyboxCookie() {
-        return prefs.getString(KEY_HEYBOX_COOKIE, "");
+        return secretPrefs.getString(KEY_HEYBOX_COOKIE, "");
     }
 
     public void setHeyboxCookie(String cookie) {
-        prefs.edit().putString(KEY_HEYBOX_COOKIE, cookie).apply();
+        secretPrefs.putString(KEY_HEYBOX_COOKIE, cookie);
     }
 
     public String getHeyboxId() {
-        return prefs.getString(KEY_HEYBOX_ID, "");
+        return secretPrefs.getString(KEY_HEYBOX_ID, "");
     }
 
     public void setHeyboxId(String heyboxId) {
-        prefs.edit().putString(KEY_HEYBOX_ID, heyboxId).apply();
+        secretPrefs.putString(KEY_HEYBOX_ID, heyboxId);
     }
 
     public String getHeyboxDeviceId() {
-        return prefs.getString(KEY_HEYBOX_DEVICE_ID, "");
+        return secretPrefs.getString(KEY_HEYBOX_DEVICE_ID, "");
     }
 
     public void setHeyboxDeviceId(String deviceId) {
-        prefs.edit().putString(KEY_HEYBOX_DEVICE_ID, deviceId).apply();
+        secretPrefs.putString(KEY_HEYBOX_DEVICE_ID, deviceId);
     }
 
     public String getHeyboxDeviceModel() {
@@ -312,19 +344,19 @@ public class AppSettings {
     }
 
     public String getBilibiliCookie() {
-        return prefs.getString(KEY_BILIBILI_COOKIE, "");
+        return secretPrefs.getString(KEY_BILIBILI_COOKIE, "");
     }
 
     public void setBilibiliCookie(String cookie) {
-        prefs.edit().putString(KEY_BILIBILI_COOKIE, cookie).apply();
+        secretPrefs.putString(KEY_BILIBILI_COOKIE, cookie);
     }
 
     public String getBilibiliUserId() {
-        return prefs.getString(KEY_BILIBILI_USER_ID, "");
+        return secretPrefs.getString(KEY_BILIBILI_USER_ID, "");
     }
 
     public void setBilibiliUserId(String userId) {
-        prefs.edit().putString(KEY_BILIBILI_USER_ID, userId).apply();
+        secretPrefs.putString(KEY_BILIBILI_USER_ID, userId);
     }
 
     public boolean isEnableBilibiliAuto() {
@@ -405,5 +437,17 @@ public class AppSettings {
 
     public void setThemeId(String themeId) {
         prefs.edit().putString(KEY_THEME_ID, themeId).apply();
+    }
+
+    /**
+     * 是否接收预览版更新。预览版安装包默认开启，正式版默认关闭；
+     * 用户手动设置后以用户选择为准。
+     */
+    public boolean isReceivePreviewUpdates() {
+        return prefs.getBoolean(KEY_RECEIVE_PREVIEW_UPDATES, defaultReceivePreviewUpdates);
+    }
+
+    public void setReceivePreviewUpdates(boolean receive) {
+        prefs.edit().putBoolean(KEY_RECEIVE_PREVIEW_UPDATES, receive).apply();
     }
 }

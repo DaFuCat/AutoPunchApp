@@ -45,6 +45,8 @@ public class SettingsFragment extends Fragment {
     private View viewThemeCurrent;
     private LinearLayout layoutThemeOptions;
     private MaterialSwitch swShowLogPanel;
+    private MaterialSwitch swReceivePreviewUpdates;
+    private TextView tvUpdateChannelSummary;
 
     @Nullable
     @Override
@@ -68,9 +70,14 @@ public class SettingsFragment extends Fragment {
         tvThemeSummary = view.findViewById(R.id.tv_theme_summary);
         viewThemeCurrent = view.findViewById(R.id.view_theme_current);
         layoutThemeOptions = view.findViewById(R.id.layout_theme_options);
+        swReceivePreviewUpdates = view.findViewById(R.id.sw_receive_preview_updates);
+        tvUpdateChannelSummary = view.findViewById(R.id.tv_update_channel_summary);
 
         AppSettings settings = new AppSettings(requireContext());
         swShowLogPanel.setChecked(settings.isShowLogPanel());
+        boolean receivePreviewUpdates = settings.isReceivePreviewUpdates();
+        swReceivePreviewUpdates.setChecked(receivePreviewUpdates);
+        bindUpdateChannelSummary(receivePreviewUpdates);
 
         cardFunctionSettings.setOnClickListener(v -> {
             Intent intent = new Intent(requireContext(), FunctionSettingsActivity.class);
@@ -109,8 +116,19 @@ public class SettingsFragment extends Fragment {
             settings.setShowLogPanel(isChecked);
         });
 
+        swReceivePreviewUpdates.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            settings.setReceivePreviewUpdates(isChecked);
+            bindUpdateChannelSummary(isChecked);
+        });
+
         bindThemeOptions();
         refreshPermissionStatus();
+    }
+
+    private void bindUpdateChannelSummary(boolean receivePreviewUpdates) {
+        tvUpdateChannelSummary.setText(receivePreviewUpdates
+                ? R.string.update_channel_summary_preview
+                : R.string.update_channel_summary_stable);
     }
 
     private void bindThemeOptions() {

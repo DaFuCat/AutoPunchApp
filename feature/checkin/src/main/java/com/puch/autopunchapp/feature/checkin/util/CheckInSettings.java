@@ -1,6 +1,7 @@
 package com.puch.autopunchapp.feature.checkin.util;
 
 import com.puch.autopunchapp.core.util.AppSettings;
+import com.puch.autopunchapp.core.security.SecretPreferences;
 import com.puch.autopunchapp.feature.checkin.model.CheckInAddress;
 
 import android.content.Context;
@@ -18,16 +19,19 @@ public class CheckInSettings {
     private static final String KEY_LAST_EVENING_CHECK_DATE = "checkin_last_evening_check_date";
 
     private final SharedPreferences prefs;
+    private final SecretPreferences secretPrefs;
     private final AppSettings appSettings;
 
     public CheckInSettings(Context context) {
         this.prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        this.secretPrefs = new SecretPreferences(context, prefs);
+        this.secretPrefs.migrateAll(KEY_CHECKIN_ADDRESSES);
         this.appSettings = new AppSettings(context);
     }
 
     public List<CheckInAddress> getCheckInAddresses() {
         List<CheckInAddress> list = new ArrayList<>();
-        String json = prefs.getString(KEY_CHECKIN_ADDRESSES, "");
+        String json = secretPrefs.getString(KEY_CHECKIN_ADDRESSES, "");
         if (json.isEmpty()) return list;
         try {
             JSONArray array = new JSONArray(json);
@@ -45,7 +49,7 @@ public class CheckInSettings {
         for (CheckInAddress a : addresses) {
             array.put(a.toJson());
         }
-        prefs.edit().putString(KEY_CHECKIN_ADDRESSES, array.toString()).apply();
+        secretPrefs.putString(KEY_CHECKIN_ADDRESSES, array.toString());
     }
 
     public CheckInAddress getSelectedAddress() {

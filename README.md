@@ -48,6 +48,7 @@ autopunchapp 是一款 Android 平台的自动打卡与签到应用，主要用�
 - **定时提醒**：基于 AlarmManager 实现精准定时
 - **开机启动**：支持开机自启动，自动恢复任务
 - **更新下载**：支持应用内检查更新和下载安装包
+- **更新通道**：正式版默认仅接收正式版本，可在设置中开启预览版更新，以获取 alpha、beta、rc 版本
 
 ## 软件架构
 
@@ -94,7 +95,7 @@ autopunchapp 是一款 Android 平台的自动打卡与签到应用，主要用�
 - **目标 SDK**：34 (Android 14)
 - **网络框架**：OkHttp
 - **定时任务**：AlarmManager
-- **数据存储**：SharedPreferences
+- **数据存储**：SharedPreferences；密码、Cookie、Token、账号标识及打卡地址使用 Android Keystore 托管的 AES-256-GCM 加密存储，并自动迁移旧版明文配置
 - **验证码识别**：百度 OCR API
 - **加密**：SM2 国密算法
 - **日志**：本地文件存储，支持导出
@@ -172,6 +173,6 @@ autopunchapp/
 - 应用需要网络权限和后台运行权限
 - 为保证定时任务正常执行，建议将应用加入电池白名单
 - 验证码识别功能需要有效的百度 OCR API 凭证
-- 请妥善保管账户密码，本地存储采用安全加密
+- 请妥善保管账户密码，敏感配置采用 Android Keystore 加密并排除在系统备份与换机迁移之外
 - B 站签到和 Heybox 签到需要有效的 Cookie 信息
 - Heybox 支持短信登录方式获取凭证
