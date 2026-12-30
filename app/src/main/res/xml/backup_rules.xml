@@ -4,6 +4,7 @@
     <exclude domain="sharedpref" path="AutoPunchPrefs.xml" />
     <!-- Android Keystore 密钥不会随备份恢复，排除密文避免恢复后无法解密。 -->
     <exclude domain="sharedpref" path="autopunch_secrets.xml" />
+    <exclude domain="sharedpref" path="automation_health.xml" />
     <!-- 日志可能包含账号、地址或第三方接口响应，不随备份迁移。 -->
     <exclude domain="file" path="logs/" />
 </full-backup-content>

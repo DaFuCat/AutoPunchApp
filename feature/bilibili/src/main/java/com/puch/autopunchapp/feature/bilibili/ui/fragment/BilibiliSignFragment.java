@@ -1,6 +1,7 @@
 package com.puch.autopunchapp.feature.bilibili.ui.fragment;
 
 import com.puch.autopunchapp.core.base.BaseLogFragment;
+import com.puch.autopunchapp.core.base.TaskResult;
 import com.puch.autopunchapp.core.theme.ThemeColors;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
@@ -14,6 +15,7 @@ import com.puch.autopunchapp.feature.bilibili.service.BilibiliSignEngine;
 import com.puch.autopunchapp.feature.bilibili.task.BilibiliDailyTask;
 import com.puch.autopunchapp.feature.bilibili.task.BilibiliLiveTask;
 import com.puch.autopunchapp.feature.bilibili.task.BilibiliMangaTask;
+import com.puch.autopunchapp.feature.bilibili.task.BilibiliSignTask;
 import com.puch.autopunchapp.feature.bilibili.task.BilibiliVipBigPointTask;
 import com.puch.autopunchapp.feature.bilibili.task.BilibiliVipTask;
 
@@ -349,16 +351,17 @@ public class BilibiliSignFragment extends BaseLogFragment {
         if (!checkCookie()) return;
 
         AppSettings settings = new AppSettings(requireContext());
-        String cookie = settings.getBilibiliCookie();
-        String chargeUpId = settings.getBilibiliChargeUpId();
-        boolean enableCharge = settings.isEnableBilibiliCharge();
 
         setButtonsEnabled(false);
         prepareForRun();
 
         new Thread(() -> {
-            BilibiliSignEngine engine = new BilibiliSignEngine(cookie, chargeUpId, enableCharge, false, settings);
-            List<TaskRecord> records = engine.executeAll();
+            // 保留手动执行语义：不启用仅自动模式才执行的权益/充电逻辑。
+            BilibiliSignTask signTask = new BilibiliSignTask(settings, false);
+            signTask.execute();
+            TaskResult<List<TaskRecord>> taskResult = signTask.getResult();
+            List<TaskRecord> records = taskResult != null && taskResult.getData() != null
+                    ? taskResult.getData() : new ArrayList<>();
             if (!isAdded()) {
                 return;
             }

@@ -1,6 +1,7 @@
 package com.puch.autopunchapp.feature.checkin.service;
 
 import com.puch.autopunchapp.feature.checkin.task.CheckInTask;
+import com.puch.autopunchapp.core.health.AutomationHealthStore;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.NotificationHelper;
 
@@ -43,19 +44,25 @@ public class CheckInForegroundService extends Service {
 
         new Thread(() -> {
             try {
+                String trigger = intent.getBooleanExtra(AutomationHealthStore.EXTRA_TEST_TRIGGER, false)
+                        ? AutomationHealthStore.TRIGGER_TEST
+                        : AutomationHealthStore.TRIGGER_AUTOMATIC;
                 switch (action) {
                     case ACTION_MORNING:
-                        new CheckInTask(this, CheckInTask.CheckInType.MORNING).execute();
+                        new CheckInTask(this, CheckInTask.CheckInType.MORNING)
+                                .setHealthTriggerSource(trigger).execute();
                         break;
                     case ACTION_EVENING:
-                        new CheckInTask(this, CheckInTask.CheckInType.EVENING).execute();
+                        new CheckInTask(this, CheckInTask.CheckInType.EVENING)
+                                .setHealthTriggerSource(trigger).execute();
                         break;
                     case ACTION_KEEP_ALIVE:
                         new CheckInTask(this, CheckInTask.CheckInType.KEEP_ALIVE).execute();
                         break;
                     case ACTION_MAKEUP:
                         int hour = intent.getIntExtra(EXTRA_HOUR, 19);
-                        new CheckInTask(this, CheckInTask.CheckInType.MAKEUP, hour).execute();
+                        new CheckInTask(this, CheckInTask.CheckInType.MAKEUP, hour)
+                                .setHealthTriggerSource(trigger).execute();
                         break;
                     default:
                         AppLogger.log("未知 action: " + action);

@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.os.Build;
 
 import com.puch.autopunchapp.core.permission.TaskPermissionHelper;
+import com.puch.autopunchapp.core.health.AutomationHealthStore;
 import com.puch.autopunchapp.core.schedule.AlarmTimeCalculator;
 import com.puch.autopunchapp.core.schedule.ScheduleLogDeduplicator;
 
@@ -142,19 +143,21 @@ public class AlarmScheduler {
         if (settings.isEnableMorning()) {
             scheduleDailyAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MORNING,
                     REQUEST_MORNING, now, MORNING_START_HOUR, MORNING_WINDOW_SECONDS, SALT_MORNING,
-                    zone, "checkin:morning", "上班打卡");
+                    zone, AutomationHealthStore.SCHEDULE_CHECKIN_MORNING, "上班打卡");
         } else {
-            cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MORNING, REQUEST_MORNING);
-            LOG_DEDUPER.forget("checkin:morning");
+            cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MORNING, REQUEST_MORNING,
+                    AutomationHealthStore.SCHEDULE_CHECKIN_MORNING);
+            LOG_DEDUPER.forget(AutomationHealthStore.SCHEDULE_CHECKIN_MORNING);
         }
 
         if (settings.isEnableEvening()) {
             scheduleDailyAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_EVENING,
                     REQUEST_EVENING, now, EVENING_START_HOUR, EVENING_WINDOW_SECONDS, SALT_EVENING,
-                    zone, "checkin:evening", "下班打卡");
+                    zone, AutomationHealthStore.SCHEDULE_CHECKIN_EVENING, "下班打卡");
         } else {
-            cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_EVENING, REQUEST_EVENING);
-            LOG_DEDUPER.forget("checkin:evening");
+            cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_EVENING, REQUEST_EVENING,
+                    AutomationHealthStore.SCHEDULE_CHECKIN_EVENING);
+            LOG_DEDUPER.forget(AutomationHealthStore.SCHEDULE_CHECKIN_EVENING);
         }
 
         if (settings.isEnableEvening()) {
@@ -164,20 +167,22 @@ public class AlarmScheduler {
                         SALT_MAKEUP + hour, zone);
                 scheduleAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MAKEUP,
                         trigger, REQUEST_MAKEUP_BASE + i, hour,
-                        "checkin:makeup:" + hour, "下班补卡(" + hour + "点)");
+                        AutomationHealthStore.SCHEDULE_MAKEUP_PREFIX + hour, "下班补卡(" + hour + "点)");
             }
         } else {
             // 关闭下班打卡时同步取消补卡计划，避免仍然在晚间自动提交下班打卡。
             for (int i = 0; i < MAKEUP_HOURS.length; i++) {
                 cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MAKEUP,
-                        REQUEST_MAKEUP_BASE + i);
+                        REQUEST_MAKEUP_BASE + i,
+                        AutomationHealthStore.SCHEDULE_MAKEUP_PREFIX + MAKEUP_HOURS[i]);
             }
-            LOG_DEDUPER.forgetByPrefix("checkin:makeup");
+            LOG_DEDUPER.forgetByPrefix(AutomationHealthStore.SCHEDULE_MAKEUP_PREFIX);
         }
 
         long keepAliveTrigger = AlarmTimeCalculator.nextIntervalTrigger(now, KEEP_ALIVE_INTERVAL_MILLIS);
         scheduleAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_KEEP_ALIVE,
-                keepAliveTrigger, REQUEST_KEEP_ALIVE, null, "checkin:keepalive", "打卡保活");
+                keepAliveTrigger, REQUEST_KEEP_ALIVE, null,
+                AutomationHealthStore.SCHEDULE_CHECKIN_KEEP_ALIVE, "打卡保活");
     }
 
     public static void scheduleTiebaAlarm(Context context) {
@@ -194,7 +199,7 @@ public class AlarmScheduler {
 
         scheduleDailyAlarm(context, alarmManager, TIEBA_RECEIVER, ACTION_TIEBA_SIGN,
                 REQUEST_TIEBA, System.currentTimeMillis(), TIEBA_START_HOUR, HOUR_WINDOW_SECONDS,
-                SALT_TIEBA, ZoneId.systemDefault(), "tieba", "贴吧自动签到");
+                SALT_TIEBA, ZoneId.systemDefault(), AutomationHealthStore.SCHEDULE_TIEBA, "贴吧自动签到");
     }
 
     private static void scheduleDailyAlarm(Context context, AlarmManager alarmManager,
@@ -217,10 +222,13 @@ public class AlarmScheduler {
         PendingIntent pendingIntent = PendingIntent.getBroadcast(context, requestCode, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         if (setExactAlarm(alarmManager, triggerTime, pendingIntent)) {
+            AutomationHealthStore.recordScheduled(context, logKey, triggerTime);
             if (LOG_DEDUPER.shouldLog(logKey, triggerTime)) {
                 AppLogger.log("下次" + label + "将在 " + formatDelay(triggerTime - System.currentTimeMillis())
                         + "后执行，时间：" + formatTriggerTime(triggerTime));
             }
+        } else {
+            AutomationHealthStore.clearScheduled(context, logKey);
         }
     }
 
@@ -246,7 +254,8 @@ public class AlarmScheduler {
     }
 
     private static void cancelAlarm(Context context, AlarmManager alarmManager,
-                                    String receiverClass, String action, int requestCode) {
+                                    String receiverClass, String action, int requestCode,
+                                    String scheduleKey) {
         Intent intent = createReceiverIntent(context, receiverClass, action);
         PendingIntent pendingIntent = PendingIntent.getBroadcast(context, requestCode, intent,
                 PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
@@ -254,6 +263,7 @@ public class AlarmScheduler {
             alarmManager.cancel(pendingIntent);
             pendingIntent.cancel();
         }
+        AutomationHealthStore.clearScheduled(context, scheduleKey);
     }
 
     private static Intent createReceiverIntent(Context context, String receiverClass, String action) {
@@ -310,14 +320,16 @@ public class AlarmScheduler {
 
         scheduleDailyAlarm(context, alarmManager, BILIBILI_RECEIVER, ACTION_BILIBILI_SIGN,
                 REQUEST_BILIBILI, System.currentTimeMillis(), BILIBILI_START_HOUR,
-                HOUR_WINDOW_SECONDS, SALT_BILIBILI, ZoneId.systemDefault(), "bilibili", "B站助手");
+                HOUR_WINDOW_SECONDS, SALT_BILIBILI, ZoneId.systemDefault(),
+                AutomationHealthStore.SCHEDULE_BILIBILI, "B站助手");
     }
 
     public static void cancelBilibiliAlarm(Context context) {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) return;
-        cancelAlarm(context, alarmManager, BILIBILI_RECEIVER, ACTION_BILIBILI_SIGN, REQUEST_BILIBILI);
-        LOG_DEDUPER.forgetByPrefix("bilibili");
+        cancelAlarm(context, alarmManager, BILIBILI_RECEIVER, ACTION_BILIBILI_SIGN, REQUEST_BILIBILI,
+                AutomationHealthStore.SCHEDULE_BILIBILI);
+        LOG_DEDUPER.forgetByPrefix(AutomationHealthStore.SCHEDULE_BILIBILI);
     }
 
     public static void scheduleHeyboxAlarm(Context context) {
@@ -334,14 +346,16 @@ public class AlarmScheduler {
 
         scheduleDailyAlarm(context, alarmManager, HEYBOX_RECEIVER, ACTION_HEYBOX_SIGN,
                 REQUEST_HEYBOX, System.currentTimeMillis(), HEYBOX_START_HOUR,
-                HOUR_WINDOW_SECONDS, SALT_HEYBOX, ZoneId.systemDefault(), "heybox", "小黑盒自动签到");
+                HOUR_WINDOW_SECONDS, SALT_HEYBOX, ZoneId.systemDefault(),
+                AutomationHealthStore.SCHEDULE_HEYBOX, "小黑盒自动签到");
     }
 
     public static void cancelHeyboxAlarm(Context context) {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) return;
-        cancelAlarm(context, alarmManager, HEYBOX_RECEIVER, ACTION_HEYBOX_SIGN, REQUEST_HEYBOX);
-        LOG_DEDUPER.forgetByPrefix("heybox");
+        cancelAlarm(context, alarmManager, HEYBOX_RECEIVER, ACTION_HEYBOX_SIGN, REQUEST_HEYBOX,
+                AutomationHealthStore.SCHEDULE_HEYBOX);
+        LOG_DEDUPER.forgetByPrefix(AutomationHealthStore.SCHEDULE_HEYBOX);
     }
 
     public static void cancelAllAlarms(Context context) {
@@ -355,13 +369,17 @@ public class AlarmScheduler {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) return;
 
-        cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MORNING, REQUEST_MORNING);
-        cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_EVENING, REQUEST_EVENING);
-        cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_KEEP_ALIVE, REQUEST_KEEP_ALIVE);
+        cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MORNING, REQUEST_MORNING,
+                AutomationHealthStore.SCHEDULE_CHECKIN_MORNING);
+        cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_EVENING, REQUEST_EVENING,
+                AutomationHealthStore.SCHEDULE_CHECKIN_EVENING);
+        cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_KEEP_ALIVE, REQUEST_KEEP_ALIVE,
+                AutomationHealthStore.SCHEDULE_CHECKIN_KEEP_ALIVE);
 
         for (int i = 0; i < MAKEUP_HOURS.length; i++) {
             cancelAlarm(context, alarmManager, CHECKIN_RECEIVER, ACTION_MAKEUP,
-                    REQUEST_MAKEUP_BASE + i);
+                    REQUEST_MAKEUP_BASE + i,
+                    AutomationHealthStore.SCHEDULE_MAKEUP_PREFIX + MAKEUP_HOURS[i]);
         }
         LOG_DEDUPER.forgetByPrefix("checkin");
     }
@@ -369,7 +387,8 @@ public class AlarmScheduler {
     public static void cancelTiebaAlarm(Context context) {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) return;
-        cancelAlarm(context, alarmManager, TIEBA_RECEIVER, ACTION_TIEBA_SIGN, REQUEST_TIEBA);
-        LOG_DEDUPER.forgetByPrefix("tieba");
+        cancelAlarm(context, alarmManager, TIEBA_RECEIVER, ACTION_TIEBA_SIGN, REQUEST_TIEBA,
+                AutomationHealthStore.SCHEDULE_TIEBA);
+        LOG_DEDUPER.forgetByPrefix(AutomationHealthStore.SCHEDULE_TIEBA);
     }
 }

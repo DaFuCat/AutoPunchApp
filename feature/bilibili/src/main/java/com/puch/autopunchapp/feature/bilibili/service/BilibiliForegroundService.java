@@ -3,6 +3,7 @@ package com.puch.autopunchapp.feature.bilibili.service;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
 import com.puch.autopunchapp.core.util.NotificationHelper;
+import com.puch.autopunchapp.core.health.AutomationHealthStore;
 import com.puch.autopunchapp.feature.bilibili.task.BilibiliSignTask;
 
 import android.app.Notification;
@@ -42,7 +43,10 @@ public class BilibiliForegroundService extends Service {
             try {
                 if (ACTION_BILIBILI_SIGN.equals(action)) {
                     AppSettings settings = new AppSettings(this);
-                    new BilibiliSignTask(settings).execute();
+                    String trigger = intent.getBooleanExtra(AutomationHealthStore.EXTRA_TEST_TRIGGER, false)
+                            ? AutomationHealthStore.TRIGGER_TEST
+                            : AutomationHealthStore.TRIGGER_AUTOMATIC;
+                    new BilibiliSignTask(settings).setHealthTriggerSource(trigger).execute();
                 } else {
                     AppLogger.log("未知 action: " + action);
                 }

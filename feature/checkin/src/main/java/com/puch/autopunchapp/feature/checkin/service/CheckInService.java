@@ -1,6 +1,7 @@
 package com.puch.autopunchapp.feature.checkin.service;
 
 import com.puch.autopunchapp.core.config.AppConfig;
+import com.puch.autopunchapp.core.health.TaskRunReport;
 import com.puch.autopunchapp.core.network.ApiClient;
 import com.puch.autopunchapp.feature.checkin.config.CheckinConfig;
 import com.puch.autopunchapp.core.util.AppLogger;
@@ -50,13 +51,14 @@ public class CheckInService {
      * @param label 日志标签，如"上班"、"下班"
      * @return 是否成功
      */
-    public boolean doCheckIn(String label) {
+    public TaskRunReport doCheckIn(String label) {
         String url = buildCheckInUrl();
         AppLogger.log(label + "打卡坐标: " + url);
 
         int attempt = 0;
         String authorization = settings.getAuthorization();
         boolean easyConnectLaunched = false;
+        String failureReason = label + "打卡失败，请查看运行日志";
 
         if (!authorization.isEmpty()) {
             deviceBindService.ensureDeviceBound();
@@ -66,7 +68,7 @@ public class CheckInService {
             attempt++;
             if (authorization.isEmpty()) {
                 AppLogger.log("Authorization 为空，跳过" + label + "打卡");
-                return false;
+                return TaskRunReport.failed(label + "打卡失败：登录状态为空");
             }
 
             try {
@@ -88,15 +90,21 @@ public class CheckInService {
                         continue;
                     } else {
                         AppLogger.log("自动登录失败，跳过本次" + label + "打卡");
-                        return false;
+                        return TaskRunReport.failed(label + "打卡失败：登录已过期且自动登录失败");
                     }
                 } else if (code == 200) {
                     AppLogger.log(label + "打卡成功");
-                    return true;
+                    return TaskRunReport.success(label + "打卡成功");
                 } else {
+                    failureReason = label + "打卡失败，服务返回 code=" + code;
                     AppLogger.log(label + "打卡失败，code=" + code + "，返回：" + body + "，第" + attempt + "次尝试");
                 }
             } catch (Exception e) {
+                String detail = e.getMessage();
+                if (detail == null || detail.trim().isEmpty()) {
+                    detail = e.getClass().getSimpleName();
+                }
+                failureReason = label + "打卡失败：" + detail;
                 AppLogger.log(label + "打卡失败: " + e.getMessage() + "，第" + attempt + "次尝试");
                 if (!easyConnectLaunched && VpnHelper.isNetworkConnectionError(e)) {
                     easyConnectLaunched = true;
@@ -110,46 +118,48 @@ public class CheckInService {
                     Thread.sleep(CheckinConfig.RETRY_DELAY_MS);
                 } catch (InterruptedException ie) {
                     Thread.currentThread().interrupt();
-                    return false;
+                    return TaskRunReport.failed(label + "打卡被中断");
                 }
             }
         }
         AppLogger.log(label + "打卡重试次数已用完，放弃");
-        return false;
+        return TaskRunReport.failed(failureReason + "（已重试" + CheckinConfig.MAX_RETRIES + "次）");
     }
 
     /**
      * 上班打卡
      */
-    public void doMorningCheckIn() {
+    public TaskRunReport doMorningCheckIn() {
         AppLogger.log("执行上班打卡");
         if (isWeekend()) {
             AppLogger.log("今天是周末，跳过上班打卡");
-            return;
+            return TaskRunReport.skipped("今天是周末，无需上班打卡");
         }
         if (!authService.ensureLoggedIn()) {
             AppLogger.log("登录失败，无法执行上班打卡");
-            return;
+            return TaskRunReport.failed("登录失败，请检查账号信息、网络或企业 VPN");
         }
-        doCheckIn("上班");
+        return doCheckIn("上班");
     }
 
     /**
      * 下班打卡
      */
-    public void doEveningCheckIn() {
+    public TaskRunReport doEveningCheckIn() {
         AppLogger.log("执行下班打卡");
         if (isWeekend()) {
             AppLogger.log("今天是周末，跳过下班打卡");
-            return;
+            return TaskRunReport.skipped("今天是周末，无需下班打卡");
         }
         if (!authService.ensureLoggedIn()) {
             AppLogger.log("登录失败，无法执行下班打卡");
-            return;
+            return TaskRunReport.failed("登录失败，请检查账号信息、网络或企业 VPN");
         }
-        if (doCheckIn("下班")) {
+        TaskRunReport report = doCheckIn("下班");
+        if (report.isSuccessful()) {
             markEveningCompleted();
         }
+        return report;
     }
 
     /**
@@ -158,7 +168,7 @@ public class CheckInService {
      * <p>只有工作日、开启下班打卡、本地没有完成记录、并且考勤接口确认今日没有下班记录时才补卡。
      * 查询失败时跳过本次，等待下一个整点闹钟再次检查，避免误判导致重复打卡。</p>
      */
-    public void doEveningMakeUpCheck(int hour) {
+    public TaskRunReport doEveningMakeUpCheck(int hour) {
         AppLogger.log("执行 " + hour + " 点下班补卡检查");
         LocalDate today = LocalDate.now();
         boolean completedToday = today.toString().equals(checkInSettings.getLastEveningCheckDate());
@@ -166,31 +176,32 @@ public class CheckInService {
                 today.getDayOfWeek(), settings.isEnableEvening(), completedToday);
         if (precheck != MakeUpPolicy.Decision.NEEDS_QUERY) {
             logMakeUpSkip(precheck);
-            return;
+            return TaskRunReport.skipped(makeUpSkipSummary(precheck));
         }
 
         if (!authService.ensureLoggedIn()) {
             AppLogger.log("登录失败，无法执行补卡");
-            return;
+            return TaskRunReport.failed("登录失败，无法执行补卡");
         }
 
         MakeUpPolicy.Decision decision = MakeUpPolicy.afterQuery(recordService.hasEveningCheckInToday());
         switch (decision) {
             case SKIP_QUERY_FAILED:
                 AppLogger.log("无法确认今日是否已有下班打卡记录，为避免重复打卡，本次补卡跳过");
-                break;
+                return TaskRunReport.failed("无法确认今日是否已有下班打卡记录，已跳过补卡");
             case SKIP_ALREADY_CHECKED_IN:
                 AppLogger.log("今日已有下班打卡记录，跳过补卡");
                 checkInSettings.setLastEveningCheckDate(today.toString());
-                break;
+                return TaskRunReport.skipped("今日已有下班打卡记录，无需补卡");
             case EXECUTE:
-                if (doCheckIn("下班补卡")) {
+                TaskRunReport report = doCheckIn("下班补卡");
+                if (report.isSuccessful()) {
                     markEveningCompleted();
                 }
-                break;
+                return report;
             default:
                 AppLogger.log("当前状态无需补卡: " + decision);
-                break;
+                return TaskRunReport.skipped("当前状态无需补卡");
         }
     }
 
@@ -202,7 +213,8 @@ public class CheckInService {
             return false;
         }
         String label = isMorning ? "上班" : "下班";
-        boolean success = doCheckIn(label);
+        TaskRunReport report = doCheckIn(label);
+        boolean success = report.isSuccessful();
         if (success && !isMorning) {
             markEveningCompleted();
         }
@@ -228,7 +240,7 @@ public class CheckInService {
             AppLogger.log("登录失败，无法手动下班打卡");
             return;
         }
-        if (doCheckIn("手动下班")) {
+        if (doCheckIn("手动下班").isSuccessful()) {
             markEveningCompleted();
         }
     }
@@ -251,6 +263,19 @@ public class CheckInService {
             default:
                 AppLogger.log("当前状态无需补卡: " + decision);
                 break;
+        }
+    }
+
+    private String makeUpSkipSummary(MakeUpPolicy.Decision decision) {
+        switch (decision) {
+            case SKIP_DISABLED:
+                return "已关闭下班打卡，无需补卡";
+            case SKIP_WEEKEND:
+                return "今天是周末，无需补卡";
+            case SKIP_LOCAL_SUCCESS:
+                return "今日已完成下班打卡，无需补卡";
+            default:
+                return "当前状态无需补卡";
         }
     }
 

@@ -2,8 +2,10 @@ package com.puch.autopunchapp.settings.ui.fragment;
 
 import com.puch.autopunchapp.R;
 import com.puch.autopunchapp.app.MainActivity;
-import com.puch.autopunchapp.core.permission.AutomationPermissionActivity;
+import com.puch.autopunchapp.core.health.AutomationHealthStore;
 import com.puch.autopunchapp.core.permission.TaskPermissionHelper;
+import com.puch.autopunchapp.health.AutomationEnvironmentHelper;
+import com.puch.autopunchapp.health.AutomationHealthActivity;
 import com.puch.autopunchapp.core.theme.AppTheme;
 import com.puch.autopunchapp.core.theme.ThemeColors;
 import com.puch.autopunchapp.core.util.AppSettings;
@@ -85,7 +87,7 @@ public class SettingsFragment extends Fragment {
         });
 
         cardAutomationPermissions.setOnClickListener(v ->
-                startActivity(new Intent(requireContext(), AutomationPermissionActivity.class)));
+                startActivity(new Intent(requireContext(), AutomationHealthActivity.class)));
 
         cardCheckInSettings.setOnClickListener(v -> {
             Intent intent = new Intent(requireContext(), CheckInSettingsActivity.class);
@@ -197,15 +199,40 @@ public class SettingsFragment extends Fragment {
         if (tvPermissionStatus == null || getContext() == null) {
             return;
         }
-        if (TaskPermissionHelper.areAllPermissionsGranted(requireContext())) {
-            tvPermissionStatus.setText(R.string.automation_permissions_status_ready);
+        int issues = countEnvironmentIssues();
+        if (issues == 0) {
+            tvPermissionStatus.setText(R.string.health_settings_summary_ok);
             tvPermissionStatus.setTextColor(ThemeColors.resolve(requireContext(),
                     com.puch.autopunchapp.core.R.attr.themeAccent));
         } else {
-            tvPermissionStatus.setText(getString(R.string.automation_permissions_status_missing,
-                    TaskPermissionHelper.getMissingPermissionText(requireContext())));
+            tvPermissionStatus.setText(getString(R.string.health_settings_summary_issue, issues));
             tvPermissionStatus.setTextColor(ThemeColors.resolve(requireContext(),
                     com.puch.autopunchapp.core.R.attr.themeError));
         }
+    }
+
+    private int countEnvironmentIssues() {
+        Context context = requireContext();
+        int issues = 0;
+        if (!TaskPermissionHelper.canScheduleExactAlarms(context)) {
+            issues++;
+        }
+        if (!TaskPermissionHelper.hasNotificationPermission(context)) {
+            issues++;
+        }
+        if (!AutomationEnvironmentHelper.isIgnoringBatteryOptimizations(context)) {
+            issues++;
+        }
+        if (AutomationEnvironmentHelper.requiresAutoStartCheck()
+                && AutomationHealthStore.getAutoStartConfirmedAt(context) == 0) {
+            issues++;
+        }
+        boolean bootConfigured = AutomationEnvironmentHelper.isBootRecoveryConfigured(context);
+        AutomationHealthStore.BootRecovery boot = AutomationHealthStore.getLastBootRecovery(context);
+        if (!bootConfigured || (boot.getRecordedAt() > 0
+                && boot.getStatus() == AutomationHealthStore.Status.FAILED)) {
+            issues++;
+        }
+        return issues;
     }
 }

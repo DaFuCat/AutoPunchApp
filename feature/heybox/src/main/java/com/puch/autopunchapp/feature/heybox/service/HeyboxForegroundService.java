@@ -3,6 +3,7 @@ package com.puch.autopunchapp.feature.heybox.service;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
 import com.puch.autopunchapp.core.util.NotificationHelper;
+import com.puch.autopunchapp.core.health.AutomationHealthStore;
 import com.puch.autopunchapp.feature.heybox.task.HeyboxSignTask;
 
 import android.app.Notification;
@@ -42,7 +43,10 @@ public class HeyboxForegroundService extends Service {
             try {
                 if (ACTION_HEYBOX_SIGN.equals(action)) {
                     AppSettings settings = new AppSettings(this);
-                    new HeyboxSignTask(settings).execute();
+                    String trigger = intent.getBooleanExtra(AutomationHealthStore.EXTRA_TEST_TRIGGER, false)
+                            ? AutomationHealthStore.TRIGGER_TEST
+                            : AutomationHealthStore.TRIGGER_AUTOMATIC;
+                    new HeyboxSignTask(settings).setHealthTriggerSource(trigger).execute();
                 } else {
                     AppLogger.log("未知 action: " + action);
                 }

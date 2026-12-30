@@ -68,13 +68,19 @@ public class AppSettings {
     private final SharedPreferences prefs;
     private final SecretPreferences secretPrefs;
     private final boolean defaultReceivePreviewUpdates;
+    private final Context appContext;
 
     public AppSettings(Context context) {
         Context appContext = context.getApplicationContext();
+        this.appContext = appContext;
         this.prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         this.secretPrefs = new SecretPreferences(appContext, prefs);
         this.secretPrefs.migrateAll(SECRET_KEYS);
         this.defaultReceivePreviewUpdates = isPrereleaseBuild(appContext);
+    }
+
+    public Context getContext() {
+        return appContext;
     }
 
     private static boolean isPrereleaseBuild(Context context) {

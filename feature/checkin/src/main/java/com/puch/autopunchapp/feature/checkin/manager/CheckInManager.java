@@ -6,6 +6,7 @@ import com.puch.autopunchapp.feature.checkin.service.DeviceBindService;
 import com.puch.autopunchapp.feature.checkin.service.KeepAliveService;
 import com.puch.autopunchapp.feature.checkin.service.RecordService;
 import com.puch.autopunchapp.feature.checkin.model.CheckInRecord;
+import com.puch.autopunchapp.core.health.TaskRunReport;
 import com.puch.autopunchapp.core.network.ApiClient;
 import com.puch.autopunchapp.core.util.AppSettings;
 
@@ -42,20 +43,20 @@ public class CheckInManager {
     }
 
     // ==================== 打卡 ====================
-    public void doMorningCheckIn() {
-        checkInService.doMorningCheckIn();
+    public TaskRunReport doMorningCheckIn() {
+        return checkInService.doMorningCheckIn();
     }
 
-    public void doEveningCheckIn() {
-        checkInService.doEveningCheckIn();
+    public TaskRunReport doEveningCheckIn() {
+        return checkInService.doEveningCheckIn();
     }
 
-    public void doEveningMakeUpCheck(int hour) {
-        checkInService.doEveningMakeUpCheck(hour);
+    public TaskRunReport doEveningMakeUpCheck(int hour) {
+        return checkInService.doEveningMakeUpCheck(hour);
     }
 
     public boolean doCheckIn(String baseUrl, String label) {
-        return checkInService.doCheckIn(label);
+        return checkInService.doCheckIn(label).isSuccessful();
     }
 
     public boolean performManualCheckIn(boolean isMorning) {

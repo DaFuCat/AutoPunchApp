@@ -1,5 +1,7 @@
 package com.puch.autopunchapp.feature.bilibili.service;
 
+import com.puch.autopunchapp.core.base.AutoTask;
+import com.puch.autopunchapp.core.base.TaskResult;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
 import com.puch.autopunchapp.feature.bilibili.config.BilibiliConstants;
@@ -43,7 +45,7 @@ public class BilibiliSignEngine {
             try {
                 BilibiliDailyTask dailyTask = new BilibiliDailyTask(cookie);
                 dailyTask.execute();
-                records.add(new TaskRecord(BilibiliConstants.TASK_NAME_DAILY, dailyTask.getResult() != null && dailyTask.getResult().isSuccess(), "完成"));
+                records.add(toRecord(BilibiliConstants.TASK_NAME_DAILY, dailyTask));
             } catch (Exception e) {
                 AppLogger.log("每日经验任务执行异常: " + e.getMessage());
                 records.add(new TaskRecord(BilibiliConstants.TASK_NAME_DAILY, false, "异常: " + e.getMessage()));
@@ -57,7 +59,7 @@ public class BilibiliSignEngine {
             try {
                 BilibiliLiveTask liveTask = new BilibiliLiveTask(cookie);
                 liveTask.execute();
-                records.add(new TaskRecord(BilibiliConstants.TASK_NAME_LIVE, liveTask.getResult() != null && liveTask.getResult().isSuccess(), "完成"));
+                records.add(toRecord(BilibiliConstants.TASK_NAME_LIVE, liveTask));
             } catch (Exception e) {
                 AppLogger.log("直播任务执行异常: " + e.getMessage());
                 records.add(new TaskRecord(BilibiliConstants.TASK_NAME_LIVE, false, "异常: " + e.getMessage()));
@@ -71,7 +73,7 @@ public class BilibiliSignEngine {
             try {
                 BilibiliMangaTask mangaTask = new BilibiliMangaTask(cookie);
                 mangaTask.execute();
-                records.add(new TaskRecord(BilibiliConstants.TASK_NAME_MANGA, mangaTask.getResult() != null && mangaTask.getResult().isSuccess(), "完成"));
+                records.add(toRecord(BilibiliConstants.TASK_NAME_MANGA, mangaTask));
             } catch (Exception e) {
                 AppLogger.log("漫画任务执行异常: " + e.getMessage());
                 records.add(new TaskRecord(BilibiliConstants.TASK_NAME_MANGA, false, "异常: " + e.getMessage()));
@@ -85,7 +87,7 @@ public class BilibiliSignEngine {
             try {
                 BilibiliVipTask vipTask = new BilibiliVipTask(cookie, chargeUpId, enableCharge, autoRun);
                 vipTask.execute();
-                records.add(new TaskRecord(BilibiliConstants.TASK_NAME_VIP, vipTask.getResult() != null && vipTask.getResult().isSuccess(), "完成"));
+                records.add(toRecord(BilibiliConstants.TASK_NAME_VIP, vipTask));
             } catch (Exception e) {
                 AppLogger.log("大会员任务执行异常: " + e.getMessage());
                 records.add(new TaskRecord(BilibiliConstants.TASK_NAME_VIP, false, "异常: " + e.getMessage()));
@@ -99,7 +101,7 @@ public class BilibiliSignEngine {
             try {
                 BilibiliVipBigPointTask bigPointTask = new BilibiliVipBigPointTask(cookie);
                 bigPointTask.execute();
-                records.add(new TaskRecord(BilibiliConstants.TASK_NAME_BIG_POINT, bigPointTask.getResult() != null && bigPointTask.getResult().isSuccess(), "完成"));
+                records.add(toRecord(BilibiliConstants.TASK_NAME_BIG_POINT, bigPointTask));
             } catch (Exception e) {
                 AppLogger.log("大会员大积分任务执行异常: " + e.getMessage());
                 records.add(new TaskRecord(BilibiliConstants.TASK_NAME_BIG_POINT, false, "异常: " + e.getMessage()));
@@ -110,5 +112,13 @@ public class BilibiliSignEngine {
 
         AppLogger.log(BilibiliConstants.LOG_SEPARATOR_END);
         return records;
+    }
+
+    private TaskRecord toRecord(String taskName, AutoTask<?> task) {
+        TaskResult<?> result = task.getResult();
+        boolean success = result != null && result.isSuccess();
+        String message = result != null && result.getMessage() != null
+                ? result.getMessage() : "未返回结果";
+        return new TaskRecord(taskName, success, success ? "完成" : message);
     }
 }

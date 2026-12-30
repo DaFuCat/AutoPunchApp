@@ -4,6 +4,7 @@ import com.puch.autopunchapp.feature.tieba.task.TiebaSignTask;
 import com.puch.autopunchapp.core.util.AppLogger;
 import com.puch.autopunchapp.core.util.AppSettings;
 import com.puch.autopunchapp.core.util.NotificationHelper;
+import com.puch.autopunchapp.core.health.AutomationHealthStore;
 
 import android.app.Notification;
 import android.app.Service;
@@ -42,7 +43,10 @@ public class TiebaForegroundService extends Service {
             try {
                 if (ACTION_TIEBA_SIGN.equals(action)) {
                     AppSettings tiebaSettings = new AppSettings(this);
-                    new TiebaSignTask(tiebaSettings).execute();
+                    String trigger = intent.getBooleanExtra(AutomationHealthStore.EXTRA_TEST_TRIGGER, false)
+                            ? AutomationHealthStore.TRIGGER_TEST
+                            : AutomationHealthStore.TRIGGER_AUTOMATIC;
+                    new TiebaSignTask(tiebaSettings).setHealthTriggerSource(trigger).execute();
                 } else {
                     AppLogger.log("未知 action: " + action);
                 }
