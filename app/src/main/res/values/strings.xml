@@ -108,4 +108,11 @@
     <string name="health_settings_checking">正在检查自动化环境…</string>
     <string name="health_settings_summary_ok">运行环境正常，点击查看任务计划与结果</string>
     <string name="health_settings_summary_issue">有 %1$d 项环境问题，点击查看并修复</string>
+
+    <!-- 设置页分区 -->
+    <string name="settings_section_features">功能与模块</string>
+    <string name="settings_section_automation">自动化</string>
+    <string name="settings_section_appearance">外观</string>
+    <string name="settings_section_logs">日志与诊断</string>
+    <string name="settings_section_updates">应用更新</string>
 </resources>
