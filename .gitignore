@@ -44,3 +44,6 @@ captures/
 
 # Local design previews (not part of the application source)
 /ui-review/
+
+# Local workspace metadata and agent memory
+/.workbuddy/
