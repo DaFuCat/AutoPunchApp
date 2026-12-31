@@ -9,6 +9,8 @@ import android.util.Log;
 import java.security.Key;
 import java.security.KeyStore;
 import java.security.GeneralSecurityException;
+import java.util.HashMap;
+import java.util.Map;
 
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
@@ -26,10 +28,12 @@ public final class SecretPreferences {
     private static final String KEYSTORE_PROVIDER = "AndroidKeyStore";
     private static final String KEY_ALIAS = "autopunch_secrets_v1";
     private static final Object LOCK = new Object();
+    // 进程级缓存：Keystore 密钥与已解密的明文，避免每次构造或重复读取都触发 Keystore 运算。
+    private static volatile SecretKey cachedKey;
+    private static final Map<String, String> plainCache = new HashMap<>();
 
     private final SharedPreferences legacy;
     private final SharedPreferences encrypted;
-    private SecretKey cachedKey;
 
     public SecretPreferences(Context context, SharedPreferences legacy) {
         Context appContext = context.getApplicationContext();
@@ -39,22 +43,32 @@ public final class SecretPreferences {
 
     /**
      * 将指定的旧版明文配置迁移到加密存储。
+     *
+     * <p>只处理仍留在旧偏好文件中的键；已经迁移过的键不会再次触发解密，
+     * 避免每次构造 AppSettings 都产生 Keystore 运算。</p>
      */
     public void migrateAll(String... keys) {
         if (keys == null) {
             return;
         }
         for (String key : keys) {
-            getString(key, "");
+            if (legacy.contains(key)) {
+                getString(key, "");
+            }
         }
     }
 
     public String getString(String key, String defaultValue) {
         synchronized (LOCK) {
+            String cached = plainCache.get(key);
+            if (cached != null) {
+                return cached;
+            }
             String encryptedValue = encrypted.getString(key, null);
             if (encryptedValue != null) {
                 try {
                     String value = SecretValueCodec.decrypt(getOrCreateKey(), key, encryptedValue);
+                    plainCache.put(key, value);
                     if (legacy.contains(key)) {
                         legacy.edit().remove(key).apply();
                     }
@@ -74,6 +88,7 @@ public final class SecretPreferences {
                 String value = (String) rawValue;
                 // 先确保密文落盘，再移除明文；加密失败时保留旧值，避免用户配置丢失。
                 if (writeEncrypted(key, value)) {
+                    plainCache.put(key, value);
                     legacy.edit().remove(key).apply();
                 }
                 return value;
@@ -85,8 +100,11 @@ public final class SecretPreferences {
     public void putString(String key, String value) {
         String safeValue = value != null ? value : "";
         synchronized (LOCK) {
-            if (writeEncrypted(key, safeValue) && legacy.contains(key)) {
-                legacy.edit().remove(key).apply();
+            if (writeEncrypted(key, safeValue)) {
+                plainCache.put(key, safeValue);
+                if (legacy.contains(key)) {
+                    legacy.edit().remove(key).apply();
+                }
             }
         }
     }
@@ -106,8 +124,9 @@ public final class SecretPreferences {
     }
 
     private SecretKey getOrCreateKey() throws GeneralSecurityException, java.io.IOException {
-        if (cachedKey != null) {
-            return cachedKey;
+        SecretKey key = cachedKey;
+        if (key != null) {
+            return key;
         }
         KeyStore keyStore = KeyStore.getInstance(KEYSTORE_PROVIDER);
         keyStore.load(null);
@@ -116,8 +135,9 @@ public final class SecretPreferences {
             if (!(existing instanceof SecretKey)) {
                 throw new GeneralSecurityException("密钥类型不匹配");
             }
-            cachedKey = (SecretKey) existing;
-            return cachedKey;
+            SecretKey secretKey = (SecretKey) existing;
+            cachedKey = secretKey;
+            return secretKey;
         }
 
         KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE_PROVIDER);
@@ -128,7 +148,8 @@ public final class SecretPreferences {
                 .setKeySize(256)
                 .setRandomizedEncryptionRequired(true)
                 .build());
-        cachedKey = generator.generateKey();
-        return cachedKey;
+        SecretKey generated = generator.generateKey();
+        cachedKey = generated;
+        return generated;
     }
 }

@@ -1,7 +1,6 @@
 package com.puch.autopunchapp.settings.ui.fragment;
 
 import com.puch.autopunchapp.R;
-import com.puch.autopunchapp.app.MainActivity;
 import com.puch.autopunchapp.core.health.AutomationHealthStore;
 import com.puch.autopunchapp.core.permission.TaskPermissionHelper;
 import com.puch.autopunchapp.health.AutomationEnvironmentHelper;
@@ -49,6 +48,7 @@ public class SettingsFragment extends Fragment {
     private MaterialSwitch swShowLogPanel;
     private MaterialSwitch swReceivePreviewUpdates;
     private TextView tvUpdateChannelSummary;
+    private AppSettings appSettings;
 
     @Nullable
     @Override
@@ -75,9 +75,9 @@ public class SettingsFragment extends Fragment {
         swReceivePreviewUpdates = view.findViewById(R.id.sw_receive_preview_updates);
         tvUpdateChannelSummary = view.findViewById(R.id.tv_update_channel_summary);
 
-        AppSettings settings = new AppSettings(requireContext());
-        swShowLogPanel.setChecked(settings.isShowLogPanel());
-        boolean receivePreviewUpdates = settings.isReceivePreviewUpdates();
+        appSettings = new AppSettings(requireContext());
+        swShowLogPanel.setChecked(appSettings.isShowLogPanel());
+        boolean receivePreviewUpdates = appSettings.isReceivePreviewUpdates();
         swReceivePreviewUpdates.setChecked(receivePreviewUpdates);
         bindUpdateChannelSummary(receivePreviewUpdates);
 
@@ -115,11 +115,11 @@ public class SettingsFragment extends Fragment {
         });
 
         swShowLogPanel.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            settings.setShowLogPanel(isChecked);
+            appSettings.setShowLogPanel(isChecked);
         });
 
         swReceivePreviewUpdates.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            settings.setReceivePreviewUpdates(isChecked);
+            appSettings.setReceivePreviewUpdates(isChecked);
             bindUpdateChannelSummary(isChecked);
         });
 
@@ -135,7 +135,7 @@ public class SettingsFragment extends Fragment {
 
     private void bindThemeOptions() {
         Context context = requireContext();
-        AppTheme selected = AppTheme.fromId(new AppSettings(context).getThemeId());
+        AppTheme selected = AppTheme.fromId(appSettings.getThemeId());
         tvThemeSummary.setText(selected.getDisplayName() + " · " + selected.getModeLabel());
         viewThemeCurrent.setBackgroundTintList(ColorStateList.valueOf(
                 ThemeColors.resolve(context, com.puch.autopunchapp.core.R.attr.themeAccent)));
@@ -169,16 +169,12 @@ public class SettingsFragment extends Fragment {
     }
 
     private void selectTheme(AppTheme theme) {
-        AppSettings settings = new AppSettings(requireContext());
-        if (theme.getId().equals(settings.getThemeId())) {
+        if (appSettings == null || theme.getId().equals(appSettings.getThemeId())) {
             return;
         }
-        settings.setThemeId(theme.getId());
-        Intent intent = new Intent(requireContext(), MainActivity.class);
-        intent.putExtra(MainActivity.EXTRA_START_TAB, MainActivity.NAV_ID_SETTINGS);
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        startActivity(intent);
-        requireActivity().finish();
+        appSettings.setThemeId(theme.getId());
+        // 仅重建当前 Activity：避免 CLEAR_TOP 重新启动整个主界面造成重叠启动和主线程卡顿。
+        requireActivity().recreate();
     }
 
     @Override

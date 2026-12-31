@@ -69,6 +69,7 @@ public class AppSettings {
     private final SecretPreferences secretPrefs;
     private final boolean defaultReceivePreviewUpdates;
     private final Context appContext;
+    private static volatile Boolean cachedPrereleaseBuild;
 
     public AppSettings(Context context) {
         Context appContext = context.getApplicationContext();
@@ -84,14 +85,21 @@ public class AppSettings {
     }
 
     private static boolean isPrereleaseBuild(Context context) {
+        Boolean cached = cachedPrereleaseBuild;
+        if (cached != null) {
+            return cached;
+        }
+        boolean result = false;
         try {
             String versionName = context.getPackageManager()
                     .getPackageInfo(context.getPackageName(), 0).versionName;
             UpdateVersion version = UpdateVersion.parseVersion(versionName);
-            return version != null && version.isPrerelease();
+            result = version != null && version.isPrerelease();
         } catch (Exception e) {
-            return false;
+            result = false;
         }
+        cachedPrereleaseBuild = result;
+        return result;
     }
 
     public String getUsername() {

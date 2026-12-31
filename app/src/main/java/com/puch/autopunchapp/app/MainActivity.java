@@ -30,6 +30,7 @@ import android.widget.Toast;
 
 import com.puch.autopunchapp.core.ui.ThemedActivity;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
@@ -44,6 +45,8 @@ import java.util.Map;
 
 public class MainActivity extends ThemedActivity {
     private static final String TAG = "MainActivity";
+    private static final String TAG_SETTINGS = "settings";
+    private static final String TAG_FEATURE_PREFIX = "feature:";
     public static final int NAV_ID_SETTINGS = 9001;
     public static final String EXTRA_START_TAB = "extra_start_tab";
 
@@ -62,12 +65,16 @@ public class MainActivity extends ThemedActivity {
         setContentView(R.layout.activity_main);
         android.util.Log.d(TAG, "setContentView done");
 
-        initFragments();
+        initFragments(savedInstanceState);
         android.util.Log.d(TAG, "initFragments done, activeFragment=" + (activeFragment != null ? activeFragment.getClass().getSimpleName() : "null"));
         initBottomNavigation();
-        openRequestedStartTab();
+        if (savedInstanceState == null) {
+            openRequestedStartTab();
+        }
         android.util.Log.d(TAG, "initBottomNavigation done");
-        checkForUpdate();
+        if (savedInstanceState == null) {
+            checkForUpdate();
+        }
         android.util.Log.d(TAG, "onCreate end");
     }
 
@@ -97,37 +104,84 @@ public class MainActivity extends ThemedActivity {
         warning.setVisibility(View.VISIBLE);
     }
 
-    private void initFragments() {
+    private void initFragments(Bundle savedInstanceState) {
         android.util.Log.d(TAG, "initFragments start, features count=" + FeatureRegistry.getFeatures().size());
-        settingsFragment = new SettingsFragment();
-        androidx.fragment.app.FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
-        transaction.add(R.id.fragment_container, settingsFragment).hide(settingsFragment);
-        android.util.Log.d(TAG, "SettingsFragment added");
+        FragmentManager fragmentManager = getSupportFragmentManager();
+        androidx.fragment.app.FragmentTransaction transaction = fragmentManager.beginTransaction();
+
+        Fragment restoredSettings = fragmentManager.findFragmentByTag(TAG_SETTINGS);
+        if (restoredSettings instanceof SettingsFragment) {
+            settingsFragment = (SettingsFragment) restoredSettings;
+        } else {
+            settingsFragment = new SettingsFragment();
+            transaction.add(R.id.fragment_container, settingsFragment, TAG_SETTINGS).hide(settingsFragment);
+        }
+        android.util.Log.d(TAG, "SettingsFragment attached");
 
         for (AutoFeature feature : FeatureRegistry.getFeatures()) {
-            android.util.Log.d(TAG, "feature=" + feature.getFeatureId() + ", enabled=" + feature.isEnabled(this));
-            if (feature.isEnabled(this)) {
-                Fragment fragment = feature.createFragment();
-                featureFragments.put(feature.getFeatureId(), fragment);
-                activeFeatures.put(feature.getFeatureId(), feature);
-                transaction.add(R.id.fragment_container, fragment).hide(fragment);
-                android.util.Log.d(TAG, "fragment added for " + feature.getFeatureId());
+            boolean enabled = feature.isEnabled(this);
+            android.util.Log.d(TAG, "feature=" + feature.getFeatureId() + ", enabled=" + enabled);
+            if (!enabled) {
+                continue;
             }
+            String tag = TAG_FEATURE_PREFIX + feature.getFeatureId();
+            Fragment fragment = fragmentManager.findFragmentByTag(tag);
+            if (fragment == null) {
+                fragment = feature.createFragment();
+                transaction.add(R.id.fragment_container, fragment, tag).hide(fragment);
+            }
+            featureFragments.put(feature.getFeatureId(), fragment);
+            activeFeatures.put(feature.getFeatureId(), feature);
         }
 
-        if (!featureFragments.isEmpty()) {
-            String firstId = featureFragments.keySet().iterator().next();
-            transaction.show(featureFragments.get(firstId));
-            activeFragment = featureFragments.get(firstId);
-            android.util.Log.d(TAG, "showing first feature fragment=" + firstId);
-        } else {
-            transaction.show(settingsFragment);
-            activeFragment = settingsFragment;
-            android.util.Log.d(TAG, "showing SettingsFragment (no features enabled)");
+        if (savedInstanceState != null) {
+            // Activity 重建（主题切换或系统回收）后，FragmentManager 已恢复实例及显隐状态。
+            removeDisabledRestoredFeatures(fragmentManager, transaction);
+            activeFragment = findVisibleFragment();
+        }
+
+        if (activeFragment == null) {
+            if (!featureFragments.isEmpty()) {
+                String firstId = featureFragments.keySet().iterator().next();
+                transaction.show(featureFragments.get(firstId));
+                activeFragment = featureFragments.get(firstId);
+                android.util.Log.d(TAG, "showing first feature fragment=" + firstId);
+            } else {
+                transaction.show(settingsFragment);
+                activeFragment = settingsFragment;
+                android.util.Log.d(TAG, "showing SettingsFragment (no features enabled)");
+            }
         }
 
         transaction.commitAllowingStateLoss();
         android.util.Log.d(TAG, "initFragments commit done");
+    }
+
+    private void removeDisabledRestoredFeatures(FragmentManager fragmentManager,
+                                                androidx.fragment.app.FragmentTransaction transaction) {
+        for (Fragment fragment : fragmentManager.getFragments()) {
+            String tag = fragment.getTag();
+            if (tag == null || !tag.startsWith(TAG_FEATURE_PREFIX)) {
+                continue;
+            }
+            String featureId = tag.substring(TAG_FEATURE_PREFIX.length());
+            AutoFeature feature = FeatureRegistry.findById(featureId);
+            if (feature == null || !feature.isEnabled(this)) {
+                transaction.remove(fragment);
+            }
+        }
+    }
+
+    private Fragment findVisibleFragment() {
+        for (Fragment fragment : featureFragments.values()) {
+            if (!fragment.isHidden()) {
+                return fragment;
+            }
+        }
+        if (settingsFragment != null && !settingsFragment.isHidden()) {
+            return settingsFragment;
+        }
+        return null;
     }
 
     private void initBottomNavigation() {
@@ -222,7 +276,8 @@ public class MainActivity extends ThemedActivity {
                 Fragment fragment = feature.createFragment();
                 featureFragments.put(feature.getFeatureId(), fragment);
                 activeFeatures.put(feature.getFeatureId(), feature);
-                transaction.add(R.id.fragment_container, fragment).hide(fragment);
+                transaction.add(R.id.fragment_container, fragment,
+                        TAG_FEATURE_PREFIX + feature.getFeatureId()).hide(fragment);
             }
 
             if (feature.isEnabled(this)) {
